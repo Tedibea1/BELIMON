@@ -32,6 +32,9 @@
   <link rel="stylesheet" href="css/guide.css">
   <link rel="stylesheet" href="css/v15_5_1.css">
   <link rel="stylesheet" href="css/v16.css">
+  <link rel="stylesheet" href="css/i18n.css">
+  <script defer src="js/i18n-dictionary.js"></script>
+  <script defer src="js/i18n.js"></script>
   <script defer src="js/guide.js"></script>
   <script defer src="js/bonuses.js"></script>
   <script defer src="js/traps.js"></script>
@@ -49,11 +52,16 @@
   <script defer src="js/game.js"></script>
 </head>
 <body>
+  <div class="belimon-language-gate" id="belimonLanguageGate" hidden data-i18n-static role="dialog" aria-modal="true" aria-labelledby="belimonLanguageTitle">
+    <div class="belimon-language-panel"><h2 id="belimonLanguageTitle">Choisissez une langue / Choose a language</h2>
+      <div class="belimon-lang-group" role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-belimon-lang="fr">Français</button><button type="button" lang="en" data-belimon-lang="en">English</button></div>
+    </div>
+  </div>
   <div class="glow glow-a" aria-hidden="true"></div><div class="glow glow-b" aria-hidden="true"></div>
   <div id="app" class="shell">
     <header class="masthead">
       <div class="identity"><span class="emblem" aria-hidden="true">✦</span><div><small>RPG · VERSION 16.2</small><h1>BELIMON</h1></div></div>
-      <div class="masthead-controls"><button type="button" id="openGuideBtn" class="btn subdued guide-open-btn" aria-controls="guideScreen">📖 Guide</button><button id="audioSettingsBtn" type="button" class="btn subdued audio-toggle" aria-haspopup="dialog" aria-controls="audioOverlay" aria-label="Ouvrir les paramètres de BELIMON">⚙️ Paramètres</button>
+      <div class="masthead-controls"><div class="belimon-lang-group" data-i18n-static role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-belimon-lang="fr" title="Français">FR</button><button type="button" lang="en" data-belimon-lang="en" title="English">EN</button></div><button type="button" id="openGuideBtn" class="btn subdued guide-open-btn" aria-controls="guideScreen">📖 Guide</button><button id="audioSettingsBtn" type="button" class="btn subdued audio-toggle" aria-haspopup="dialog" aria-controls="audioOverlay" aria-label="Ouvrir les paramètres de BELIMON">⚙️ Paramètres</button>
       <div class="header-actions" id="gameHeaderActions" hidden>
         <button type="button" id="manualSaveBtn" class="btn subdued">💾 Sauver</button>
         <button type="button" id="menuBtn" class="btn subdued">⌂ Mes parties</button>
@@ -350,6 +358,7 @@
   <div id="audioOverlay" class="modal-overlay" hidden>
     <section class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
       <div class="modal-topline"><div><span class="overline">PERSONNALISATION DE BELIMON</span><h2 id="audioTitle">⚙️ Paramètres</h2></div><button id="audioClose" class="close-cross" type="button" aria-label="Fermer les paramètres">×</button></div>
+      <div class="belimon-language-settings"><div class="belimon-lang-group" data-i18n-static role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-belimon-lang="fr" title="Français">FR</button><button type="button" lang="en" data-belimon-lang="en" title="English">EN</button></div></div>
       <p class="audio-intro">Ajuste les sons et les animations selon tes préférences. Les choix restent enregistrés sur cet appareil.</p>
       <div class="audio-setting audio-master-setting"><label for="masterVolume"><strong>🔊 Volume général</strong><output id="masterVolumeValue" for="masterVolume">30 %</output></label><input id="masterVolume" type="range" min="0" max="100" step="5" value="30" aria-label="Régler les trois volumes en même temps"></div>
       <div class="audio-setting"><label class="audio-switch"><input id="musicEnabled" type="checkbox" checked> <strong>🎶 Musique d'ambiance</strong></label><label for="musicVolume">🏰 Exploration <output id="musicVolumeValue" for="musicVolume">30 %</output></label><input id="musicVolume" type="range" min="0" max="100" step="5" value="30"><label for="combatVolume">⚔️ Combat <output id="combatVolumeValue" for="combatVolume">30 %</output></label><input id="combatVolume" type="range" min="0" max="100" step="5" value="30"></div>

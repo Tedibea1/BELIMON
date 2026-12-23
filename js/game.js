@@ -603,7 +603,7 @@
   function mkEl(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
   function mkButton(text,style,onClick){const b=mkEl('button',`btn ${style}`,text);b.type='button';b.addEventListener('click',onClick);return b;}
   function renderSaveList(){
-    const slots=listSlots();const holder=$('saveList');holder.replaceChildren();
+    const slots=listSlots();window.BelimonI18n?.addProtectedNames(slots.flatMap(slot=>[slot.label,slot.data.profile.pseudo,...slot.data.waifus.map(w=>w.nickname)]));const holder=$('saveList');holder.replaceChildren();
     $('saveCount').textContent=`${slots.length} PARTIE${slots.length===1?'':'S'}`;
     $('exportAllBtn').disabled=!slots.length;
     if(!slots.length){holder.append(mkEl('div','save-empty','Aucune partie pour le moment.\nCrée ta première aventure !'));return;}
@@ -739,6 +739,7 @@
       const img=mkEl('img');img.src=heroPortrait(hero);img.alt=`Illustration de ${displayName}`;img.loading='lazy';
       const hdr=mkEl('div','owned-card-header');
       hdr.append(mkEl('strong','',`${cls.icon} ${displayName}`),mkEl('span','tiny-rank',hero.rank));
+      if(hero.nickname)hdr.firstChild.setAttribute('data-i18n-static','');
       card.append(img,hdr,mkEl('small','',`${isActive?'✓ Active · ':''}${hero.nickname?cls.name+' · ':''}${morphName(hero.morph)}`));
       card.append(makeHpBar(hero,'collection-life'));
       const status=currentHeroStatus(hero,slot.data.tower);
@@ -2047,6 +2048,7 @@
     const slot=STATE.slots.get(STATE.currentId);if(!slot){showScreen('menu');return;}
     syncAudioScene();
     const data=slot.data,hero=data.waifus.find(h=>h.id===data.activeWaifuId)||data.waifus[0];
+    window.BelimonI18n?.addProtectedNames([slot.label,data.profile.pseudo,...data.waifus.map(w=>w.nickname)]);
     const cls=classMap.get(hero.classId);
     $('playingLabel').textContent=slot.label.toLocaleUpperCase('fr');
     $('playingPlayer').textContent=data.profile.pseudo;
@@ -2064,7 +2066,7 @@
       chip.title=`${t.description}. Toutes les waifus. ${entry.startsAtFloor!==undefined && data.tower.floor<entry.startsAtFloor?'Début à l’étage '+entry.startsAtFloor+'. ':''}Dernier étage affecté : ${entry.expiresAtFloor-1}.`;
       status.append(chip);
     }
-    $('heroCardName').textContent=heroName(hero);
+    $('heroCardName').toggleAttribute('data-i18n-static',!!hero.nickname);$('heroCardName').textContent=heroName(hero);
     $('heroRank').textContent=hero.rank;
     if($('activePortrait').getAttribute('src')!==heroPortrait(hero))$('activePortrait').src=heroPortrait(hero);
     $('activePortrait').alt=`${heroName(hero)}, ${cls.name}, rang ${hero.rank}`;
@@ -2107,7 +2109,7 @@
   }
   function renderHeroDetail(slot,hero){
     const cls=classMap.get(hero.classId);
-    $('detailTitle').textContent=`${cls.icon} ${heroName(hero)}`;
+    $('detailTitle').toggleAttribute('data-i18n-static',!!hero.nickname);$('detailTitle').textContent=`${cls.icon} ${heroName(hero)}`;
     $('detailMeta').textContent=`${cls.name} · Rang ${hero.rank} · ${morphName(hero.morph)}`;
     $('detailPortrait').src=heroPortrait(hero);
     $('detailPortrait').alt=`${heroName(hero)}, rang ${hero.rank}, ${morphName(hero.morph)}`;
