@@ -55,7 +55,7 @@ test('real original save restored, authored names kept, all guides and settings,
   await p.locator('#playScreen').waitFor({state:'visible'});
   const before=(await saved(p))[0];assert.deepEqual(before,old,'load without a simulation step retains exact original save');
   assert.equal(await p.locator('#playingPlayer').innerText(),'Évolution');assert.equal(await p.locator('#heroCardName').innerText(),'Vitesse');
-  for(const [tab,phrase] of Object.entries({tour:'ADVANCE',waifus:'Vitesse',bonus:'PERMANENT IMPROVEMENTS',boutique:'Potion shop',hopital:'Tower Hospital'})){
+  for(const [tab,phrase] of Object.entries({tour:'NEXT FLOOR',waifus:'Vitesse',bonus:'PERMANENT UPGRADES',boutique:'Potion shop',hopital:'Tower Hospital'})){
    await p.locator('[data-game-tab='+tab+']').click();assert.ok((await p.locator('#playScreen').innerText()).includes(phrase),tab);
   }
   await p.locator('[data-game-tab=waifus]').click();await p.locator('.owned-card').first().click();
@@ -63,7 +63,7 @@ test('real original save restored, authored names kept, all guides and settings,
   assert.match(await p.locator('#detailMeta').innerText(),/Swordswoman/);
   await p.locator('#detailClose').click();
   await p.locator('#openGuideBtn').click();
-  for(const [tab,phrase] of Object.entries({classes:'CLASS PROFILE',morphologies:'Morphologies',competences:'Special skills'})){
+  for(const [tab,phrase] of Object.entries({classes:'CLASS PROFILE',morphologies:'Body types',competences:'Special skills'})){
    await p.locator('[data-guide-tab='+tab+']').click();
    assert.ok((await p.locator('#guideScreen').innerText()).includes(phrase),tab);
   }
@@ -90,6 +90,9 @@ test('direct index: actual combat, canonical French saved journal and live Engli
   await boot(p,'file://'+path.join(root,'index.html'));await language(p,'#belimonLanguageGate','en');
   await p.locator('#newGameBtn').click();await p.locator('#playerName').fill('Test');await p.locator('#createForm [type=submit]').click();await p.locator('#playScreen').waitFor({state:'visible'});
   await p.locator('#advanceBtn').click();
+  await p.locator('#eventAnnouncement').waitFor({state:'visible'});
+  await p.waitForFunction(()=>document.querySelector('#announcementTitle')?.textContent.trim()==='BATTLE');
+  assert.equal((await p.locator('#announcementTitle').innerText()).trim(),'BATTLE');
   await p.locator('#eventAnnouncement').waitFor({state:'hidden'});
   await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
   assert.match(await p.locator('#specialActionName').innerText(),/Devastating Strike/);
@@ -103,7 +106,7 @@ test('direct index: actual combat, canonical French saved journal and live Engli
   assert.match(slot.data.tower.combat.lastMessage,/attaque|dégâts|esquive|se protège|rate son coup/i);
   assert.equal(slot.data.waifus[0].classId,'epeiste');
   const example=await p.evaluate(()=>window.BelimonI18n.translate('Ta waifu lance une attaque lourde : 10 dégâts — CRITIQUE ! (défense).'));
-  assert.match(example,/heavy attack.*10 damage.*CRITICAL.*defended/i);
+  assert.match(example,/heavy attack.*10 damage.*CRITICAL.*guarded/i);
   assert.deepEqual(errors,[]);
  }finally{await b.close();}
 });
@@ -114,7 +117,7 @@ test('mobile direct index with preference storage blocked',{timeout:30000},async
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await p.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='belimon_ui_language_v1')throw Error('Preference unavailable');return original.call(this,k,v)}});
   await boot(p,'file://'+path.join(root,'index.html'));await language(p,'#belimonLanguageGate','en');
-  assert.match(await p.locator('#newGameBtn').innerText(),/Create a new game/);
+  assert.match(await p.locator('#newGameBtn').innerText(),/New game/);
   await language(p,'.masthead-controls','fr');assert.match(await p.locator('#newGameBtn').innerText(),/Créer une nouvelle partie/);
   await language(p,'.masthead-controls','en');assert.equal(await p.locator('html').getAttribute('lang'),'en');
  }finally{await b.close();}
@@ -143,3 +146,4 @@ test('chest and trap reveal presentation translated without changing stored even
   }
  }finally{await b.close();}
 });
+
