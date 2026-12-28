@@ -6,8 +6,8 @@
   const profile=(name,force,rapidite,constitution,hp)=>Object.freeze({name,stats:Object.freeze({force,rapidite,constitution}),hp});
   const CLASS_PROFILES=Object.freeze({
     assassin:profile('Assassin',20,30,10,110),guerrier:profile('Guerrière',30,10,20,120),
-    tank:profile('Tank',20,10,30,160),mage:profile('Mage',40,10,10,100),
-    sorciere:profile('Sorcière',10,30,20,100),soigneuse:profile('Soigneuse',20,20,20,130)
+    tank:profile('Tank',20,10,30,160),mage:profile('Mage',30,10,20,100),
+    sorciere:profile('Sorcière',30,10,20,100),soigneuse:profile('Soigneuse',20,20,20,130)
   });
   // L'identifiant historique sélectionne la compétence et le portrait. Seul l'archétype détermine les stats.
   const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'sorciere'});
@@ -18,6 +18,24 @@
   function xpToNext(level){requireLevel(level);return level===MAX_LEVEL?0:level*100;}
   function profileFor(id){const archetype=ARCHETYPES[id];if(!Object.hasOwn(CLASS_PROFILES,archetype))throw Error('Classe introuvable.');return CLASS_PROFILES[archetype];}
   function characterStats(id,level){const cls=profileFor(id),coef=coefficientForLevel(level);return {stats:Object.fromEntries(Object.entries(cls.stats).map(([k,v])=>[k,Math.max(1,Math.round(v*coef))])),maxHp:Math.max(1,Math.round(cls.hp*coef))};}
+  // Les anciennes sauvegardes stockent les stats calculées. Seuls les profils
+  // antérieurs exacts sont migrés, sans toucher aux PV, à l'XP ni au combat.
+  const LEGACY_STATS=Object.freeze({mage:{force:40,rapidite:10,constitution:10},sorciere:{force:10,rapidite:30,constitution:20}});
+  function rebalanceLegacyHero(hero,bonus=0){
+    if(!hero||typeof hero.classId!=='string'||!validLevel(hero.level)||!finiteInt(bonus)||!Object.hasOwn(ARCHETYPES,hero.classId))return;
+    const archetype=ARCHETYPES[hero.classId];
+    if(!Object.hasOwn(LEGACY_STATS,archetype))return;
+    const legacy=LEGACY_STATS[archetype],coef=coefficientForLevel(hero.level),current=characterStats(hero.classId,hero.level);
+    if(hero.maxHp!==current.maxHp||!Object.keys(legacy).every(k=>hero.stats?.[k]===Math.max(1,Math.round(legacy[k]*coef))+bonus))return;
+    hero.stats=Object.fromEntries(Object.entries(current.stats).map(([k,v])=>[k,v+bonus]));
+  }
+  function rebalanceLegacySlot(slot){
+    if(slot?.format!=='belimon-v2-slot')return slot;
+    if(Array.isArray(slot.data?.waifus))for(const hero of slot.data.waifus)rebalanceLegacyHero(hero);
+    const enemy=slot.data?.tower?.event?.enemy;
+    if(slot.data?.tower?.event?.type==='combat'&&enemy)rebalanceLegacyHero(enemy,enemy.towerStatBonus??0);
+    return slot;
+  }
   function enemyLevelForFloor(floor){if(!Number.isSafeInteger(floor)||floor<1)throw Error('Étage invalide.');return Math.min(floor,MAX_LEVEL);}
   function enemyTowerStatBonus(floor){enemyLevelForFloor(floor);return floor>=120?Math.min(1000000,(Math.floor((floor-120)/20)+1)*10):0;}
   function validXP(hero){return !!hero&&validLevel(hero.level)&&finiteInt(hero.xp)&&(hero.level===MAX_LEVEL?hero.xp===0:hero.xp<xpToNext(hero.level));}
@@ -42,5 +60,5 @@
     }
     return {hero:resultHero,food:{...food,[type]:food[type]-plan.consumed},plan};
   }
-  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,coefficientForLevel,xpToNext,profileFor,characterStats,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
+  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,coefficientForLevel,xpToNext,profileFor,characterStats,rebalanceLegacySlot,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
 })();

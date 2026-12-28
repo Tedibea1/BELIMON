@@ -27,3 +27,31 @@ test('real level-100 fighter wins floor 10, 20 steaks credited once; capture str
  const cap=JSON.parse(JSON.stringify(high));cap.label='Floor 120';cap.data.tower.floor=120;cap.data.tower.record=120;await seed(p,cap);await p.locator('.save-card').filter({hasText:'Floor 120'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'visible'});await p.locator('#eventAnnouncement').waitFor({state:'hidden'});
  slot=(await saves(p,db2)).find(x=>x.label==='Floor 120 (import)');assert.equal(slot.data.tower.event.enemy.level,100);assert.equal(slot.data.tower.event.enemy.towerStatBonus,10);assert.deepEqual(slot.data.tower.event.enemy.stats,{force:622,rapidite:214,constitution:418});await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});await p.locator('[data-combat-action=capture]').click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});slot=(await saves(p,db2)).find(x=>x.label==='Floor 120 (import)');assert.equal(slot.data.tower.event.state,'captured');assert.equal(slot.data.waifus.length,2);const captive=slot.data.waifus[1];assert.equal(captive.level,100);assert.equal(captive.xp,0);assert.equal(captive.towerStatBonus,undefined);assert.deepEqual(captive.stats,{force:612,rapidite:204,constitution:408});assert.equal(slot.data.food.small,0);assert.deepEqual(errors,[]);
 }finally{await b.close();await new Promise(r=>s.close(r));}});
+test('new mage and witch stats; legacy local, IndexedDB and imported saves load with preserved HP',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Mage test','archere_arcanique');
+  let mage=(await saves(p,db2))[0];assert.deepEqual(mage.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(mage.data.waifus[0].maxHp,60);
+  await p.locator('#menuBtn').click();await p.locator('#homeScreen').waitFor({state:'visible'});await create(p,'Witch test','occultiste');
+  let witch=(await saves(p,db2)).find(x=>x.label==='Witch test');assert.deepEqual(witch.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(witch.data.waifus[0].maxHp,60);
+  await p.locator('#menuBtn').click();await p.locator('#homeScreen').waitFor({state:'visible'});
+  mage=JSON.parse(JSON.stringify(mage));witch=JSON.parse(JSON.stringify(witch));
+  const local={...mage,id:'legacy-local',label:'Legacy local'};
+  Object.assign(local.data.waifus[0],{stats:{force:24,rapidite:6,constitution:6},hp:31,xp:75});
+  const remote={...witch,id:'legacy-db',label:'Legacy DB'};
+  Object.assign(remote.data.waifus[0],{stats:{force:6,rapidite:18,constitution:12},hp:37,xp:65});
+  await p.evaluate(({local,remote,db2})=>new Promise((resolve,reject)=>{
+   localStorage.setItem('belimon_v2_slot_'+local.id,JSON.stringify(local));
+   const q=indexedDB.open(db2,1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const d=q.result;const tx=d.transaction('slots','readwrite');tx.objectStore('slots').put(remote);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error);};
+  }),{local,remote,db2});
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
+  assert.match(await p.locator('#saveList').innerText(),/Legacy local/);assert.match(await p.locator('#saveList').innerText(),/Legacy DB/);
+  const localData=await p.evaluate(()=>JSON.parse(localStorage.getItem('belimon_v2_slot_legacy-local')));
+  const remoteData=await p.evaluate(()=>JSON.parse(localStorage.getItem('belimon_v2_slot_legacy-db')));
+  for(const [slot,hp,xp] of [[localData,31,75],[remoteData,37,65]]){
+   assert.deepEqual(slot.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(slot.data.waifus[0].hp,hp);assert.equal(slot.data.waifus[0].xp,xp);
+  }
+  await seed(p,local);const imported=(await saves(p,db2)).find(x=>x.label==='Legacy local (import)');assert.deepEqual(imported.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(imported.data.waifus[0].hp,31);
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});

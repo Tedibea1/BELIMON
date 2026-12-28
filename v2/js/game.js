@@ -381,7 +381,7 @@
   function localAll(){
     const slots=[];for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);if(!key||!key.startsWith(LOCAL_PREFIX))continue;
-      try{const slot=JSON.parse(localStorage.getItem(key));if(validSlot(slot)&&key===LOCAL_PREFIX+slot.id)slots.push(slot);}catch(e){console.warn('Sauvegarde illisible, non effacée',key,e);}
+      try{const slot=EVOLUTION.rebalanceLegacySlot(JSON.parse(localStorage.getItem(key)));if(validSlot(slot)&&key===LOCAL_PREFIX+slot.id)slots.push(slot);}catch(e){console.warn('Sauvegarde illisible, non effacée',key,e);}
     }
     return slots;
   }
@@ -402,7 +402,7 @@
     }
     const removed=localOK?readTombstones():new Set();
     const chosen=new Map();
-    for(const slot of remote){if(validSlot(slot)&&!removed.has(slot.id))chosen.set(slot.id,slot);}
+    for(const slot of remote){EVOLUTION.rebalanceLegacySlot(slot);if(validSlot(slot)&&!removed.has(slot.id))chosen.set(slot.id,slot);}
     for(const slot of onDisk){if(!removed.has(slot.id))chosen.set(slot.id,preferSlot(chosen.get(slot.id),slot));}
     for(const slot of chosen.values()){HOSPITAL.ensure(slot.data);HOSPITAL.complete(slot.data);}
     STATE.slots=chosen;
@@ -2328,6 +2328,7 @@
       originals=source.slots;
     }else originals=[source];
     // Tous les éléments sont contrôlés AVANT la première importation.
+    originals=originals.map(EVOLUTION.rebalanceLegacySlot);
     if(!originals.every(validSlot))throw Error('Sauvegarde incompatible ou endommagée : aucune partie importée.');
     if(!STATE.storage)throw Error('Stockage indisponible.');
     const timestamp=nowISO();
