@@ -2154,6 +2154,8 @@
       renderGame();
       const {plan}=result;
       AUDIO.playEffect(plan.evolves?'evolution':'feed');
+      // Après chaque repas, montée de niveau comprise, jouer un rot aléatoire.
+      setTimeout(()=>AUDIO.playEffect('burp'),plan.evolves?430:100);
       MOTION?.feed({evolves:plan.evolves,level:plan.levelAfter});
       const foodName=request.type==='small'?'steak':'gigot';
       const taken=plan.consumed?`${plan.consumed} ${foodName}${plan.consumed>1?'s':''} utilisé${plan.consumed>1?'s':''}`:'Aucun aliment nécessaire';
@@ -2366,7 +2368,7 @@
     $('audioClose').addEventListener('click',closeAudioSettings);
     $('audioDoneBtn').addEventListener('click',closeAudioSettings);
     $('audioOverlay').addEventListener('click',e=>{if(e.target===$('audioOverlay'))closeAudioSettings();});
-    $('audioPreviewBtn').addEventListener('click',()=>{AUDIO.unlock();AUDIO.playEffect('feed');});
+    $('audioPreviewBtn').addEventListener('click',()=>{AUDIO.unlock();AUDIO.playEffect('burp');});
     // Le volume général égalise les 3 pistes d'un seul geste. Les réglages
     // individuels restent libres, sans être multipliés par un volume maître.
     $('masterVolume').addEventListener('input',e=>{

@@ -38,6 +38,8 @@
     combat:new Audio('../assets/audio/combat.mp3')
   };
   // V16.1.3 : neuf vrais enregistrements sélectionnés par le joueur, hors connexion.
+  const burps=Array.from({length:9},(_,i)=>new Audio(`../assets/audio/burps/rot_${String(i+1).padStart(2,'0')}.mp3`));
+  burps.forEach(sound=>{sound.preload='auto';});
   // V16.1.7 : jingles des coffres, victoires et pièges.
   // Lecture locale, pas de nouveau tirage de loot ; toutes les règles restent inchangées.
   const resultSounds={
@@ -56,6 +58,20 @@
     try{sound.currentTime=0;}catch(_){}
     sound.play().catch(err=>{
       if(err?.name!=='AbortError')console.warn('BELIMON : jingle indisponible',err);
+    });
+  }
+  let lastBurp=-1,activeBurp=null;
+  function playRandomBurp(){
+    // Choix uniformément aléatoire en EXCLUANT le dernier rot entendu.
+    const index=lastBurp<0?Math.floor(Math.random()*burps.length):(lastBurp+1+Math.floor(Math.random()*(burps.length-1)))%burps.length;
+    lastBurp=index;
+    const sound=burps[index];
+    if(activeBurp && activeBurp!==sound){activeBurp.pause();}
+    activeBurp=sound;
+    sound.volume=Math.min(1,settings.sfxVolume/100*.85);
+    try{sound.currentTime=0;}catch(_){}
+    sound.play().catch(err=>{
+      if(err?.name!=='AbortError')console.warn('BELIMON : lecture du rot indisponible',err);
     });
   }
   for(const audio of Object.values(music)){
@@ -223,6 +239,10 @@
       try{playResultSound(kind);}catch(err){console.warn('BELIMON : effet MP3 indisponible',err);}
       return;
     }
+    if(kind==='burp'){
+      try{playRandomBurp();}catch(err){console.warn('BELIMON : rot indisponible',err);}
+      return;
+    }
     if(!effectDefs[kind])return;
     if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
     try{effectDefs[kind]();}catch(err){console.warn('BELIMON : effet sonore indisponible',err);}
@@ -234,7 +254,10 @@
     if(patch && Object.hasOwn(patch,'combatVolume'))settings.combatVolume=clamp(patch.combatVolume);
     if(patch && Object.hasOwn(patch,'sfxVolume'))settings.sfxVolume=clamp(patch.sfxVolume);
     try{localStorage.setItem(KEY,JSON.stringify(settings));}catch{}
-
+    if(activeBurp){
+      activeBurp.volume=Math.min(1,settings.sfxVolume/100*.85);
+      if(!settings.sfx || !settings.sfxVolume)activeBurp.pause();
+    }
     if(activeResultSound){
       activeResultSound.volume=Math.min(1,settings.sfxVolume/100*.85);
       if(!settings.sfx || !settings.sfxVolume)activeResultSound.pause();
@@ -247,6 +270,7 @@
     hidden=document.hidden;
     syncMusic();
     if(hidden && activeResultSound)activeResultSound.pause();
+    if(hidden && activeBurp)activeBurp.pause();
     if(hidden && ctx?.state==='running')ctx.suspend().catch(()=>{});
     else if(!hidden && unlocked && ctx?.state==='suspended')ctx.resume().catch(()=>{});
   });
