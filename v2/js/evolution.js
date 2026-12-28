@@ -1,0 +1,46 @@
+/* BELIMON 2.0 — Progression, six profils et XP. Le nom historique de l'API est conservé pour l'interface. */
+(() => {
+  'use strict';
+  const MAX_LEVEL=100;
+  const FOOD_POINTS=Object.freeze({small:5,large:25});
+  const profile=(name,force,rapidite,constitution,hp)=>Object.freeze({name,stats:Object.freeze({force,rapidite,constitution}),hp});
+  const CLASS_PROFILES=Object.freeze({
+    assassin:profile('Assassin',20,30,10,110),guerrier:profile('Guerrière',30,10,20,120),
+    tank:profile('Tank',20,10,30,160),mage:profile('Mage',40,10,10,100),
+    sorciere:profile('Sorcière',10,30,20,100),soigneuse:profile('Soigneuse',20,20,20,130)
+  });
+  // L'identifiant historique sélectionne la compétence et le portrait. Seul l'archétype détermine les stats.
+  const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'sorciere'});
+  const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
+  const validLevel=level=>Number.isSafeInteger(level)&&level>=1&&level<=MAX_LEVEL;
+  function requireLevel(level){if(!validLevel(level))throw Error('Niveau invalide.');}
+  function coefficientForLevel(level){requireLevel(level);return (level+2)/5;}
+  function xpToNext(level){requireLevel(level);return level===MAX_LEVEL?0:level*100;}
+  function profileFor(id){const archetype=ARCHETYPES[id];if(!Object.hasOwn(CLASS_PROFILES,archetype))throw Error('Classe introuvable.');return CLASS_PROFILES[archetype];}
+  function characterStats(id,level){const cls=profileFor(id),coef=coefficientForLevel(level);return {stats:Object.fromEntries(Object.entries(cls.stats).map(([k,v])=>[k,Math.max(1,Math.round(v*coef))])),maxHp:Math.max(1,Math.round(cls.hp*coef))};}
+  function enemyLevelForFloor(floor){if(!Number.isSafeInteger(floor)||floor<1)throw Error('Étage invalide.');return Math.min(floor,MAX_LEVEL);}
+  function enemyTowerStatBonus(floor){enemyLevelForFloor(floor);return floor>=120?Math.min(1000000,(Math.floor((floor-120)/20)+1)*10):0;}
+  function validXP(hero){return !!hero&&validLevel(hero.level)&&finiteInt(hero.xp)&&(hero.level===MAX_LEVEL?hero.xp===0:hero.xp<xpToNext(hero.level));}
+  function planFeed(hero,food,type,requested){
+    if(!validXP(hero))throw Error('Points d’expérience invalides.');
+    if(hero.level===MAX_LEVEL)throw Error('Niveau maximum atteint.');
+    if(!Object.hasOwn(FOOD_POINTS,type))throw Error('Nourriture inconnue.');
+    if(!finiteInt(requested)||requested<1)throw Error('Quantité invalide.');
+    if(!food||!finiteInt(food.small)||!finiteInt(food.large)||requested>food[type])throw Error('Stock insuffisant.');
+    const threshold=xpToNext(hero.level),pointsPer=FOOD_POINTS[type];
+    const count=Math.min(requested,Math.ceil((threshold-hero.xp)/pointsPer));
+    const total=hero.xp+count*pointsPer,evolves=total>=threshold,levelAfter=hero.level+(evolves?1:0);
+    return Object.freeze({type,requested,consumed:count,returned:requested-count,pointsPer,earned:count*pointsPer,threshold,evolves,levelBefore:hero.level,levelAfter,remaining:levelAfter===MAX_LEVEL?0:evolves?total-threshold:total});
+  }
+  function applyFeed(hero,food,type,requested){
+    const plan=planFeed(hero,food,type,requested);profileFor(hero.classId);
+    const resultHero={...hero,stats:{...hero.stats},xp:plan.remaining,level:plan.levelAfter};
+    if(plan.evolves){
+      const {stats,maxHp}=characterStats(hero.classId,plan.levelAfter);
+      resultHero.stats=stats;resultHero.maxHp=maxHp;
+      resultHero.hp=hero.hp>0?Math.max(1,Math.min(maxHp,Math.round(hero.hp/Math.max(1,hero.maxHp)*maxHp))):0;
+    }
+    return {hero:resultHero,food:{...food,[type]:food[type]-plan.consumed},plan};
+  }
+  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,coefficientForLevel,xpToNext,profileFor,characterStats,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
+})();

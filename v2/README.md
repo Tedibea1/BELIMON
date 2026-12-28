@@ -1,0 +1,16 @@
+# BELIMON 2.0
+
+Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à la racine (bouton BELIMON 2.0) ou `v2/index.html`. Les sauvegardes, préférences et fichiers d'export des deux versions sont indépendants. Les illustrations historiques communes servent de portraits fixes provisoires, dans des cadres 3:4 ; les nouvelles illustrations et affectations définitives des personnages pourront être intégrées ensuite.
+
+## Progression
+- Niveau 1–100, seuil `niveau × 100` XP, coefficient de statistiques et de PV `(niveau + 2)/5`. Six archétypes centralisés dans `js/evolution.js`, avec identité et spécialité propres à chaque personnage. Aucun bonus morphologique.
+- Steak = 5 XP, gigot = 25 XP ; aliments excédentaires non consommés après la montée d'un niveau, excédent d'XP reporté. Le pourcentage de PV est conservé.
+- Adversaire niveau égal à l'étage jusqu'à 100, butin de 2 steaks par niveau. Au-delà, la règle de difficulté de tour historique est maintenue (+10 aux stats des PNJ tous les 20 étages dès 120, non transféré à la capture).
+- Critique `floor(RAP/2)` plafonné à 40 %, esquive plafonnée à 30 %. Autres règles de combat et compétences conservées.
+- Axes d'équilibrage futurs possibles : proportions de précision comparative des attaques lourdes, coûts de boutique/raccourci et durées de soin avec les statistiques de haut niveau. Ces mécaniques historiques n'ont pas été réécrites.
+
+## Tests
+Depuis la racine :
+- `node tests/v2/progression.test.cjs` : XP, six profils, plafonds, inventaire et butin.
+- `CHROMIUM_PATH=/path/to/chromium node --test tests/v2/browser.test.cjs` : navigateur réel avec Playwright, test mobile et bureau, montée de niveau, langue, isolation de parties, victoire, butin et capture après l'étage 100.
+- Les tests existants de BELIMON V1 restent sous `tests/tests/` ; le moteur et les assets de V1 ne sont pas modifiés.
