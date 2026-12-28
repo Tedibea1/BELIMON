@@ -31,7 +31,9 @@ const saved=page=>page.evaluate(()=>new Promise((resolve,reject)=>{
 async function language(page,where,lang){
  await page.locator(where+' [data-belimon-lang='+lang+']').click();
  await page.waitForFunction(lang=>document.documentElement.lang===lang,lang);
+ if(where==='#belimonLanguageGate' && await page.locator('#belimonVersionGate').isVisible()){await page.locator('[data-belimon-edition="1"]').click();await page.locator('#homeScreen').waitFor({state:'visible'});}
 }
+async function openSaves(page){if(await page.locator('#homeScreen').isVisible())await page.locator('#loadGameBtn').click();await page.locator('#menuScreen').waitFor({state:'visible'});}
 async function boot(page,url){await page.goto(url);await waitStorage(page);}
 test('real original save restored, authored names kept, all guides and settings, locale does not write saves',{timeout:90000},async()=>{
  const b=await launch(),{server,origin}=await localServer();
@@ -44,11 +46,11 @@ test('real original save restored, authored names kept, all guides and settings,
   await p.locator('[data-game-tab=waifus]').click();await p.locator('.owned-card').first().click();await p.locator('#detailRename').click();
   await p.locator('#renameHeroInput').fill('Vitesse');await p.locator('#renameHeroSave').click();
   await p.locator('#renameHeroOverlay').waitFor({state:'hidden'});await p.locator('#detailClose').click();
-  await p.locator('#menuBtn').click();await p.locator('#menuScreen').waitFor({state:'visible'});
+  await p.locator('#menuBtn').click();await openSaves(p);
   await p.waitForTimeout(150);const old=(await saved(p))[0];
   assert.equal(old.label,'Force');assert.equal(old.data.profile.pseudo,'Évolution');assert.equal(old.data.waifus[0].nickname,'Vitesse');assert.equal(old.data.waifus[0].classId,'epeiste');
   await boot(p,origin+'/translated/index.html');
-  await language(p,'#belimonLanguageGate','en');
+  await language(p,'#belimonLanguageGate','en');await openSaves(p);
   assert.match(await p.locator('#saveList').innerText(),/Force[\s\S]*Évolution[\s\S]*Vitesse/);
   assert.match(await p.locator('#saveList').innerText(),/Swordswoman/);
   await p.locator('.save-controls button').first().click();
@@ -74,7 +76,7 @@ test('real original save restored, authored names kept, all guides and settings,
   await language(p,'.masthead-controls','fr');assert.equal((await p.locator('#tabTour').innerText()).trim(),'🏰 Tour');
   await language(p,'.masthead-controls','en');assert.equal((await p.locator('#tabTour').innerText()).trim(),'🏰 Tower');
   assert.deepEqual((await saved(p))[0],before,'language, guide, and settings navigation do not rewrite saves');
-  await p.locator('#menuBtn').click();await p.locator('#menuScreen').waitFor({state:'visible'});await p.reload();await waitStorage(p);
+  await p.locator('#menuBtn').click();await openSaves(p);await p.reload();await waitStorage(p);await openSaves(p);
   assert.equal(await p.locator('html').getAttribute('lang'),'en');assert.equal(await p.locator('#belimonLanguageGate').isHidden(),true);
   assert.match(await p.locator('#saveList').innerText(),/Force[\s\S]*Évolution[\s\S]*Vitesse/);
   assert.deepEqual(errors,[]);
@@ -118,8 +120,8 @@ test('mobile direct index with preference storage blocked',{timeout:30000},async
   await p.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='belimon_ui_language_v1')throw Error('Preference unavailable');return original.call(this,k,v)}});
   await boot(p,'file://'+path.join(root,'index.html'));await language(p,'#belimonLanguageGate','en');
   assert.match(await p.locator('#newGameBtn').innerText(),/New game/);
-  await language(p,'.masthead-controls','fr');assert.match(await p.locator('#newGameBtn').innerText(),/Créer une nouvelle partie/);
-  await language(p,'.masthead-controls','en');assert.equal(await p.locator('html').getAttribute('lang'),'en');
+  await p.locator('#homeSettingsBtn').click();await language(p,'#audioOverlay','fr');await p.locator('#audioDoneBtn').click();assert.match(await p.locator('#newGameBtn').innerText(),/Créer une partie/);
+  await p.locator('#homeSettingsBtn').click();await language(p,'#audioOverlay','en');await p.locator('#audioDoneBtn').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
  }finally{await b.close();}
 });
 

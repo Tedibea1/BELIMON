@@ -874,6 +874,12 @@ window.BelimonTranslations = Object.freeze({
   "TA WAIFU": "YOUR WAIFU",
   "ADVERSAIRE": "OPPONENT",
   "12 CLASSES": "12 CLASSES",
-  "COMBAT": "BATTLE"
+  "COMBAT": "BATTLE",
+  "Menu principal": "Main menu",
+  "Créer une partie": "New game",
+  "Charger une partie": "Load game",
+  "Paramètres": "Settings",
+  "Quitter": "Quit",
+  "⌂ Menu principal": "⌂ Main menu"
 });
 

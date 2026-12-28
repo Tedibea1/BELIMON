@@ -78,7 +78,7 @@
   const nowISO = () => new Date().toISOString();
   const safeText = s => String(s ?? '').replace(/\s+/g,' ').trim();
   const round = v => Math.round(v);
-  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'menu', guideReturnScreen:'menu', chosenClass:'epeiste', activeTab:'tour', selectedHeroId:null, returnFocus:null, confirmAction:null, toastTimer:null,
+  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', selectedHeroId:null, returnFocus:null, confirmAction:null, toastTimer:null,
     actionBusy:false, shopBusy:false, enemyThinking:false, announcementTimer:null, announcementCallback:null, turnClock:null, liveTickBusy:false, liveTicker:null, healBusy:false, healTicker:null, selectedFoodType:'small',  feedBusy:false, autoNextAt:0, autoTowerNextAt:0, autoTowerBusy:false, autoRewardSeenAt:0, autoStallNotified:false, lastTurnIndicatorKey:null, lastCollectionSignature:null, lastBonusesSignature:null };
 
   function showToast(message){
@@ -543,12 +543,13 @@
     $('audioSettingsBtn').textContent='⚙️ Paramètres';
   }
   function openAudioSettings(){paintAudioSettings();$('audioOverlay').hidden=false;$('audioClose').focus();}
-  function closeAudioSettings(){$('audioOverlay').hidden=true;$('audioSettingsBtn').focus();}
+  function closeAudioSettings(){$('audioOverlay').hidden=true;$(STATE.screen==='home'?'homeSettingsBtn':'audioSettingsBtn').focus();}
   function showScreen(name){
     $('fighterOverlay').hidden=true;
     STATE.screen=name;
+    document.body.dataset.belimonScreen=name;
     if(name!=='play')$('relayOverlay').hidden=true;
-    for(const key of ['menu','create','play','guide'])$(key+'Screen').hidden=key!==name;
+    for(const key of ['home','menu','create','play','guide'])$(key+'Screen').hidden=key!==name;
     $('gameHeaderActions').hidden=name!=='play';
     if(name==='menu')renderSaveList();
     syncAudioScene();
@@ -566,7 +567,7 @@
   function closeGuide(){
     if(STATE.screen!=='guide')return;
     const previous=STATE.guideReturnScreen;
-    showScreen(['menu','create','play'].includes(previous)?previous:'menu');
+    showScreen(['home','menu','create','play'].includes(previous)?previous:'home');
     $('openGuideBtn').focus();
   }
   function renderClassPicker(){
@@ -1931,7 +1932,7 @@
     $('confirmAccept').textContent='Quitter la tour';
   }
   function renderGame(){
-    const slot=STATE.slots.get(STATE.currentId);if(!slot){showScreen('menu');return;}
+    const slot=STATE.slots.get(STATE.currentId);if(!slot){showScreen('home');return;}
     syncAudioScene();
     const data=slot.data,hero=data.waifus.find(h=>h.id===data.activeWaifuId)||data.waifus[0];
     window.BelimonI18n?.addProtectedNames([slot.label,data.profile.pseudo,...data.waifus.map(w=>w.nickname)]);
@@ -2439,9 +2440,12 @@
     $('portraitClose').addEventListener('click',closeLargeHero);
     $('portraitOverlay').addEventListener('click',e=>{if(e.target===$('portraitOverlay'))closeLargeHero();});
     $('newGameBtn').addEventListener('click',openCreate);
-    $('createBack').addEventListener('click',()=>showScreen('menu'));
+    $('createBack').addEventListener('click',()=>showScreen('home'));
+    $('loadGameBtn').addEventListener('click',()=>showScreen('menu'));
+    $('loadBackBtn').addEventListener('click',()=>showScreen('home'));
+    $('homeSettingsBtn').addEventListener('click',openAudioSettings);
     $('createForm').addEventListener('submit',handleCreate);
-    $('menuBtn').addEventListener('click',()=>showScreen('menu'));
+    $('menuBtn').addEventListener('click',()=>showScreen('home'));
     $('manualSaveBtn').addEventListener('click',manualSave);
     $('exportAllBtn').addEventListener('click',exportAllSlots);
     $('importFileBtn').addEventListener('click',()=>$('importFile').click());
@@ -2479,7 +2483,7 @@
   async function initialize(){
     paintAudioSettings();
     window.BellymonGuide.init({classes:HERO_CLASSES});
-    wireEvents();AUDIO.start();await initializeStorage();renderSaveList();showScreen('menu');
+    wireEvents();AUDIO.start();await initializeStorage();renderSaveList();showScreen('home');
     STATE.liveTicker=setInterval(()=>{
       liveCombatTick().catch(e=>console.error('Chrono combat :',e));
       liveAutoTowerTick().catch(e=>console.error('Ascension AUTO :',e));

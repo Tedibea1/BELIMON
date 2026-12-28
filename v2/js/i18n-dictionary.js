@@ -942,5 +942,11 @@ window.BelimonTranslations = Object.freeze({
   "🍽️ +〚0〛 XP ! 〚1〛〚2〛": "🍽️ +〚0〛 XP! 〚1〛〚2〛",
   "EXPÉRIENCE GAGNÉE": "XP EARNED",
   "NIVEAU 〚0〛 !": "LEVEL 〚0〛!",
-  "〚0〛 XP reportée": "〚0〛 XP carried over"
+  "〚0〛 XP reportée": "〚0〛 XP carried over",
+  "Menu principal": "Main menu",
+  "Créer une partie": "New game",
+  "Charger une partie": "Load game",
+  "Paramètres": "Settings",
+  "Quitter": "Quit",
+  "⌂ Menu principal": "⌂ Main menu"
 });

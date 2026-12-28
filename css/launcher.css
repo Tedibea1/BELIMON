@@ -1,0 +1,23 @@
+/* Shared language/version launcher and per-edition title menu. */
+body[data-belimon-stage="language"],body[data-belimon-stage="version"]{min-height:100dvh;overflow:hidden}
+#app[hidden],#belimonLanguageGate[hidden],#belimonVersionGate[hidden],#homeScreen[hidden],#menuScreen[hidden]{display:none!important}
+.belimon-launch-screen{position:fixed;inset:0;display:grid;place-items:center;z-index:5000;background:radial-gradient(ellipse at 50% 20%,#574065 0%,#28233e 42%,#121325 100%);padding:24px;overflow:auto;align-content:center}
+.belimon-launch-panel,.belimon-home-panel{width:min(100%,520px);box-sizing:border-box;padding:clamp(22px,6vw,42px);border:1px solid #856e88;border-radius:22px;background:linear-gradient(160deg,#362b47,#1b1b31);text-align:center;box-shadow:0 24px 80px #08091780}
+.belimon-launch-brand{display:block;color:#ffca76;font-weight:900;letter-spacing:.16em;font-size:clamp(30px,8vw,52px);line-height:1.15;margin:6px 0 24px;text-shadow:0 4px 24px #f4a14630}
+.belimon-launch-panel h1,.belimon-launch-panel h2,.belimon-home-panel h2{color:#fff3ec;margin:0 0 10px;font-size:clamp(20px,5vw,27px);line-height:1.25}
+.belimon-launch-panel p,.belimon-home-panel p{color:#d0c3dc;font-size:14px;line-height:1.5;margin:0 0 22px}
+.belimon-launch-actions,.belimon-home-actions{display:grid;gap:12px;margin:20px auto 0;width:100%;max-width:400px}
+.belimon-launch-actions button,.belimon-home-actions button{width:100%;min-height:52px;font-size:16px;box-sizing:border-box;cursor:pointer}
+.belimon-edition-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:13px 10px!important;white-space:normal!important;text-align:center}
+.belimon-edition-choice strong{font-size:20px;letter-spacing:.02em}
+.belimon-edition-choice small{font-size:12px;opacity:.86;font-weight:600}
+.belimon-launch-panel button:focus-visible,.belimon-home-panel button:focus-visible{outline:2px solid #ffcc78;outline-offset:3px}
+.belimon-home-panel{margin:clamp(24px,8vh,80px) auto;max-width:480px}
+.belimon-home-panel .belimon-launch-brand{font-size:clamp(28px,6vw,40px);margin-bottom:20px}
+.belimon-load-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body[data-belimon-screen="home"] .masthead{display:none!important}
+#homeScreen{min-height:min(78dvh,760px);display:grid;place-items:center}
+#homeScreen .belimon-home-panel{margin:0 auto}
+@media(max-width:480px){.belimon-launch-screen{padding:16px}.belimon-launch-panel,.belimon-home-panel{padding:24px 18px}.belimon-home-panel{margin:24px auto}.belimon-launch-actions button,.belimon-home-actions button{min-height:50px}}
+/* The heading receives programmatic focus for screen readers, not a button outline. */
+#homeTitle:focus{outline:none!important;box-shadow:none!important}

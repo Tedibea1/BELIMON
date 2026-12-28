@@ -50,32 +50,44 @@
   <script defer src="js/shortcuts.js"></script>
   <script defer src="js/v16-motion.js"></script>
   <script defer src="js/game.js"></script>
+  <link rel="stylesheet" href="css/launcher.css">
+  <script defer src="js/launcher.js"></script>
 </head>
-<body>
-  <div class="belimon-language-gate" id="belimonLanguageGate" hidden data-i18n-static role="dialog" aria-modal="true" aria-labelledby="belimonLanguageTitle">
-    <div class="belimon-language-panel"><h2 id="belimonLanguageTitle">Choisissez une langue / Choose a language</h2>
-      <div class="belimon-lang-group" role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-belimon-lang="fr">Français</button><button type="button" lang="en" data-belimon-lang="en">English</button></div>
+<body data-game-edition="1" data-belimon-stage="language">
+  <section class="belimon-launch-screen" id="belimonLanguageGate" data-i18n-static aria-labelledby="belimonLanguageTitle">
+    <div class="belimon-launch-panel"><span class="belimon-launch-brand">BELIMON</span><h2 id="belimonLanguageTitle">Choisis ta langue<br><span lang="en">Choose your language</span></h2>
+      <div class="belimon-launch-actions" role="group" aria-label="Langue / Language"><button class="btn primary" type="button" lang="fr" data-belimon-lang="fr">Français</button><button class="btn subdued" type="button" lang="en" data-belimon-lang="en">English</button></div>
     </div>
-  </div>
+  </section>
+  <section class="belimon-launch-screen" id="belimonVersionGate" data-i18n-static hidden aria-labelledby="versionTitle">
+    <div class="belimon-launch-panel"><span class="belimon-launch-brand">BELIMON</span><h2 id="versionTitle">Choisis une version</h2><p id="versionSubtitle">Chaque version possède ses propres sauvegardes.</p>
+      <div class="belimon-launch-actions"><button class="btn subdued belimon-edition-choice" type="button" data-belimon-edition="1"><strong>BELIMON 1.0</strong><small id="versionClassic">Aventure classique</small></button><button class="btn primary belimon-edition-choice" type="button" data-belimon-edition="2"><strong>BELIMON 2.0</strong><small id="versionLevels">Progression par niveaux</small></button><button class="btn subdued" id="versionBackBtn" type="button">← Retour</button></div>
+    </div>
+  </section>
   <div class="glow glow-a" aria-hidden="true"></div><div class="glow glow-b" aria-hidden="true"></div>
-  <div id="app" class="shell">
+  <div id="app" class="shell" hidden>
     <header class="masthead">
       <div class="identity"><span class="emblem" aria-hidden="true">✦</span><div><small>RPG · VERSION 16.2</small><h1>BELIMON</h1></div></div>
       <div class="masthead-controls"><div class="belimon-lang-group" data-i18n-static role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-belimon-lang="fr" title="Français">FR</button><button type="button" lang="en" data-belimon-lang="en" title="English">EN</button></div><button type="button" id="openGuideBtn" class="btn subdued guide-open-btn" aria-controls="guideScreen">📖 Guide</button><button id="audioSettingsBtn" type="button" class="btn subdued audio-toggle" aria-haspopup="dialog" aria-controls="audioOverlay" aria-label="Ouvrir les paramètres de BELIMON">⚙️ Paramètres</button>
       <div class="header-actions" id="gameHeaderActions" hidden>
         <button type="button" id="manualSaveBtn" class="btn subdued">💾 Sauver</button>
-        <button type="button" id="menuBtn" class="btn subdued">⌂ Mes parties</button>
+        <button type="button" id="menuBtn" class="btn subdued">⌂ Menu principal</button>
       </div></div>
     </header>
 
     <main>
-      <section id="menuScreen" class="screen" aria-label="Gestion des parties">
-        <div class="panel intro-panel"><span class="overline">VOTRE AVENTURE COMMENCE ICI</span><h2>Mes parties</h2><p>Chaque partie possède sa propre collection de waifus et sa propre progression. Reprenez une aventure ou créez-en une nouvelle.</p></div>
+      <section id="homeScreen" class="screen" aria-label="Menu principal" hidden>
+        <section class="panel belimon-home-panel"><span class="overline" data-i18n-static>BELIMON 1.0</span><span class="belimon-launch-brand">BELIMON</span><h2 id="homeTitle" tabindex="-1">Menu principal</h2>
+          <div class="belimon-home-actions"><button class="btn primary" id="newGameBtn" type="button">Créer une partie</button><button class="btn subdued" id="loadGameBtn" type="button">Charger une partie</button><button class="btn subdued" id="homeSettingsBtn" type="button">Paramètres</button><button class="btn subdued" id="homeQuitBtn" type="button">Quitter</button></div>
+        </section>
+      </section>
+      <section id="menuScreen" class="screen" aria-label="Gestion des parties" hidden>
+        <div class="panel intro-panel"><div class="belimon-load-heading"><div><span class="overline">VOTRE AVENTURE COMMENCE ICI</span><h2>Charger une partie</h2></div><button id="loadBackBtn" type="button" class="btn subdued">← Retour</button></div><p>Chaque partie possède sa propre collection de waifus et sa propre progression. Reprenez une aventure ou créez-en une nouvelle.</p></div>
         <section class="panel save-panel" aria-labelledby="savesHeading">
           <div class="panel-heading"><h3 id="savesHeading">Sauvegardes</h3><span id="saveCount" class="pill">0 PARTIE</span></div>
           <div id="saveList" class="save-list" aria-live="polite"></div>
-          <a href="v2/" class="btn primary wide" data-i18n-static style="display:block;text-align:center;margin-bottom:12px;text-decoration:none">BELIMON 2.0</a>
-          <button type="button" id="newGameBtn" class="btn primary wide">＋ Créer une nouvelle partie</button>
+
+
           <div class="import-actions"><button type="button" id="exportAllBtn" class="btn subdued">↧ Exporter toutes les parties</button><button type="button" id="importFileBtn" class="btn subdued">↥ Importer un fichier JSON</button><button type="button" id="pasteBtn" class="btn subdued">▤ Coller une sauvegarde</button></div>
           <input id="importFile" type="file" accept=".json,application/json" hidden>
           <div id="pastePanel" class="paste-panel" hidden><label for="pasteInput">Sauvegarde JSON de ce jeu</label><textarea id="pasteInput" rows="5" placeholder="Collez ici le contenu de votre fichier de sauvegarde..."></textarea><div class="row-actions"><button type="button" id="pasteCancel" class="btn subdued">Annuler</button><button type="button" id="pasteConfirm" class="btn primary">Importer</button></div></div>
