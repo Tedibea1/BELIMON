@@ -8,6 +8,7 @@
   const REWARDS = window.BellymonRewards;
   const CAPTURE = window.BellymonCapture;
   const EVOLUTION = window.BellymonEvolution;
+  const CAST = window.BellymonCast;
   const BONUSES = window.BellymonBonuses;
   const TRAPS = window.BellymonTraps;
   const AUTO = window.BellymonAuto;
@@ -21,6 +22,7 @@
   if(!REWARDS)throw Error('Le module de butin V5 est introuvable.');
   if(!CAPTURE)throw Error('Le module de capture V6 est introuvable.');
   if(!EVOLUTION)throw Error('Le module de progression V2 est introuvable.');
+  if(!CAST)throw Error('Le module des personnages V2 est introuvable.');
   if(!BONUSES)throw Error('Le module de bonus V8 est introuvable.');
   if(!TRAPS)throw Error('Le module de pièges V9 est introuvable.');
   if(!AUTO)throw Error('Le module de combat AUTO V10 est introuvable.');
@@ -61,11 +63,11 @@
     { id:'maudite', name:'Maudite', role:'Tank / Usure', icon:'🩸', starter:false },
     { id:'envouteuse', name:'Envoûteuse', role:'Polyvalente', icon:'🔮', starter:false },
     { id:'exorciste', name:'Exorciste', role:'Soutien', icon:'✨', starter:false }
-  ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
+  ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
   const clone = value => JSON.parse(JSON.stringify(value));
-  const portrait = id => `../assets/characters/${id}/commun/E.png`;
+  const portrait = CAST.portraitFor;
   const heroPortrait = hero => hero && classMap.has(hero.classId) ? portrait(hero.classId) : '';
   // Le nom personnalisé est un affichage uniquement : l'ID reste l'identité de sauvegarde.
   // Les doublons et les noms identiques sont parfaitement autorisés.
@@ -628,7 +630,7 @@
       const isActive=hero.id===slot.data.activeWaifuId;
       const card=mkEl('button',`owned-card${isActive?' is-active':''}`);
       card.type='button';card.dataset.heroId=hero.id;
-      card.setAttribute('aria-label',`${displayName}, ${cls.name}, niveau ${hero.level}${isActive?', combattante active':''}. Voir sa fiche`);
+      card.setAttribute('aria-label',`${displayName}, ${cls.role}, niveau ${hero.level}${isActive?', combattante active':''}. Voir sa fiche`);
       const img=mkEl('img');img.src=heroPortrait(hero);img.alt=`Illustration de ${displayName}`;img.loading='lazy';
       const hdr=mkEl('div','owned-card-header');
       hdr.append(mkEl('strong','',`${cls.icon} ${displayName}`),mkEl('span','tiny-rank',`Niv. ${hero.level}`));
@@ -1956,7 +1958,7 @@
     $('heroCardName').toggleAttribute('data-i18n-static',!!hero.nickname);$('heroCardName').textContent=heroName(hero);
     $('heroRank').textContent=`Niv. ${hero.level}`;
     if($('activePortrait').getAttribute('src')!==heroPortrait(hero))$('activePortrait').src=heroPortrait(hero);
-    $('activePortrait').alt=`${heroName(hero)}, ${cls.name}, niveau ${hero.level}`;
+    $('activePortrait').alt=`${heroName(hero)}, ${cls.role}, niveau ${hero.level}`;
     $('hpText').textContent=`${hero.hp} / ${hero.maxHp}`;
     $('hpFill').style.width=`${Math.max(0,Math.min(100,100*hero.hp/Math.max(1,hero.maxHp)))}%`;
     $('energyText').textContent=`${hero.energy} / 100`;

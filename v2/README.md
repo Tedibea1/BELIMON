@@ -1,6 +1,6 @@
 # BELIMON 2.0
 
-Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à la racine (bouton BELIMON 2.0) ou `v2/index.html`. Les sauvegardes, préférences et fichiers d'export des deux versions sont indépendants. Les illustrations historiques communes servent de portraits fixes provisoires, dans des cadres 3:4 ; les nouvelles illustrations et affectations définitives des personnages pourront être intégrées ensuite.
+Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à la racine (bouton BELIMON 2.0) ou `v2/index.html`. Les sauvegardes, préférences et fichiers d'export des deux versions sont indépendants. Les six personnages de départ utilisent leurs illustrations définitives PNG en 3:4 : Anaïs (Assassin), Bethy (Guerrière), Célia (Sorcière), Daniela (Tank), Émeline (Soigneuse) et Fanny (Mage). Les identifiants de compétence et de sauvegarde sont inchangés ; les personnages historiques supplémentaires de la tour restent compatibles.
 
 ## Progression
 - Niveau 1–100, seuil `niveau × 100` XP, coefficient de statistiques et de PV `(niveau + 2)/5`. Six archétypes centralisés dans `js/evolution.js`, avec identité et spécialité propres à chaque personnage. Aucun bonus morphologique.
