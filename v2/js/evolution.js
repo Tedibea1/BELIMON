@@ -10,7 +10,7 @@
     sorciere:profile('Sorcière',30,10,20,100),soigneuse:profile('Soigneuse',20,20,20,130)
   });
   // L'identifiant historique sélectionne la compétence et le portrait. Seul l'archétype détermine les stats.
-  const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'sorciere'});
+  const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'soigneuse'});
   const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
   const validLevel=level=>Number.isSafeInteger(level)&&level>=1&&level<=MAX_LEVEL;
   function requireLevel(level){if(!validLevel(level))throw Error('Niveau invalide.');}
@@ -24,6 +24,19 @@
   function rebalanceLegacyHero(hero,bonus=0){
     if(!hero||typeof hero.classId!=='string'||!validLevel(hero.level)||!finiteInt(bonus)||!Object.hasOwn(ARCHETYPES,hero.classId))return;
     const archetype=ARCHETYPES[hero.classId];
+    // Exorciste a désormais le profil Soigneuse. Migrer les deux anciens
+    // profils Sorcière exacts, en conservant la proportion de PV et les KO.
+    if(hero.classId==='exorciste'){
+      const coef=coefficientForLevel(hero.level),oldMax=Math.round(100*coef);
+      if(hero.maxHp!==oldMax||!finiteInt(hero.hp)||hero.hp>oldMax)return;
+      const previous=[LEGACY_STATS.sorciere,CLASS_PROFILES.sorciere.stats];
+      if(!previous.some(stats=>Object.entries(stats).every(([k,v])=>hero.stats?.[k]===Math.max(1,Math.round(v*coef))+bonus)))return;
+      const current=characterStats(hero.classId,hero.level);
+      hero.stats=Object.fromEntries(Object.entries(current.stats).map(([k,v])=>[k,v+bonus]));
+      hero.hp=hero.hp>0?Math.max(1,Math.round(hero.hp/oldMax*current.maxHp)):0;
+      hero.maxHp=current.maxHp;
+      return;
+    }
     if(!Object.hasOwn(LEGACY_STATS,archetype))return;
     const legacy=LEGACY_STATS[archetype],coef=coefficientForLevel(hero.level),current=characterStats(hero.classId,hero.level);
     if(hero.maxHp!==current.maxHp||!Object.keys(legacy).every(k=>hero.stats?.[k]===Math.max(1,Math.round(legacy[k]*coef))+bonus))return;

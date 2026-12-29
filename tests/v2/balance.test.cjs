@@ -13,7 +13,7 @@ test('mage and witch share warrior stat growth but retain their own HP',()=>{
  }
  for(let level=1;level<=100;level++){
   const warrior=p.characterStats('epeiste',level);
-  for(const id of ['occultiste','archere_arcanique','envouteuse','exorciste']){
+  for(const id of ['occultiste','archere_arcanique','envouteuse']){
    const actual=p.characterStats(id,level);
    assert.deepEqual(actual.stats,warrior.stats);
    assert.equal(actual.maxHp,Math.round(100*p.coefficientForLevel(level)));
@@ -39,4 +39,19 @@ test('legacy saves migrate only exact old stats, including enemies with tower bo
  assert.equal(JSON.stringify(slot),migrated);
  p.rebalanceLegacySlot(null);
  p.rebalanceLegacySlot({format:'other',data:{waifus:[mage]}});
+});
+
+test('old Exorciste saved stats migrate to Soigneuse without losing health proportion or progress',()=>{
+ const old={id:'a',classId:'exorciste',level:1,xp:70,stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:30,energy:40,nickname:'Custom'};
+ const ancient={...old,id:'b',stats:{force:6,rapidite:18,constitution:12},hp:0};
+ const enemy={id:'c',classId:'exorciste',level:100,stats:{force:622,rapidite:214,constitution:418},towerStatBonus:10,maxHp:2040,hp:1020,energy:70};
+ const invalid={...old,id:'d',stats:{...old.stats,force:999}};
+ const slot={format:'belimon-v2-slot',data:{waifus:[old,ancient,invalid],tower:{event:{type:'combat',enemy}}}};
+ const prior=JSON.parse(JSON.stringify(slot));
+ p.rebalanceLegacySlot(slot);
+ assert.deepEqual(old,{...prior.data.waifus[0],stats:{force:12,rapidite:12,constitution:12},maxHp:78,hp:39});
+ assert.deepEqual(ancient,{...prior.data.waifus[1],stats:{force:12,rapidite:12,constitution:12},maxHp:78,hp:0});
+ assert.deepEqual(enemy,{...prior.data.tower.event.enemy,stats:{force:418,rapidite:418,constitution:418},maxHp:2652,hp:1326});
+ assert.deepEqual(invalid,prior.data.waifus[2]);
+ const migrated=JSON.stringify(slot);p.rebalanceLegacySlot(slot);assert.equal(JSON.stringify(slot),migrated);
 });

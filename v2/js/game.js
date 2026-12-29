@@ -149,7 +149,7 @@
   }
   function createEnemy(floor){
     const level=EVOLUTION.enemyLevelForFloor(floor);
-    const pool=floor<=20?HERO_CLASSES.filter(item=>item.starter!==false):HERO_CLASSES;
+    const pool=HERO_CLASSES; // Les douze personnages sont capturables dès le premier étage.
     const cls=pool[Math.floor(Math.random()*pool.length)];
     const {stats,maxHp}=EVOLUTION.characterStats(cls.id,level);
     const towerStatBonus=EVOLUTION.enemyTowerStatBonus(floor);
