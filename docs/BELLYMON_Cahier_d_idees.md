@@ -245,7 +245,7 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 | 9 | **Barrière magique** | Absorbe une quantité limitée de dégâts via un bouclier. |
 | 10 | **Miroir magique** | Renvoie temporairement une partie des dégâts subis. |
 | 11 | **Contre-attaque** | Adopte une garde et riposte si l’adversaire attaque. |
-| 12 | **Brise-armure** | Frappe et diminue temporairement la Résistance de la cible. |
+| 12 | **Flèche perforante** | Frappe avec Force ×1,7 et réduit la Constitution adverse de 15 % jusqu'à la fin du combat (version intégrée). |
 | 13 | **Désorientation** | Diminue temporairement la précision de la cible. |
 | 14 | **Gel** | Ralentit temporairement l’adversaire. |
 | 15 | **Silence** | Empêche temporairement les compétences spéciales adverses, sous réserve d’équilibrage. |
@@ -254,7 +254,7 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 | 18 | **Dernier souffle** | Plus le porteur est blessé, plus cette compétence frappe fort. |
 | 19 | **Surcharge énergétique** | Dépense beaucoup d’énergie pour une attaque de forte puissance. |
 | 20 | **Malédiction du sang** | Pénalise les attaques offensives adverses par une perte de PV. |
-| 21 | **Marque du chasseur** | Marque l’ennemi pour augmenter les dégâts des prochaines attaques. |
+| 21 | **Rupture** | Force ×1 et applique une marque ; Force ×1,7 si la cible est déjà marquée. Seule Rupture bénéficie du bonus. |
 | 22 | **Vol de puissance** | Affaiblit temporairement la Force de la cible et renforce celle du porteur. |
 | 23 | **Purification** | Supprime certains effets négatifs subis par le porteur. |
 | 24 | **Forteresse** | Réduit fortement les dégâts reçus, au prix d’une baisse des dégâts infligés. |
@@ -297,7 +297,7 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 | **Forteresse** | Défense accrue contre baisse de puissance offensive. |
 | **Parade parfaite** | Anti-DPS : bloquer et récupérer éventuellement de l'énergie. |
 | **Prémonition** | Anticipation d'un gros coup, plutôt proche de la protection du Clone d'ombre. |
-| **Marque du chasseur** | Intérêt surtout si plusieurs personnages profitent de la marque ; **à reconsidérer en 1v1**, même avec les remplaçantes actuelles. |
+| **Rupture** | Ancienne piste de marque révisée pour le 1v1 : seule Rupture profite du bonus de la marque. Concept validé le 30 décembre 2026. |
 
 #### Les faibles — à écarter en priorité des nouvelles créations
 
