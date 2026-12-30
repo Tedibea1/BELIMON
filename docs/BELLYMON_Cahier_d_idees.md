@@ -327,8 +327,8 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 
 | Compétence | Mécanique retenue | Points restant à préciser |
 |---|---|---|
-| Acharnement (ancien concept « Dernier souffle ») | Dégâts croissants en fonction des propres PV manquants de la lanceuse. | Formule et plafond. |
-| Sacrifice (ancien « Sacrifice sanglant ») | Sacrifie une partie de ses PV pour une attaque plus puissante. | Coût en PV, coefficient, gestion du KO. |
+| Acharnement (ancien concept « Dernier souffle ») | Force ×1,3 multipliée par (1 + proportion de PV manquants). | Coefficient final ×1,3 à ×2,6 théorique ; validé. |
+| Sacrifice (ancien « Sacrifice sanglant ») | Force ×1, bonus égal au double des PV manquants, plafonné à +100 % ; auto-dégâts égaux à 10 % des dégâts infligés. | Validé : les auto-dégâts ne font pas passer sous 50 % des PV max ; coefficient maximum ×2. |
 | Rupture | Force ×1 et application d'une marque. Si la cible est déjà marquée, Rupture seule inflige 70 % de dégâts supplémentaires, soit Force ×1,7. | Durée, relance et interaction exacte avec l'esquive ; la purification est le contre envisagé. |
 | Régénération | Récupère 1 % des PV maximum par seconde active pendant 3 tours ; supprime immédiatement un malus aléatoire au lancement. Relançable, sans cumul. | Décompte précis des secondes et des tours dans le moteur. Soin théorique maximal de 45 % sur 45 secondes actives. |
 
@@ -344,7 +344,7 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 | Silence tactique | Empêche l'adversaire d'utiliser une compétence défensive ou de soin au prochain tour. | Proposition de Grok. Variante plus simple envisagée : Force ×1 et blocage de la spéciale adverse au prochain tour, en conservant les actions communes. Choisir la version avant codage. |
 | Inversion | Pendant 2 tours, transforme les soins reçus par l'adversaire en dégâts et les dégâts qu'il reçoit en soins. | Concept retenu pour sa spécialisation anti-soin et son caractère à double tranchant. Grok proposait une conversion des dégâts en soins à 70 % ; taux final à décider. Purification comme contre envisagé ; conversions non récursives à garantir. |
 
-**Décision validée par Benjy le 30 décembre 2026 :** la troisième série comprend Acharnement, Sacrifice, Rupture, Régénération, Clone d'ombre et Transpercement. Inversion et les autres idées non sélectionnées restent en réserve. Les détails d'équilibrage des deux derniers sorts restent à finaliser.
+**Décision validée par Benjy le 30 décembre 2026 :** la troisième série comprend Acharnement, Sacrifice, Rupture, Régénération, Clone d'ombre et Transpercement. Inversion et les autres idées non sélectionnées restent en réserve. Les six concepts et coefficients sont validés ; quelques interactions techniques restent explicitement à décider. Voir les fiches techniques ci-dessous.
 
 #### Catégorisation des effets — décision de conception validée
 
@@ -359,6 +359,82 @@ Chaque effet conserve un identifiant technique propre et reçoit une catégorie 
 | Frappe spectrale | `intangible` | `evasion` |
 
 Le Miroir magique reste un renvoi de dégâts, pas une absorption : sa catégorie `shield` signifie qu'il est destructible par Transpercement, sans modifier son effet actuel. Les identifiants ci-dessus sont des exemples de conception à intégrer au moteur en préservant les identifiants existants et la compatibilité des sauvegardes. Aucun code modifié à ce stade.
+
+
+#### Cahier technique — troisième série : compétences 13 à 18 (validations du 30 décembre 2026)
+
+**Statut :** six compétences sélectionnées et coefficients validés en conception. Cette section fait foi pour les dernières décisions ; elle remplace les anciennes pistes contradictoires dans les tableaux historiques. Aucun sort n'est encore intégré au moteur. Les questions explicitement ouvertes ci-dessous ne constituent pas une autorisation d'inventer une règle. Le coût standard actuel d'une spéciale est de 5 EN ; aucune exception n'a été demandée.
+
+**Notations :** `F` = Force effective du lanceur selon le moteur existant ; `PV` = PV actuels du lanceur ; `PVmax` = PV maximum ; `m = clamp(1 - PV / PVmax, 0, 1)` = proportion de PV manquants ; `D` = dégâts réellement infligés à l'adversaire après les règles de résolution. Les coefficients sont des puissances avant les règles normales de précision, critique et défense ; ne pas modifier ces règles sans décision. Conserver les règles d'arrondi existantes, à vérifier lors de l'intégration.
+
+##### 13 — Acharnement (DPS)
+
+**Description joueur :** inflige des dégâts équivalents à Force ×1,3, augmentés d'un pourcentage égal au pourcentage de PV manquants du lanceur.
+
+- Coefficient de base : 1,3.
+- Bonus : `m` (0 à quasiment 100 %).
+- Puissance : `F × 1,3 × (1 + m)`.
+- Minimum : ×1,3 à 100 % des PV. Maximum théorique : ×2,6 à 0 % des PV (un personnage KO ne peut normalement pas agir).
+- Aucun auto-dégât, malus ni effet de durée ajouté.
+- Exemple : à 75 % de PV, ×1,625 ; à 50 %, ×1,95 ; à 25 %, ×2,275 ; à 1 %, ×2,587.
+
+##### 14 — Sacrifice (DPS)
+
+**Description joueur :** inflige des dégâts équivalents à Force ×1, augmentés de deux fois le pourcentage de PV manquants du lanceur, jusqu'à +100 %. Le lanceur subit en retour 10 % des dégâts réellement infligés, sans pouvoir descendre sous 50 % de ses PV maximum par cet effet.
+
+- Coefficient de base : 1.
+- Bonus : `min(2 × m, 1)`.
+- Puissance : `F × (1 + min(2 × m, 1))`.
+- Auto-dégâts après l'attaque : `min(0,10 × D, max(0, PV - 0,50 × PVmax))`.
+- Plafond de puissance : ×2 dès 50 % des PV restants, inchangé sous ce seuil.
+- Si PV ≤ 50 % de PVmax, aucun auto-dégât ; au-dessus, limiter l'auto-dégât pour ne pas franchir le seuil par Sacrifice lui-même. Les attaques adverses peuvent naturellement faire descendre le personnage sous ce seuil.
+- Auto-dégâts fondés sur les dégâts réellement infligés (pas sur le coefficient brut), en opposition à Vampirisation qui convertit une part des dégâts en soins. Si aucun dégât n'est infligé, aucun auto-dégât.
+- Exemple : 100 % PV → ×1 ; 90 % → ×1,2 ; 75 % → ×1,5 ; 60 % → ×1,8 ; 50 % ou moins → ×2.
+- Pas de bonus temporaire à empiler : la puissance dépend des PV au moment de la résolution de l'attaque.
+
+##### 15 — Rupture (DPS)
+
+**Description joueur :** inflige des dégâts équivalents à Force ×1 et marque l'adversaire. S'il est déjà marqué, Rupture inflige 70 % de dégâts supplémentaires, soit Force ×1,7.
+
+- Avant la résolution de la capacité, vérifier l'existence de la marque.
+- Sans marque : `F × 1`. Avec marque : `F × 1,7`.
+- La première utilisation n'obtient pas le bonus de sa propre marque ; le bonus ne concerne que Rupture, pas les attaques communes.
+- Marque non cumulable, application/renouvellement envisagés ; Purification est le contre envisagé (dissipation et prévention).
+- **À préciser avant intégration :** durée exacte de la marque, règles de renouvellement, application en cas d'esquive, et confirmation des interactions de Purification. Ne pas choisir arbitrairement une durée.
+
+##### 16 — Régénération (Healer)
+
+**Description joueur :** restaure 1 % des PV maximum du lanceur par seconde active pendant 3 tours et dissipe immédiatement un malus aléatoire à chaque lancement. Relançable, sans cumul.
+
+- Soin par seconde active : `0,01 × PVmax`, plafonné à PVmax.
+- Durée : 3 tours. Maximum théorique : 45 % des PVmax si 45 secondes sont réellement actives (15 s × 3 tours).
+- À l'incantation, retirer un seul malus choisi aléatoirement parmi les malus actifs et retirables ; si aucun, ne rien dissiper. Ne pas répéter cette dissipation à chaque seconde ni à chaque tour.
+- Relancer renouvelle l'effet sans multiplier le rythme de soin.
+- Aucun dégât direct.
+- **À préciser avant intégration :** décompte des secondes actives et des tours, traitement des arrondis des soins et du KO, liste exacte des malus retirables. Préserver la distinction avec Purification (tous les malus et immunité) et Bénédiction vitale (40 % instantanés).
+
+##### 17 — Clone d'ombre (Tank)
+
+**Description joueur :** invoque un clone possédant 70 % des PV maximum du lanceur, qui encaisse tous les dégâts à sa place pendant 3 tours ou jusqu'à sa destruction.
+
+- PV du clone à l'invocation : `0,70 × PVmax` du lanceur.
+- Pendant sa présence, le clone intercepte tous les dégâts destinés au lanceur ; disparaît à expiration ou destruction. Pas de dégâts directs à l'incantation.
+- Identifiant d'effet proposé : `shadow_clone` ; catégorie validée : `shield`.
+- Transpercement peut le détruire via cette catégorie.
+- **À préciser avant intégration :** transfert du surplus de dégâts si un coup dépasse les PV restants du clone, application des malus, décompte du tour d'activation, possibilité de renouveler un clone actif et types de dégâts interceptés (dont périodiques et auto-dégâts). Le clone non offensif, sans renouvellement tant qu'actif, et le transfert du surplus ont été proposés mais pas explicitement confirmés.
+
+##### 18 — Transpercement (Anti-bouclier)
+
+**Description joueur :** inflige des dégâts équivalents à Force ×1,5. Si l'adversaire possède un effet de catégorie Bouclier (`shield`), le détruit et laisse passer 50 % des dégâts.
+
+- Sans bouclier : attaque de puissance `F × 1,5` selon les règles normales.
+- Avec bouclier : détruit la protection et inflige 50 % des dégâts de l'attaque à la cible (puissance nominale équivalente à ×0,75 avant prise en compte des règles de calcul, sous réserve de l'ordre final de résolution).
+- Cibles connues : Clone d'ombre (`shadow_clone`) et Miroir magique (`mirror`), ainsi que toute future protection classée `shield` (ex. Barrière magique). Miroir magique conserve son comportement actuel de renvoi ; seule sa vulnérabilité à Transpercement est ajoutée.
+- Ne pas supprimer un effet d'une autre catégorie (ex. immunité de Purification, intangibilité de Frappe spectrale) au seul motif qu'il protège le personnage.
+- **À préciser avant intégration :** destruction en cas d'esquive, gestion de plusieurs boucliers simultanés, ordre destruction/dégâts (notamment renvoi par Miroir magique), définition exacte des 50 % après réduction/défense et arrondis.
+
+**Tests à prévoir avant mise en ligne :** vérifier les coefficients aux seuils 100/75/50/25/1 % ; Sacrifice ne s'auto-inflige aucun dégât à 50 % ou moins et ne traverse jamais son seuil ; aucune double application du bonus de Rupture lors du premier lancement ; Régénération non cumulable avec dissipation unique au lancement ; disparition du clone à expiration, destruction ou Transpercement ; destruction de Miroir magique par catégorie sans toucher aux autres effets. Les tests de compatibilité des saves et de l'IA devront accompagner une future implémentation.
+
 
 #### Pistes de setup / préparation de Grok (réserve, non validées)
 
@@ -384,7 +460,7 @@ Un setup prépare une action future ou un effet conditionnel ; un joueur doit po
 
 ## Notes de suivi
 
-- **30 décembre 2026 :** ajout de la banque complémentaire de BELIMON 2.0 : six compétences sélectionnées pour la troisième série, autres compétences en réserve, pistes de setup/préparation et catégorisation des effets de bouclier validée. Aucune modification du moteur de jeu.
+- **30 décembre 2026 :** ajout de la banque complémentaire de BELIMON 2.0 : six compétences sélectionnées pour la troisième série, autres compétences en réserve, pistes de setup/préparation et catégorisation des effets de bouclier validée. Fiches techniques détaillées des compétences 13 à 18, avec coefficients et limites d'Acharnement et Sacrifice validés. Aucune modification du moteur de jeu.
 
 - **15 novembre 2026 :** l'idée 011 inclut désormais une liste priorisée pour de futures compétences : Silence, Clone d'ombre, Résurrection, Dernier souffle, Frénésie, Exécution, Pacte interdit. Autres propositions classées en « correctes » et « faibles », sans codage ni changement des héroïnes existantes.
 - **Onze idées consignées :** 001 phase 2 avec enchaînements propres à chaque classe ; 002 Malédiction abyssale (réalisée) ; 003 choix waifus/husbandos ; 004 hypothèse Constitution et PV ; 005 cooldowns éventuels ; 006 initiative selon Rapidité (réalisée en V12.0.18) ; 007 boutique exclusivement de trois potions (réalisée en V12.0.21, prix et soins approuvés le 11/11/2026) ; 008 au moins 18 personnages, dont des variantes/recyclages assumés des six classes, avec débat sur le nombre de spéciales (à concevoir) ; 009 trois ou six starters (à décider) ; 010 trois qualités à 1/2/3 spéciales et concepts Sorcières à clones, Assassine furtive, Mage mobile, Vampire classique capturable (à concevoir, après stabilisation du jeu) ; 011 banque de 30 compétences spéciales proposées, sans attribution ni codage.
