@@ -1,8 +1,8 @@
 # BELLYMON — Cahier d'idées
 
 **Créé le :** 10 novembre 2026  
-**Mis à jour le :** 15 novembre 2026  
-**État :** onze idées suivies, dont les idées 002, 006 et 007 mises en œuvre. L'idée 011 comprend un classement des futures compétences proposé le 15 novembre 2026 ; ce classement n'est pas une autorisation de codage.  
+**Mis à jour le :** 30 décembre 2026  
+**État :** onze idées suivies, dont les idées 002, 006 et 007 mises en œuvre. L'idée 011 comprend le classement historique du 15 novembre 2026 et une banque complémentaire de compétences et de préparations du 30 décembre 2026 ; ces notes ne sont pas une autorisation de codage.  
 **Version du jeu au moment de la création :** V12.0.6
 
 ---
@@ -316,7 +316,61 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 
 **Statut :** bibliothèque de **propositions**, zéro compétence ajoutée au jeu ; affectation aux waifus et fusions à travailler plus tard, après stabilisation du gameplay.
 
+
+### Banque complémentaire — BELIMON 2.0 (30 décembre 2026)
+
+**Contexte :** échanges avec Benjy et propositions de Grok. BELIMON conserve son habillage RPG fantastique classique, ses six classes statistiques et une seule compétence spéciale par personnage, avec attaque légère, attaque lourde et défense communes. Les duels sont en 1v1, avec des règles symétriques. Privilégier des mécaniques uniques, puis décliner les mécaniques existantes en variantes lorsque les concepts inédits s'épuisent. Toute variante doit avoir un compromis propre : éviter qu'elle soit strictement supérieure à une autre au même coût. Les sorts thématiques culinaires restent destinés à FEEDEEMON, pas à BELIMON.
+
+**Important :** cette mise à jour enrichit le cahier uniquement. Le jeu et les douze compétences existantes restent inchangés. Les valeurs issues de Grok sont des pistes à équilibrer, pas des règles approuvées. Les idées historiques ci-dessus sont conservées.
+
+#### Quatre nouvelles compétences validées en conception (non codées)
+
+| Compétence | Mécanique retenue | Points restant à préciser |
+|---|---|---|
+| Acharnement (ancien concept « Dernier souffle ») | Dégâts croissants en fonction des propres PV manquants de la lanceuse. | Formule et plafond. |
+| Sacrifice (ancien « Sacrifice sanglant ») | Sacrifie une partie de ses PV pour une attaque plus puissante. | Coût en PV, coefficient, gestion du KO. |
+| Rupture | Force ×1 et application d'une marque. Si la cible est déjà marquée, Rupture seule inflige 70 % de dégâts supplémentaires, soit Force ×1,7. | Durée, relance et interaction exacte avec l'esquive ; la purification est le contre envisagé. |
+| Régénération | Récupère 1 % des PV maximum par seconde active pendant 3 tours ; supprime immédiatement un malus aléatoire au lancement. Relançable, sans cumul. | Décompte précis des secondes et des tours dans le moteur. Soin théorique maximal de 45 % sur 45 secondes actives. |
+
+#### Compétences retenues par Benjy pour la réserve (à finaliser)
+
+| Compétence | Proposition conservée | Précisions et statut |
+|---|---|---|
+| Transpercement | Force ×1,5 ; si l'adversaire possède un bouclier, le détruit et 50 % des dégâts passent tout de même. | Chiffres proposés par Grok. Anti-bouclier ; interaction avec Clone d'ombre à définir. |
+| Charge accumulée | Si aucune action offensive n'a été utilisée au tour précédent, l'attaque atteint Force ×2,5. | Piste de préparation/tempo ; conditions et puissance à équilibrer. |
+| Clone d'ombre | Invoque un clone avec 70 % des PV maximum de la lanceuse, qui encaisse tous les dégâts à sa place pendant 3 tours ou jusqu'à sa destruction. | Concept et chiffres proposés par Benjy ; pas encore validé définitivement. À définir : surplus de dégâts, malus, renouvellement et interaction avec Transpercement. Un clone sans attaque et non renouvelable tant qu'il est actif a été suggéré. |
+| Hémorragie | L'adversaire perd 7 % de ses PV maximum à la fin de chaque tour pendant 3 tours. | Chiffres proposés par Grok ; DoT indépendant des attaques de la cible, contrairement à Malédiction du sang. |
+| Brisure | Réduit la Force et la Constitution adverses de 20 % pendant 2 tours. | Chiffres proposés par Grok ; variante ciblée de Malédiction abyssale, à équilibrer. |
+| Silence tactique | Empêche l'adversaire d'utiliser une compétence défensive ou de soin au prochain tour. | Proposition de Grok. Variante plus simple envisagée : Force ×1 et blocage de la spéciale adverse au prochain tour, en conservant les actions communes. Choisir la version avant codage. |
+| Inversion | Pendant 2 tours, transforme les soins reçus par l'adversaire en dégâts et les dégâts qu'il reçoit en soins. | Concept retenu pour sa spécialisation anti-soin et son caractère à double tranchant. Grok proposait une conversion des dégâts en soins à 70 % ; taux final à décider. Purification comme contre envisagé ; conversions non récursives à garantir. |
+
+Clone d'ombre et Inversion sont les deux candidats privilégiés pour compléter la troisième série de six personnages (tank et soutien). Ils restent à finaliser. Les autres sont conservés pour des séries ultérieures.
+
+#### Pistes de setup / préparation de Grok (réserve, non validées)
+
+Un setup prépare une action future ou un effet conditionnel ; un joueur doit pouvoir comprendre la préparation sans ajouter inutilement des menus ou rendre le duel trop technique. Rupture et Charge accumulée sont déjà consignées ci-dessus.
+
+| Proposition | Mécanique originale proposée | Remarque |
+|---|---|---|
+| Marque sanglante | Force ×1,3 ; marque l'adversaire, dont la prochaine attaque subie inflige +40 % de dégâts. | Marque consommée par une prochaine attaque, contrairement à Rupture qui renforce sa propre spéciale. |
+| Variante de Rupture | Première attaque Force ×1,3 avec application de la marque ; suivante Force ×1,7 sur cible marquée. | Variante évoquée par Benjy ; à distinguer de Rupture ×1/×1,7 par un compromis (durée ou autre condition). |
+| Préparation | Au prochain tour, Force ×1,8 et attaque ignorant les boucliers. | Consomme un tour pour préparer l'attaque suivante ; à préciser si le bonus touche exactement une attaque. |
+| Retard | Stocke l'attaque du tour et la déclenche automatiquement au début du prochain tour, avec les bonus/malus actifs à ce moment. | Effet différé et anticipation ; avantage et contrepartie à définir. |
+| Écho différé | Mémorise la prochaine compétence utilisée ; la relance automatiquement 2 tours plus tard à 80 % d'efficacité. | Prévenir les boucles et le cumul ; définir le comportement des soins et effets non numériques. |
+| Contre-mesure | Jusqu'à la fin du tour adverse, si celui-ci utilise une compétence infligeant des dégâts, la lanceuse récupère 30 % de ses PV maximum et gagne +20 % Force jusqu'à la fin de son prochain tour. | Réaction conditionnelle ; chiffres jugés potentiellement excessifs, une récupération d'énergie alternative reste possible. |
+| Contre-attaque anticipée | Si la cible attaque au tour suivant, riposte Force ×1,4 avant les dégâts adverses. | Préparation réactive ; variante de Contre-attaque historique, distincte du renvoi proportionnel de Némésis. |
+| Pari | Prédit un type d'action adverse au prochain tour ; si la prédiction est juste, l'adversaire subit un malus (ex. −40 % Force pendant 2 tours ou −15 % PV max), sinon la lanceuse le subit. | Setup de bluff ; exige une sélection additionnelle, probablement trop complexe pour BELIMON, à conserver comme piste non retenue. |
+| Lecture | Pendant 2 tours, révèle la compétence choisie par l'adversaire et permet de modifier une action une fois. | Anticipation ; complexité d'interface et de synchronisation, non retenue pour l'instant. |
+| Écho miroir | La prochaine compétence utilisée est également appliquée à l'adversaire à 70 % d'efficacité. | Préparation à double tranchant ; interactions à préciser, non retenue pour l'instant. |
+| Surcharge | +60 % Force pendant 2 tours ; chaque action offensive coûte aussi 8 % des PV maximum. | Bonus temporaire à contrepartie, proche de Sacrifice ; non retenu. |
+| Surcharge contrôlée | +50 % Force pendant 2 tours ; perte de 20 % des PV maximum à leur expiration. | Variante de tempo à contrepartie différée, proche de Sacrifice ; non retenue. |
+
+**Idée explicitement écartée : Dette.** Ne pas la réintroduire dans la réserve des compétences retenues. Les suggestions de préparation non validées ci-dessus ne sont pas des décisions d'implémentation.
+
+
 ## Notes de suivi
+
+- **30 décembre 2026 :** ajout de la banque complémentaire de BELIMON 2.0 : quatre concepts validés, sept compétences retenues en réserve et pistes de setup/préparation. Aucune modification du moteur de jeu.
 
 - **15 novembre 2026 :** l'idée 011 inclut désormais une liste priorisée pour de futures compétences : Silence, Clone d'ombre, Résurrection, Dernier souffle, Frénésie, Exécution, Pacte interdit. Autres propositions classées en « correctes » et « faibles », sans codage ni changement des héroïnes existantes.
 - **Onze idées consignées :** 001 phase 2 avec enchaînements propres à chaque classe ; 002 Malédiction abyssale (réalisée) ; 003 choix waifus/husbandos ; 004 hypothèse Constitution et PV ; 005 cooldowns éventuels ; 006 initiative selon Rapidité (réalisée en V12.0.18) ; 007 boutique exclusivement de trois potions (réalisée en V12.0.21, prix et soins approuvés le 11/11/2026) ; 008 au moins 18 personnages, dont des variantes/recyclages assumés des six classes, avec débat sur le nombre de spéciales (à concevoir) ; 009 trois ou six starters (à décider) ; 010 trois qualités à 1/2/3 spéciales et concepts Sorcières à clones, Assassine furtive, Mage mobile, Vampire classique capturable (à concevoir, après stabilisation du jeu) ; 011 banque de 30 compétences spéciales proposées, sans attribution ni codage.
