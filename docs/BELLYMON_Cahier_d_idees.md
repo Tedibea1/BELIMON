@@ -332,19 +332,33 @@ Le joueur **ne rejette pas les personnages recyclés ou hybrides**. Il veut savo
 | Rupture | Force ×1 et application d'une marque. Si la cible est déjà marquée, Rupture seule inflige 70 % de dégâts supplémentaires, soit Force ×1,7. | Durée, relance et interaction exacte avec l'esquive ; la purification est le contre envisagé. |
 | Régénération | Récupère 1 % des PV maximum par seconde active pendant 3 tours ; supprime immédiatement un malus aléatoire au lancement. Relançable, sans cumul. | Décompte précis des secondes et des tours dans le moteur. Soin théorique maximal de 45 % sur 45 secondes actives. |
 
-#### Compétences retenues par Benjy pour la réserve (à finaliser)
+#### Compétences sélectionnées et réserve de Benjy
 
 | Compétence | Proposition conservée | Précisions et statut |
 |---|---|---|
-| Transpercement | Force ×1,5 ; si l'adversaire possède un bouclier, le détruit et 50 % des dégâts passent tout de même. | Chiffres proposés par Grok. Anti-bouclier ; interaction avec Clone d'ombre à définir. |
+| Transpercement | Force ×1,5 ; si l'adversaire possède un bouclier, le détruit et 50 % des dégâts passent tout de même. | **Sélectionné pour la troisième série.** Chiffres proposés par Grok ; détruit les effets de catégorie `shield`, dont Clone d'ombre et Miroir magique. Les détails du passage des dégâts restent à finaliser. |
 | Charge accumulée | Si aucune action offensive n'a été utilisée au tour précédent, l'attaque atteint Force ×2,5. | Piste de préparation/tempo ; conditions et puissance à équilibrer. |
-| Clone d'ombre | Invoque un clone avec 70 % des PV maximum de la lanceuse, qui encaisse tous les dégâts à sa place pendant 3 tours ou jusqu'à sa destruction. | Concept et chiffres proposés par Benjy ; pas encore validé définitivement. À définir : surplus de dégâts, malus, renouvellement et interaction avec Transpercement. Un clone sans attaque et non renouvelable tant qu'il est actif a été suggéré. |
+| Clone d'ombre | Invoque un clone avec 70 % des PV maximum de la lanceuse, qui encaisse tous les dégâts à sa place pendant 3 tours ou jusqu'à sa destruction. | **Sélectionné pour la troisième série.** Concept et chiffres proposés par Benjy. À définir : surplus de dégâts, malus et renouvellement. Destructible par Transpercement (catégorie `shield`). Un clone sans attaque et non renouvelable tant qu'il est actif a été suggéré. |
 | Hémorragie | L'adversaire perd 7 % de ses PV maximum à la fin de chaque tour pendant 3 tours. | Chiffres proposés par Grok ; DoT indépendant des attaques de la cible, contrairement à Malédiction du sang. |
 | Brisure | Réduit la Force et la Constitution adverses de 20 % pendant 2 tours. | Chiffres proposés par Grok ; variante ciblée de Malédiction abyssale, à équilibrer. |
 | Silence tactique | Empêche l'adversaire d'utiliser une compétence défensive ou de soin au prochain tour. | Proposition de Grok. Variante plus simple envisagée : Force ×1 et blocage de la spéciale adverse au prochain tour, en conservant les actions communes. Choisir la version avant codage. |
 | Inversion | Pendant 2 tours, transforme les soins reçus par l'adversaire en dégâts et les dégâts qu'il reçoit en soins. | Concept retenu pour sa spécialisation anti-soin et son caractère à double tranchant. Grok proposait une conversion des dégâts en soins à 70 % ; taux final à décider. Purification comme contre envisagé ; conversions non récursives à garantir. |
 
-Clone d'ombre et Inversion sont les deux candidats privilégiés pour compléter la troisième série de six personnages (tank et soutien). Ils restent à finaliser. Les autres sont conservés pour des séries ultérieures.
+**Décision validée par Benjy le 30 décembre 2026 :** la troisième série comprend Acharnement, Sacrifice, Rupture, Régénération, Clone d'ombre et Transpercement. Inversion et les autres idées non sélectionnées restent en réserve. Les détails d'équilibrage des deux derniers sorts restent à finaliser.
+
+#### Catégorisation des effets — décision de conception validée
+
+Chaque effet conserve un identifiant technique propre et reçoit une catégorie commune selon sa mécanique. Transpercement détruit les effets de catégorie `shield`, ce qui rend automatiquement les futures protections de cette catégorie vulnérables sans devoir maintenir une liste de noms de sorts.
+
+| Effet | Identifiant | Catégorie |
+|---|---|---|
+| Miroir magique | `mirror` | `shield` |
+| Clone d'ombre | `shadow_clone` | `shield` |
+| Barrière magique (future) | `barrier` | `shield` |
+| Purification | `purification` | `immunity` |
+| Frappe spectrale | `intangible` | `evasion` |
+
+Le Miroir magique reste un renvoi de dégâts, pas une absorption : sa catégorie `shield` signifie qu'il est destructible par Transpercement, sans modifier son effet actuel. Les identifiants ci-dessus sont des exemples de conception à intégrer au moteur en préservant les identifiants existants et la compatibilité des sauvegardes. Aucun code modifié à ce stade.
 
 #### Pistes de setup / préparation de Grok (réserve, non validées)
 
@@ -370,7 +384,7 @@ Un setup prépare une action future ou un effet conditionnel ; un joueur doit po
 
 ## Notes de suivi
 
-- **30 décembre 2026 :** ajout de la banque complémentaire de BELIMON 2.0 : quatre concepts validés, sept compétences retenues en réserve et pistes de setup/préparation. Aucune modification du moteur de jeu.
+- **30 décembre 2026 :** ajout de la banque complémentaire de BELIMON 2.0 : six compétences sélectionnées pour la troisième série, autres compétences en réserve, pistes de setup/préparation et catégorisation des effets de bouclier validée. Aucune modification du moteur de jeu.
 
 - **15 novembre 2026 :** l'idée 011 inclut désormais une liste priorisée pour de futures compétences : Silence, Clone d'ombre, Résurrection, Dernier souffle, Frénésie, Exécution, Pacte interdit. Autres propositions classées en « correctes » et « faibles », sans codage ni changement des héroïnes existantes.
 - **Onze idées consignées :** 001 phase 2 avec enchaînements propres à chaque classe ; 002 Malédiction abyssale (réalisée) ; 003 choix waifus/husbandos ; 004 hypothèse Constitution et PV ; 005 cooldowns éventuels ; 006 initiative selon Rapidité (réalisée en V12.0.18) ; 007 boutique exclusivement de trois potions (réalisée en V12.0.21, prix et soins approuvés le 11/11/2026) ; 008 au moins 18 personnages, dont des variantes/recyclages assumés des six classes, avec débat sur le nombre de spéciales (à concevoir) ; 009 trois ou six starters (à décider) ; 010 trois qualités à 1/2/3 spéciales et concepts Sorcières à clones, Assassine furtive, Mage mobile, Vampire classique capturable (à concevoir, après stabilisation du jeu) ; 011 banque de 30 compétences spéciales proposées, sans attribution ni codage.
