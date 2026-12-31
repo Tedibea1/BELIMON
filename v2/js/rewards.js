@@ -6,18 +6,24 @@
   'use strict';
   const BONUS_KEYS=Object.freeze(['force','rapidite','constitution']);
   const validAmount=v=>Number.isSafeInteger(v)&&v>=0;
-  function combatReward(level){
-    if(!Number.isSafeInteger(level)||level<1||level>100)throw Error('Niveau de butin invalide');
-    return {food:{small:2*level,large:0},bonus:null};
+  function scaleFood(food,multiplier){
+    if(!Number.isSafeInteger(multiplier)||multiplier<1)throw Error('Multiplicateur de butin invalide');
+    const scaled={small:food.small*multiplier,large:food.large*multiplier};
+    if(!validAmount(scaled.small)||!validAmount(scaled.large))throw Error('Limite de nombre depassee');
+    return scaled;
   }
-  function chestReward(random=Math.random){
+  function combatReward(level,multiplier=1){
+    if(!Number.isSafeInteger(level)||level<1||level>100)throw Error('Niveau de butin invalide');
+    return {food:scaleFood({small:2*level,large:0},multiplier),bonus:null};
+  }
+  function chestReward(random=Math.random,multiplier=1){
     // Tirage 1: type de nourriture (60% petits, 40% gros).
     const small=random()<.60;
     const food=small?{small:2+Math.floor(random()*3),large:0}:
                      {small:0,large:1+Math.floor(random()*2)};
     // Tirage independant: 25% de chance de bonus permanent.
     const bonus=random()<.25?BONUS_KEYS[Math.floor(random()*3)]:null;
-    return {food,bonus};
+    return {food:scaleFood(food,multiplier),bonus};
   }
   function isReward(reward){
     return !!(reward&&typeof reward==='object'&&!Array.isArray(reward)&&

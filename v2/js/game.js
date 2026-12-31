@@ -7,6 +7,7 @@
   const COMBAT = window.TDWCombat;
   const RELAY = window.BellymonRelay;
   const REWARDS = window.BellymonRewards;
+  const RENAISSANCE = window.BellymonRenaissance;
   const CAPTURE = window.BellymonCapture;
   const EVOLUTION = window.BellymonEvolution;
   const CAST = window.BellymonCast;
@@ -21,6 +22,7 @@
   const SHORTCUTS = window.BellymonShortcuts;
   if(!COMBAT||!RELAY)throw Error('Le moteur de combat est introuvable.');
   if(!REWARDS)throw Error('Le module de butin V5 est introuvable.');
+  if(!RENAISSANCE)throw Error('Le module Renaissance est introuvable.');
   if(!CAPTURE)throw Error('Le module de capture V6 est introuvable.');
   if(!EVOLUTION)throw Error('Le module de progression V2 est introuvable.');
   if(!CAST)throw Error('Le module des personnages V2 est introuvable.');
@@ -185,7 +187,7 @@
       typeof d.profile.pseudo!=='string' || !safeText(d.profile.pseudo) || d.profile.pseudo.length>22 ||
       !validTower(d.tower) ||
       typeof d.activeWaifuId!=='string' || !d.food || !n(d.food.small) || !n(d.food.large) ||
-      (d.potions!==undefined && !SHOP.validInventory(d.potions)) ||
+      (d.potions!==undefined && !SHOP.validInventory(d.potions)) || !RENAISSANCE.validCount(d.renaissances) ||
       !d.bonuses || !n(d.bonuses.force) || !n(d.bonuses.rapidite) || !n(d.bonuses.constitution) ||
       (d.autoCombat!==undefined && typeof d.autoCombat!=='boolean') ||
       (d.hospital!==undefined && (!d.hospital || !Array.isArray(d.hospital.slots) || d.hospital.slots.length>3 ||
@@ -214,7 +216,7 @@
   function newSlot(label,pseudo,classId){
     const hero=basicCharacter(classId), date=nowISO();
     return {format:FORMAT,version:1,id:makeId(),label,createdAt:date,updatedAt:date,
-      data:{profile:{pseudo},waifus:[hero],activeWaifuId:hero.id,autoCombat:false,food:{small:0,large:0},potions:SHOP.empty(),
+      data:{profile:{pseudo},waifus:[hero],activeWaifuId:hero.id,autoCombat:false,renaissances:0,food:{small:0,large:0},potions:SHOP.empty(),
         bonuses:{force:0,rapidite:0,constitution:0},hospital:{slots:[]},
         tower:{floor:1,room:'rest',record:1,event:null,combat:null,activeTraps:[],history:['Première salle de repos.']},
         createdAt:date,lastSavedAt:date}};
@@ -594,10 +596,10 @@
     finally{button.disabled=false;}
   }
   function openTab(name){
-    if (!['tour','waifus','bonus','boutique','hopital'].includes(name)) return;
+    if (!['tour','waifus','bonus','boutique','hopital','renaissance'].includes(name)) return;
     if(name!=='tour')$('fighterOverlay').hidden=true;
     STATE.activeTab=name;
-    for (const key of ['tour','waifus','bonus','boutique','hopital']) {
+    for (const key of ['tour','waifus','bonus','boutique','hopital','renaissance']) {
       const panel=$('pane'+key[0].toUpperCase()+key.slice(1));
       const tab=$('tab'+key[0].toUpperCase()+key.slice(1));
       panel.hidden=key!==name;
@@ -607,6 +609,7 @@
     }
     if(name==='hopital')renderHospital(STATE.slots.get(STATE.currentId));
     if(name==='boutique')renderShop(STATE.slots.get(STATE.currentId));
+    if(name==='renaissance')renderRenaissance(STATE.slots.get(STATE.currentId));
   }
   function renderOwnedGrid(slot){
     const owned=$('ownedGrid');owned.replaceChildren();
@@ -1248,7 +1251,7 @@
       renderGame();
       return true;
     }catch(err){console.error('Écriture progression :',err);showToast(err.message===SAVE_CONFLICT?'⚠ Modifiée dans un autre onglet : actualise le jeu.':'⚠ Progression non enregistrée : réessaye.');return false;}
-    finally{STATE.actionBusy=false;const current=STATE.slots.get(STATE.currentId);if(current)renderTower(current);}
+    finally{STATE.actionBusy=false;const current=STATE.slots.get(STATE.currentId);if(current){renderTower(current);if(STATE.activeTab==='renaissance')renderRenaissance(current);}}
   }
   async function commitBattle(mutator){
     if(STATE.actionBusy)return false;
@@ -1624,7 +1627,7 @@
         event.state='won';
         // Attribué UNE SEULE fois, dans la même sauvegarde que la victoire.
         if(!event.reward){
-          event.reward=REWARDS.combatReward(event.enemy.level);
+          event.reward=REWARDS.combatReward(event.enemy.level,RENAISSANCE.multiplier(data));
           event.rewardAcknowledged=false;
           REWARDS.grant(data,event.reward);
         }
@@ -1903,7 +1906,7 @@
     const event=slot?.data.tower.event;
     if(!event || slot.data.tower.room!=='event'||!['chest','trap'].includes(event.type)||event.state!=='pending')return;
     const trapped=event.type==='trap';
-    const reward=trapped?null:REWARDS.chestReward(Math.random);
+    const reward=trapped?null:REWARDS.chestReward(Math.random,RENAISSANCE.multiplier(slot.data));
     const trapType=trapped?TRAPS.select(Math.random):null;
     const okay=await commitBattle(data=>{
       const current=data.tower.event;
@@ -1944,6 +1947,37 @@
       appendTowerHistory(tower,`Étage ${floor} terminé. Étage ${tower.floor} atteint.`);
     });
     if(ok)showToast(`🏰 Étage ${floor+1} atteint !`);
+  }
+  function renderRenaissance(slot){
+    if(!slot)return;
+    const data=slot.data,count=RENAISSANCE.count(data),floor=RENAISSANCE.requiredFloor(data),multiplier=RENAISSANCE.multiplier(data);
+    $('renaissanceCount').textContent=String(count);
+    $('renaissanceRequired').textContent=String(floor);
+    $('renaissanceCurrent').textContent='×'+multiplier;
+    $('renaissanceNext').textContent='×'+(multiplier+1);
+    $('renaissanceExampleSteaks').textContent=`${20*multiplier} → ${20*(multiplier+1)}`;
+    $('renaissanceExampleGigots').textContent=`${5*multiplier} → ${5*(multiplier+1)}`;
+    $('renaissanceSteaks').textContent=String(data.food.small);
+    $('renaissanceGigots').textContent=String(data.food.large);
+    $('renaissanceOwned').textContent=String(data.waifus.length);
+    $('renaissancePotions').textContent=String(Object.values(data.potions||SHOP.empty()).reduce((a,b)=>a+b,0));
+    const eligible=RENAISSANCE.eligible(data);
+    $('renaissanceStatus').textContent=eligible?'Condition remplie.':data.tower.floor<floor?'Atteins cet étage pour débloquer la renaissance.':'Termine la salle en cours pour effectuer une renaissance.';
+    $('renaissanceBtn').disabled=!eligible||STATE.actionBusy;
+  }
+  function requestRenaissance(){
+    const slot=STATE.slots.get(STATE.currentId);
+    if(!slot||STATE.actionBusy||STATE.autoTowerBusy||!RENAISSANCE.eligible(slot.data))return;
+    const expectedCount=RENAISSANCE.count(slot.data),multiplier=RENAISSANCE.multiplier(slot.data);
+    openConfirm('Confirmer la renaissance ?',
+      `Toutes tes waifus redeviennent niveau 1, tes étages actuel et record passent à 1 et tes steaks et gigots sont perdus. Tes bonus, ta collection et tes potions sont conservés. Gains de nourriture : ×${multiplier} → ×${multiplier+1}. Cette action est irréversible.`,
+      async()=>{
+        const current=STATE.slots.get(STATE.currentId);
+        if(!current||current.id!==slot.id||RENAISSANCE.count(current.data)!==expectedCount||!RENAISSANCE.eligible(current.data))return;
+        const ok=await commitBattle(data=>RENAISSANCE.apply(data));
+        if(ok){STATE.autoNextAt=0;STATE.autoTowerNextAt=0;STATE.autoRewardSeenAt=0;showToast('Renaissance accomplie !');}
+      });
+    $('confirmAccept').textContent='Faire une renaissance';
   }
   function requestQuitTower(){
     const slot=STATE.slots.get(STATE.currentId);if(!slot)return;
@@ -2410,7 +2444,7 @@
       });
     }
     document.querySelectorAll('[data-game-tab]').forEach(tab=>tab.addEventListener('click',()=>openTab(tab.dataset.gameTab)));
-    const tabNames=['tour','waifus','bonus','boutique','hopital'];
+    const tabNames=['tour','waifus','bonus','boutique','hopital','renaissance'];
     document.querySelector('.arena-tabs').addEventListener('keydown',e=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
       const index=tabNames.indexOf(STATE.activeTab);
@@ -2422,6 +2456,7 @@
     $('advanceBtn').addEventListener('click',advanceInTower);
     $('shortcutReducedBtn').addEventListener('click',()=>requestPaidResume('reduced'));
     $('shortcutRecordBtn').addEventListener('click',()=>requestPaidResume('record'));
+    $('renaissanceBtn').addEventListener('click',requestRenaissance);
     $('shopOffers').addEventListener('click',event=>{
       const button=event.target.closest('[data-shop-buy]');
       if(button)void purchasePotion(button.dataset.shopBuy,button.dataset.foodType);

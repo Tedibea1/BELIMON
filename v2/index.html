@@ -33,8 +33,8 @@
   <link rel="stylesheet" href="css/v15_5_1.css">
   <link rel="stylesheet" href="css/v16.css">
   <link rel="stylesheet" href="css/i18n.css">
-  <link rel="stylesheet" href="css/belimon-v2.css?v=menus1">
-  <script defer src="js/i18n-dictionary.js?v=menus1"></script>
+  <link rel="stylesheet" href="css/belimon-v2.css?v=renaissance1">
+  <script defer src="js/i18n-dictionary.js?v=renaissance1"></script>
   <script defer src="js/i18n.js"></script>
   <script defer src="js/guide.js?v=assassinat1"></script>
   <script defer src="js/bonuses.js"></script>
@@ -42,7 +42,7 @@
   <script defer src="js/combat.js?v=relay1"></script>
   <script defer src="js/hospital.js"></script>
   <script defer src="js/shop.js"></script>
-  <script defer src="js/rewards.js"></script>
+  <script defer src="js/rewards.js?v=renaissance1"></script>
   <script defer src="js/capture.js"></script>
   <script defer src="js/evolution.js?v=cast3"></script>
   <script defer src="js/auto.js?v=cast3"></script>
@@ -52,7 +52,8 @@
   <script defer src="js/v16-motion.js"></script>
   <script defer src="js/cast.js?v=cast3"></script>
   <script defer src="js/relay.js?v=relay1"></script>
-  <script defer src="js/game.js?v=menus1"></script>
+  <script defer src="js/renaissance.js?v=renaissance1"></script>
+  <script defer src="js/game.js?v=renaissance1"></script>
   <link rel="stylesheet" href="../css/launcher.css">
   <script defer src="../js/launcher.js"></script>
 </head>
@@ -150,6 +151,7 @@
               <button id="tabBonus" data-game-tab="bonus" class="arena-tab" role="tab" aria-selected="false" aria-controls="paneBonus" type="button">🏆 Bonus</button>
               <button id="tabBoutique" data-game-tab="boutique" class="arena-tab" role="tab" aria-selected="false" aria-controls="paneBoutique" type="button">🧪 Boutique</button>
               <button id="tabHopital" data-game-tab="hopital" class="arena-tab" role="tab" aria-selected="false" aria-controls="paneHopital" type="button">🏥 Hôpital</button>
+              <button id="tabRenaissance" data-game-tab="renaissance" class="arena-tab" role="tab" aria-selected="false" aria-controls="paneRenaissance" type="button">🔄 Renaissance</button>
             </nav>
 
             <div id="paneTour" class="game-tab-pane" role="tabpanel" aria-labelledby="tabTour">
@@ -255,6 +257,25 @@
                 <h4>Waifus à soigner</h4>
                 <div id="hospitalPatients" class="hospital-patients" aria-live="polite"></div>
               </div>
+            </section>
+            <section id="paneRenaissance" class="game-tab-pane renaissance-pane" role="tabpanel" aria-labelledby="tabRenaissance" hidden>
+              <div class="tab-panel-heading"><div><span class="overline">PROGRESSION PERMANENTE</span><h3>Renaissance</h3></div><span class="pill"><span id="renaissanceCount">0</span> <span>RENAISSANCES</span></span></div>
+              <p class="renaissance-summary">Recommence ton ascension avec toutes tes waifus et profite de récompenses de nourriture plus importantes à chaque renaissance.</p>
+              <div class="renaissance-requirement"><strong>Étage requis : <span id="renaissanceRequired">20</span></strong><p id="renaissanceStatus">Atteins cet étage pour débloquer la renaissance.</p></div>
+              <div class="renaissance-multipliers">
+                <div class="renaissance-multiplier"><small>Gains actuels</small><strong id="renaissanceCurrent">×1</strong></div><span class="renaissance-arrow" aria-hidden="true">→</span>
+                <div class="renaissance-multiplier next"><small>Après renaissance</small><strong id="renaissanceNext">×2</strong></div>
+              </div>
+              <div class="renaissance-chips"><span>🥩 Steaks : <b id="renaissanceExampleSteaks">20 → 40</b></span><span>🍖 Gigots : <b id="renaissanceExampleGigots">5 → 10</b></span></div>
+              <p class="compact-footnote">Exemples de récompenses de nourriture.</p>
+              <div class="renaissance-details">
+                <article class="renaissance-reset"><h4>Réinitialisé</h4><ul><li>Niveau de toutes tes waifus : 1</li><li>Expérience des waifus : 0</li><li>Étage actuel et meilleur étage : 1</li><li>Stock de steaks et de gigots : 0</li></ul></article>
+                <article class="renaissance-keep"><h4>Conservé</h4><ul><li>Toutes tes waifus possédées</li><li>Points bonus</li><li>Bonus de collection</li><li>Potions possédées</li></ul></article>
+              </div>
+              <p class="compact-footnote">Chaque nouvelle renaissance nécessite 20 étages supplémentaires dans l’ascension en cours : 20, 40, 60, 80…</p>
+              <div class="renaissance-chips"><span>👩 Waifus : <b id="renaissanceOwned">0</b></span><span>🥩 Stock : <b id="renaissanceSteaks">0</b></span><span>🍖 Stock : <b id="renaissanceGigots">0</b></span><span>🧪 Potions : <b id="renaissancePotions">0</b></span></div>
+              <button id="renaissanceBtn" class="btn primary wide" type="button" disabled>🔄 Faire une renaissance</button>
+              <p class="compact-footnote">Les stocks seront définitivement perdus. Une confirmation sera demandée.</p>
             </section>
           </div>
 

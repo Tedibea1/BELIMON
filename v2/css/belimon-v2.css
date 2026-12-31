@@ -8,3 +8,27 @@
 
 .combat-actions-grid .switch-fighter-action{grid-column:auto}
 #combatActionsGrid > [hidden]{display:none!important}
+
+/* Six onglets, avec une seconde rangée sur les petits écrans. */
+.arena-tabs{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:16px;gap:4px}
+.arena-tab{padding:10px 6px;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+.renaissance-pane{padding:12px 8px;min-height:0}
+.renaissance-summary{color:var(--muted);margin:4px 0 15px}
+.renaissance-requirement{margin:14px 0;padding:12px;border:1px solid #6b5360;border-radius:12px;background:#282539;color:#e1cce5;font-size:13px}
+.renaissance-requirement p{margin:4px 0 0}
+.renaissance-multipliers{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:15px 0}
+.renaissance-multiplier{background:#152539;border:1px solid #354969;border-radius:14px;padding:14px 8px;text-align:center;overflow-wrap:anywhere}
+.renaissance-multiplier.next{background:#362a27;border-color:#95632d}
+.renaissance-multiplier small{display:block;color:#bbc4d7;font-weight:600}
+.renaissance-multiplier strong{display:block;color:#ffd493;font-size:clamp(25px,4vw,36px);line-height:1.2}
+.renaissance-arrow{font-size:24px;color:var(--orange)}
+.renaissance-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.renaissance-details article{background:#152135;border:1px solid #35455a;border-radius:12px;padding:13px}
+.renaissance-details h4{font-size:15px;margin:0 0 8px}
+.renaissance-reset h4{color:#ffb1b9}.renaissance-keep h4{color:#7fe0bf}
+.renaissance-details ul{padding-left:20px;margin:0;color:#d9deeb;font-size:14px}.renaissance-details li+li{margin-top:5px}
+.renaissance-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.renaissance-chips>span{padding:8px 10px;border:1px solid #334964;border-radius:10px;background:#142437;color:#cddced;font-size:13px}
+.renaissance-chips b{color:#ffd493}
+#renaissanceBtn{margin-top:14px;white-space:normal}
+@media(max-width:720px){.arena-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.arena-tab{font-size:12px;padding:10px 3px}.renaissance-pane{padding:6px 3px}.renaissance-details{grid-template-columns:1fr}.renaissance-multiplier{padding:10px 6px}}

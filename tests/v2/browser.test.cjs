@@ -140,3 +140,39 @@ test('combat submenus replace buttons, persist across turns and keep AUTO access
   await p.locator('#commandReturnBtn').click();assert.ok(await p.locator('#combatAutoButton').isVisible());await p.locator('#combatAutoButton').click();await p.waitForFunction(()=>document.querySelector('#combatAutoButton')?.getAttribute('aria-pressed')==='true');assert.equal(await buttons(),3);assert.ok(await p.locator('#commandCombatBtn').isDisabled());assert.ok(await p.locator('#commandMiscBtn').isDisabled());await p.locator('#combatAutoButton').click();await p.waitForFunction(()=>document.querySelector('#combatAutoButton')?.getAttribute('aria-pressed')==='false');assert.ok(await p.locator('#commandCombatBtn').isEnabled());assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+test('Renaissance: old save, cancel, atomic reset, step thresholds, bilingual mobile UI and multiplied chest', {timeout:90000}, async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.7;});
+  await boot(p,url+'/v2/','en');await create(p,'Renaissance source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Prestige old';
+  delete fixture.data.renaissances;fixture.data.tower.floor=20;fixture.data.tower.record=70;
+  Object.assign(fixture.data.waifus[0],{nickname:'Ari',level:10,xp:50,stats:{force:48,rapidite:72,constitution:24},maxHp:264,hp:10,energy:12});
+  fixture.data.waifus.push({id:'second',classId:'epeiste',level:2,xp:10,stats:{force:24,rapidite:8,constitution:16},maxHp:96,hp:0,energy:1,injuredUntil:0});
+  fixture.data.food={small:99,large:33};fixture.data.bonuses={force:3,rapidite:2,constitution:1};fixture.data.potions={petite:5,grande:3,supreme:1};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Prestige old'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Prestige old (import)');
+  await p.locator('#tabRenaissance').click();assert.match(await p.locator('#paneRenaissance').innerText(),/Current gains/);assert.equal(await p.locator('#renaissanceCurrent').innerText(),'×1');assert.equal(await p.locator('#renaissanceRequired').innerText(),'20');assert.equal(await p.locator('#renaissanceBtn').isEnabled(),true);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await p.locator('#renaissanceBtn').click();await p.locator('#confirmOverlay').waitFor({state:'visible'});assert.match(await p.locator('#confirmMessage').innerText(),/steaks/i);await p.locator('#confirmCancel').click();assert.equal((await read()).data.food.small,99);
+  await p.locator('#renaissanceBtn').click();await p.locator('#confirmAccept').click();await p.waitForFunction(()=>document.querySelector('#renaissanceCurrent')?.textContent==='×2');
+  let slot=await read();assert.equal(slot.data.renaissances,1);assert.deepEqual(slot.data.food,{small:0,large:0});assert.deepEqual(slot.data.potions,fixture.data.potions);assert.deepEqual(slot.data.bonuses,fixture.data.bonuses);assert.equal(slot.data.tower.floor,1);assert.equal(slot.data.tower.record,1);assert.equal(slot.data.waifus.length,2);assert.equal(slot.data.waifus[0].nickname,'Ari');assert.ok(slot.data.waifus.every(h=>h.level===1&&h.xp===0&&h.hp===h.maxHp&&h.energy===100));
+  assert.equal(await p.locator('#renaissanceRequired').innerText(),'40');assert.ok(await p.locator('#renaissanceBtn').isDisabled());
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Prestige old'}).locator('.save-controls button').first().click();await p.locator('#tabRenaissance').click();assert.equal(await p.locator('#renaissanceCurrent').innerText(),'×2');assert.equal(await p.locator('#renaissanceRequired').innerText(),'40');await p.locator('.masthead-controls [data-belimon-lang=fr]').click();await p.waitForFunction(()=>document.documentElement.lang==='fr');assert.match(await p.locator('#paneRenaissance').innerText(),/Gains actuels/);
+  await p.locator('#tabTour').click();await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden',timeout:12000});
+  if(await p.locator('#openChestBtn').isVisible())await p.locator('#openChestBtn').click();
+  await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});slot=await read();assert.equal(slot.data.tower.event.reward.food.large,4);assert.equal(slot.data.food.large,4);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+test('Renaissance multipliers are credited once in actual combat and survive reward reload',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:1440,height:950}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.01;});
+  await boot(p,url+'/v2/','en');await create(p,'Starting prestige','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Prestige battle';fixture.data.renaissances=2;
+  Object.assign(fixture.data.waifus[0],{level:100,xp:0,stats:{force:612,rapidite:204,constitution:408},maxHp:2448,hp:2448});fixture.data.tower.floor=10;fixture.data.tower.record=10;
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Prestige battle'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});
+  await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'visible'});await p.locator('#eventAnnouncement').waitFor({state:'hidden'});await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await openCommands(p,'combat');await p.locator('[data-combat-action=heavy]').click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Prestige battle (import)');let slot=await read();assert.equal(slot.data.tower.event.reward.food.small,60);assert.equal(slot.data.food.small,60);
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Prestige battle'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});slot=await read();assert.equal(slot.data.food.small,60);assert.equal(slot.data.renaissances,2);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
