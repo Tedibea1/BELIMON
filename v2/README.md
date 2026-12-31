@@ -9,9 +9,15 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - Critique `floor(RAP/2)` plafonné à 40 %, esquive plafonnée à 30 %. Règles des douze compétences historiques conservées.
 - Axes d'équilibrage futurs possibles : proportions de précision comparative des attaques lourdes, coûts de boutique/raccourci et durées de soin avec les statistiques de haut niveau. Ces mécaniques historiques n'ont pas été réécrites.
 
+## Relais volontaire
+- Au combat manuel, « Changer de waifu » rappelle la titulaire vivante et fait entrer une remplaçante avant l'action adverse. Le relais consomme un tour, sans dépenser d'énergie ; la remplaçante n'attaque pas ce tour.
+- Trois combattantes distinctes maximum par duel. Une combattante déjà engagée, non KO et disponible, peut revenir même lorsque le quota est atteint. Après un KO, le relais obligatoire ne consomme aucun tour supplémentaire.
+- PV, EN, bonus et malus restent propres à chaque combattante. Les durées en tours et les effets par seconde (Absorption, Malédiction abyssale, Restauration) continuent pour les combattantes en réserve pendant le combat actif. Pause et rechargement n'écoulent pas de temps hors écran ; les pièges de tour et les effets de l'adversaire sont inchangés.
+- Les effets de Vol de puissance restent liés à leurs propriétaires lors d'un relais ; une dissipation retire le transfert correspondant. AUTO conserve son comportement sans relais volontaire.
+
 ## Tests
 Depuis la racine :
-- `node --test tests/v2/{balance,cast,progression,burps,serie3}.test.cjs` : profils, portraits, rencontre dès le niveau 1, six nouveaux sorts, interactions et sauvegardes.
+- `node --test tests/v2/{balance,cast,progression,burps,serie3,relay}.test.cjs` : profils, portraits, rencontre dès le niveau 1, six nouveaux sorts, interactions et sauvegardes.
 - `node tests/v2/progression.test.cjs` : XP, six profils, plafonds, inventaire et butin.
 - `CHROMIUM_PATH=/path/to/chromium node --test tests/v2/browser.test.cjs` : navigateur réel avec Playwright, test mobile et bureau, montée de niveau, langue, isolation de parties, victoire, butin et capture après l'étage 100.
 - Les tests existants de BELIMON V1 restent sous `tests/tests/` ; le moteur et les assets de V1 ne sont pas modifiés.

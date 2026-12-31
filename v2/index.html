@@ -33,13 +33,13 @@
   <link rel="stylesheet" href="css/v15_5_1.css">
   <link rel="stylesheet" href="css/v16.css">
   <link rel="stylesheet" href="css/i18n.css">
-  <link rel="stylesheet" href="css/belimon-v2.css">
-  <script defer src="js/i18n-dictionary.js?v=assassinat1"></script>
+  <link rel="stylesheet" href="css/belimon-v2.css?v=relay1">
+  <script defer src="js/i18n-dictionary.js?v=relay1"></script>
   <script defer src="js/i18n.js"></script>
   <script defer src="js/guide.js?v=assassinat1"></script>
   <script defer src="js/bonuses.js"></script>
   <script defer src="js/traps.js"></script>
-  <script defer src="js/combat.js?v=assassinat1"></script>
+  <script defer src="js/combat.js?v=relay1"></script>
   <script defer src="js/hospital.js"></script>
   <script defer src="js/shop.js"></script>
   <script defer src="js/rewards.js"></script>
@@ -51,7 +51,8 @@
   <script defer src="js/shortcuts.js"></script>
   <script defer src="js/v16-motion.js"></script>
   <script defer src="js/cast.js?v=cast3"></script>
-  <script defer src="js/game.js?v=cast3"></script>
+  <script defer src="js/relay.js?v=relay1"></script>
+  <script defer src="js/game.js?v=relay1"></script>
   <link rel="stylesheet" href="../css/launcher.css">
   <script defer src="../js/launcher.js"></script>
 </head>
@@ -194,6 +195,7 @@
                   <button type="button" class="btn fight-action" data-combat-action="defend">🛡️ Défense <small>0 ⚡</small></button>
                   <button type="button" id="captureActionButton" class="btn fight-action" data-combat-action="capture" title="Capturer pour 2 points d’énergie">🎯 Capture <small id="captureChanceLabel">2 ⚡ · 3/3</small></button>
                   <button type="button" id="combatAutoButton" class="btn fight-action auto-toggle" aria-pressed="false" title="Activer le combat automatique (sans capture ni changement de combattante)">🤖 AUTO <small id="combatAutoLabel">OFF</small></button>
+                  <button type="button" id="switchFighterBtn" class="btn fight-action switch-fighter-action" title="Changer de waifu : un tour, aucun coût en énergie">🔄 Changer de waifu <small>1 tour · 0 ⚡</small></button>
                 </div>
                 <div class="tower-actions">
                   <button type="button" id="advanceBtn" class="btn primary advance-btn">AVANCER →</button>
@@ -275,8 +277,8 @@
 
   <div id="fighterOverlay" class="modal-overlay" hidden>
     <section class="modal fighter-modal" role="dialog" aria-modal="true" aria-labelledby="fighterTitle">
-      <div class="modal-topline"><div><span class="overline">⚔️ AVANT LE COMBAT</span><h2 id="fighterTitle">Choisir ma waifu</h2></div><button type="button" id="fighterClose" class="close-cross" aria-label="Fermer le choix">×</button></div>
-      <p class="compact-footnote">Choisis ta combattante avant de lancer le combat. Elle compte comme la première des 3 waifus autorisées pour ce duel. Une waifu blessée ne peut pas être sélectionnée.</p>
+      <div class="modal-topline"><div><span id="fighterOverline" class="overline">⚔️ AVANT LE COMBAT</span><h2 id="fighterTitle">Choisir ma waifu</h2></div><button type="button" id="fighterClose" class="close-cross" aria-label="Fermer le choix">×</button></div>
+      <p id="fighterHelp" class="compact-footnote">Choisis ta combattante avant de lancer le combat. Elle compte comme la première des 3 waifus autorisées pour ce duel. Une waifu blessée ne peut pas être sélectionnée.</p>
       <div id="fighterGrid" class="fighter-grid" aria-label="Combattantes disponibles"></div>
     </section>
   </div>

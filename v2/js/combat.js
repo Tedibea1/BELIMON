@@ -96,6 +96,7 @@
   function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
+  const pairedPower=(loss,gain)=>!!loss&&!!gain&&loss.link===gain.link;
   function normalizeEffects(effects={},turn=1){
     const normalize=src=>{
       const e=emptyEffect();
@@ -130,7 +131,7 @@
         e.recoverReadyTurn=Number.isSafeInteger(src.recoverReadyTurn)&&src.recoverReadyTurn>0?src.recoverReadyTurn:1;
         for(const id of ['powerGain','powerLoss']){
           const t=timed(src[id]);
-          if(t)e[id]={...t,amount:clamp(Number.isFinite(src[id].amount)?src[id].amount:0,0,100000)};
+          if(t)e[id]={...t,amount:clamp(Number.isFinite(src[id].amount)?src[id].amount:0,0,100000),...(typeof src[id].link==='string'&&src[id].link.length<=100?{link:src[id].link}:{})};
         }
       }
       return e;
@@ -330,7 +331,7 @@
         const hp=Math.max(1,Math.round(attacker.maxHp*.7));
         own.mistClone={startTurn:turn,expiresTurn:turn+2,hp,maxHp:hp};
       }else if(attacker.classId==='exorciste'){
-        if(own.powerLoss)target.powerGain=null; // le lien du vol de Force est rompu
+        if(pairedPower(own.powerLoss,target.powerGain))target.powerGain=null; // le lien du vol de Force est rompu
         clearMaluses(own);
         own.purification={startTurn:turn,expiresTurn:turn+4};
       }
@@ -360,7 +361,7 @@
         const ids=maluses(attackerEffect);
         if(ids.length){
           const removed=ids[Math.min(ids.length-1,Math.floor(rng()*ids.length))];
-          if(removed==='powerLoss')targetEffect.powerGain=null;
+          if(removed==='powerLoss'&&pairedPower(attackerEffect.powerLoss,targetEffect.powerGain))targetEffect.powerGain=null;
           attackerEffect[removed]=['swordCons','ruptureMark'].includes(removed)?false:null;
           report.push('Restauration : un malus dissipé.');
         }
@@ -464,8 +465,9 @@
             const unaffected=combatStats(defender,target==='player'?bonuses:{},
               {...penaltyFor(targetEffect,turn),forceFlat:0},target==='player'?trapPenalties:{});
             const amount=Math.max(0,Math.round(unaffected.force*0.20));
-            attackerEffect.powerGain={startTurn:turn+1,expiresTurn:turn+3,amount};
-            targetEffect.powerLoss={startTurn:turn+1,expiresTurn:turn+3,amount};
+            const link=turn+':'+owner;
+            attackerEffect.powerGain={startTurn:turn+1,expiresTurn:turn+3,amount,link};
+            targetEffect.powerLoss={startTurn:turn+1,expiresTurn:turn+3,amount,link};
             report.push(`${amount} FOR transférée(s) (20 % de la Force adverse) : actif pendant les 3 prochains tours, sans cumul.`);
             break;
           }
@@ -517,5 +519,5 @@
   }
 
   window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,
-    penaltyFor,canPay,canUseSpecial,combatOrder,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
+    penaltyFor,canPay,canUseSpecial,combatOrder,expireEffects,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
 })();

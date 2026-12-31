@@ -75,3 +75,44 @@ test('Série 3: new portraits, Rupture battle, floor-one capture and save reload
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+test('voluntary relay: incoming fighter takes the turn, previous fighter and effects preserved, quota and reload',{timeout:120000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.2;});
+  await boot(p,url+'/v2/','en');await create(p,'Relay source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const base=(await saves(p,db2))[0];const fixture=JSON.parse(JSON.stringify(base));fixture.label='Relay test';
+  const createHero=(classId,id,hp,maxHp,stats,energy=100)=>({classId,id,level:1,xp:0,hp,maxHp,stats,energy,injuredUntil:0});
+  fixture.data.waifus=[createHero('griffeuse','a',40,66,{force:12,rapidite:18,constitution:6},70),createHero('epeiste','b',72,72,{force:18,rapidite:6,constitution:12}),createHero('occultiste','c',60,60,{force:18,rapidite:6,constitution:12}),createHero('bagarreuse','d',96,96,{force:12,rapidite:6,constitution:18})];fixture.data.activeWaifuId='a';
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...createHero('epeiste','opponent',72,72,{force:18,rapidite:6,constitution:12}),towerStatBonus:0}};
+  fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:['a'],knockedOutIds:[],effects:{player:{ruptureMark:true,siphon:{expiresTurn:5,nextTickAt:0}},enemy:{}}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Relay test (import)');
+  const waitTurn=async turn=>{for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===turn)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+turn);};
+  assert.match(await p.locator('#switchFighterBtn').innerText(),/Switch fighter/i);
+  await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),3);await p.locator('#fighterClose').click();assert.equal((await read()).data.tower.combat.turn,0);
+  await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=b]').click();let slot=await waitTurn(1);
+  assert.equal(slot.data.activeWaifuId,'b');assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.waifus[1].hp,56);assert.equal(slot.data.waifus[1].energy,100);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b']);
+  assert.equal(slot.data.tower.combat.effects.player.ruptureMark,false);assert.equal(slot.data.tower.combat.reserveEffects.find(x=>x.heroId==='a').effect.ruptureMark,true);
+  const firstEnergy=slot.data.waifus[0].energy;
+  for(let i=0;i<30;i++){slot=await read();if(slot.data.waifus[0].energy<firstEnergy)break;await new Promise(r=>setTimeout(r,200));}assert.ok(slot.data.waifus[0].energy<firstEnergy,'reserve must lose energy while off field');
+  await p.locator('#switchFighterBtn').click();assert.match(await p.locator('[data-fighter-hero-id=a]').innerText(),/Marked/i);await p.locator('[data-fighter-hero-id=c]').click();slot=await waitTurn(2);
+  assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.equal(slot.data.activeWaifuId,'c');
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('[data-fighter-hero-id=d]').count(),0);assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),2);await p.locator('[data-fighter-hero-id=a]').click();slot=await waitTurn(3);
+  assert.equal(slot.data.activeWaifuId,'a');assert.ok(slot.data.waifus[0].hp<40);assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+test('KO relay can re-enter an already engaged living fighter at the limit, no extra turn',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:1280,height:850}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.2;});
+  await boot(p,url+'/v2/');await create(p,'KO source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=JSON.parse(JSON.stringify((await saves(p,db2))[0]));fixture.label='KO relay test';
+  const h=(classId,id,hp,maxHp,stats)=>({classId,id,level:1,xp:0,hp,maxHp,stats,energy:100,injuredUntil:0});
+  fixture.data.waifus=[h('griffeuse','a',40,66,{force:12,rapidite:18,constitution:6}),h('epeiste','b',0,72,{force:18,rapidite:6,constitution:12}),h('occultiste','c',1,60,{force:18,rapidite:6,constitution:12}),h('bagarreuse','d',96,96,{force:12,rapidite:6,constitution:18})];fixture.data.activeWaifuId='c';
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...h('epeiste','opponent',72,72,{force:18,rapidite:6,constitution:12}),towerStatBonus:0}};
+  fixture.data.tower.combat={turn:2,lastMessage:'Combat en cours',usedHeroIds:['a','b','c'],knockedOutIds:['b'],effects:{player:{},enemy:{}},reserveEffects:[{heroId:'a',effect:{ruptureMark:true}},{heroId:'b',effect:{}}]};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'KO relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await p.locator('[data-combat-action=defend]').click();await p.locator('#relayOverlay').waitFor({state:'visible',timeout:20000});assert.equal(await p.locator('#relayGrid button').count(),1);assert.equal(await p.locator('#relayGrid button').first().getAttribute('data-relay-hero-id'),'a');
+  await p.locator('[data-relay-hero-id=a]').click();await p.locator('#relayOverlay').waitFor({state:'hidden'});const slot=(await saves(p,db2)).find(x=>x.label==='KO relay test (import)');
+  assert.equal(slot.data.activeWaifuId,'a');assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.tower.combat.turn,3);assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});

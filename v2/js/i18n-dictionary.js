@@ -981,5 +981,14 @@ window.BelimonTranslations = Object.freeze({
   "Restauration : un malus dissipé.": "Restoration: one debuff dispelled.",
   "1 % des PV max par seconde active pendant 3 tours": "1% max HP per active second for 3 turns",
   "clone de brume invoqué pendant 3 tours": "mist clone summoned for 3 turns",
-  "〚0〛 utilise 〚1〛 : 〚2〛.": "〚0〛 uses 〚1〛: 〚2〛."
+  "〚0〛 utilise 〚1〛 : 〚2〛.": "〚0〛 uses 〚1〛: 〚2〛.",
+  "🔄 RELAIS VOLONTAIRE": "🔄 VOLUNTARY SWITCH",
+  "Changer de waifu": "Switch fighter",
+  "Changer de waifu : un tour, aucun coût en énergie": "Switch fighter: one turn, no energy cost",
+  "1 tour · 0 ⚡": "1 turn · 0 ⚡",
+  "Le relais utilise un tour, sans coût en énergie. La remplaçante reçoit l’action adverse. Trois combattantes différentes maximum.": "Switching takes one turn and costs no energy. The incoming fighter receives the opponent’s move. Up to three different fighters.",
+  "Déjà engagée": "Already engaged",
+  "Nouvelle combattante": "New fighter",
+  "〚0〛 est rappelée. 〚1〛 prend le relais.": "〚0〛 is recalled. 〚1〛 switches in.",
+  "Relais impossible : combattante indisponible ou quota atteint.": "Cannot switch: fighter unavailable or team limit reached."
 });
