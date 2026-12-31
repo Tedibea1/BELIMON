@@ -15,23 +15,23 @@
     idle:{label:'Temps écoulé',power:0,accuracy:100}
   });
   const SPECIALS=Object.freeze({
-    epeiste:{name:'Frappe dévastatrice',description:'Force ×2 · frappe à l’épée pouvant infliger un critique.'},
-    bagarreuse:{name:'Absorption',description:'Force ×0,5 · malus inévitable à l’esquive (sauf Purification) : retire 3 énergies par seconde pendant 4 tours (relançable, sans cumul).'},
-    archere_arcanique:{name:'Flèche perforante',description:'Force ×1,7 · malus inévitable à l’esquive (sauf Purification) : −15 % Constitution ennemie jusqu’à la fin du combat.'},
-    occultiste:{name:'Malédiction abyssale',description:'Force ×1 · malus inévitable à l’esquive (sauf Purification) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 5 tours ; relançable sans cooldown ni cumul.'},
-    pretresse:{name:'Bénédiction vitale',description:'Soigne 40 % des PV maximum, sans ressusciter.'},
-    griffeuse:{name:'Assassinat',description:'Force ×1,5 · test de RAP (100 % si RAP ≥ 2× celle de la cible, 50 % à RAP égale), puis esquive normale ; critique ×2 garanti si elle touche.'},
-    vampire:{name:'Vampirisation',description:'Force ×1,5 · soigne 35 % des dégâts réellement infligés.'},
-    spectre:{name:'Frappe spectrale',description:'Force ×1,3 · intangible pendant 2 tours (activation comprise) ; indisponible au tour suivant.'},
-    nemesis:{name:'Miroir magique',description:'Renvoie 40 % des dégâts reçus pendant 5 tours (activation comprise), sans cumul.'},
-    maudite:{name:'Malédiction du sang',description:'Force ×0,5 · malus impossible à esquiver (sauf Purification) : l’ennemi perd 10 % de ses PV max à chaque attaque offensive durant les 3 tours suivant le lancement, sans cumul.'},
-    envouteuse:{name:'Vol de puissance',description:'Force ×1,0 · malus inévitable à l’esquive (sauf Purification) : vole 20 % de la Force ennemie durant les 3 tours suivant le lancement, sans cumul.'},
-    exorciste:{name:'Purification',description:'Dissipe les malus et protège des nouveaux malus pendant 5 tours (activation comprise).'},
-    mei:{name:'Rupture',description:'Force ×1. Marque jusqu’à la fin du combat, même en cas d’esquive ; Force ×1,7 si la cible est déjà marquée. Purification bloque et dissipe la marque.'},
+    epeiste:{name:'Coup de fourchette',description:'Force ×2 · coup de fourchette pouvant infliger un critique.'},
+    bagarreuse:{name:'Digestion lente',description:'Force ×0,5 · malus inévitable à l’esquive (sauf Détox) : retire 3 énergies par seconde pendant 4 tours (relançable, sans cumul).'},
+    archere_arcanique:{name:'Brochette',description:'Force ×1,7 · malus inévitable à l’esquive (sauf Détox) : −15 % Constitution ennemie jusqu’à la fin du combat.'},
+    occultiste:{name:'Indigestion',description:'Force ×1 · malus inévitable à l’esquive (sauf Détox) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 5 tours ; relançable sans cooldown ni cumul.'},
+    pretresse:{name:'Repas revigorant',description:'Soigne 40 % des PV maximum, sans ressusciter.'},
+    griffeuse:{name:'Coup de couteau',description:'Force ×1,5 · test de RAP (100 % si RAP ≥ 2× celle de la cible, 50 % à RAP égale), puis esquive normale ; critique ×2 garanti si elle touche.'},
+    vampire:{name:'Pique-assiette',description:'Force ×1,5 · soigne 35 % des dégâts réellement infligés.'},
+    spectre:{name:'Vapeur furtive',description:'Force ×1,3 · intangible pendant 2 tours (activation comprise) ; indisponible au tour suivant.'},
+    nemesis:{name:'Couvercle',description:'Renvoie 40 % des dégâts reçus pendant 5 tours (activation comprise), sans cumul.'},
+    maudite:{name:'Oursin',description:'Force ×0,5 · malus impossible à esquiver (sauf Détox) : l’ennemi perd 10 % de ses PV max à chaque attaque offensive durant les 3 tours suivant le lancement, sans cumul.'},
+    envouteuse:{name:'Voracité',description:'Force ×1,0 · malus inévitable à l’esquive (sauf Détox) : vole 20 % de la Force ennemie durant les 3 tours suivant le lancement, sans cumul.'},
+    exorciste:{name:'Détox',description:'Dissipe les malus et protège des nouveaux malus pendant 5 tours (activation comprise).'},
+    mei:{name:'Seconde portion',description:'Force ×1. Marque jusqu’à la fin du combat, même en cas d’esquive ; Force ×1,7 si la cible est déjà marquée. Détox bloque et dissipe la marque.'},
     na_eun:{name:'Restauration',description:'Restaure 1 % des PV max par seconde active pendant les 3 tours suivants. Dissipe immédiatement un malus aléatoire ; relançable sans cumul.'},
-    olivia:{name:'Transpercement',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du miroir détruit.'},
-    paloma:{name:'Sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
-    quintina:{name:'Acharnement',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
+    olivia:{name:'Casse-croûte',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du Couvercle détruit.'},
+    paloma:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    quintina:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const BONUSES=window.BellymonBonuses;
@@ -71,7 +71,7 @@
     const chance=Math.floor(safe(stats.rapidite)/2);
     return {dodge:clamp(chance,0,30),critical:clamp(chance,0,40)};
   }
-  // V15.2 — Assassinat : copie de la formule de réussite d’Assassinat (RPG FURRY V21).
+  // V15.2 — Coup de couteau : copie de la formule de réussite d’Assassinat (RPG FURRY V21).
   // Vérification supplémentaire AVANT l’esquive ordinaire de la cible (RAP / 2).
   // Contrairement à la V14.9, on compare le RAPPORT entre les RAP, pas leur écart absolu.
   function griffesAssassinationChance(attackerStats,defenderStats){
@@ -153,7 +153,7 @@
     return false; // Ancienne API conservée pour les sauvegardes et les extensions.
   }
   function canUseSpecial(character,energy,turn=1,effect=emptyEffect()){
-    // Plus de délai propre à Malédiction abyssale : chaque nouvelle utilisation
+    // Plus de délai propre à Indigestion : chaque nouvelle utilisation
     // réactualise la durée sans empiler les pourcentages.
     return !!character && Object.hasOwn(SPECIALS,character.classId) && canPay(energy,'special') &&
       (character.classId!=='spectre'||turn>=(effect?.spectreReadyTurn||1)) &&
@@ -235,7 +235,7 @@
     if(!info || action==='defend'||action==='idle')throw Error('Attaque invalide');
     const outcome={action,miss:false,dodged:false,critical:false,defended:!!defends,damage:0};
     // Lourde : UN seul jet de précision comparative, sans deuxième esquive.
-    // Assassinat : 1er jet de réussite basé sur le RAPPORT de RAP, puis
+    // Coup de couteau : 1er jet de réussite basé sur le RAPPORT de RAP, puis
     // 2e jet d'esquive ordinaire (RAP adverse / 2), comme Assassinat dans Furry.
     // Autres légères/spéciales : précision propre puis esquive ordinaire.
     // L'intangibilité du Spectre reste une immunité indépendante.
@@ -255,7 +255,7 @@
     const power=powerOverride===null?info.power:powerOverride;
     let damage=Math.round((attackerStats.force*power)*100/(100+defenderStats.constitution));
     outcome.critical=forcedCrit || rng()*100<combatChances(attackerStats).critical;
-    // Tous les coups critiques, y compris Assassinat, utilisent ×2.
+    // Tous les coups critiques, y compris le Coup de couteau, utilisent ×2.
     if(outcome.critical)damage*=criticalMultiplier;
     if(defends)damage=Math.round(damage*0.5);
     // Multiplicateur de dégâts générique, sans bonus de récupération.
@@ -399,7 +399,7 @@
         shatter?0.5:1,active(targetEffect.intangible,turn));
       if(shatter&&!result.miss&&!result.dodged){
         targetEffect[shatter]=null;
-        report.push('Transpercement : bouclier détruit.');
+        report.push('Casse-croûte : bouclier détruit.');
       }
       // Le clone protège la combattante des coups adverses ; le surplus
       // reste un dégât de cette attaque, pas un nouveau coup.
@@ -416,12 +416,12 @@
         const actual=Math.min(beforeHp,result.damage);
         const recoil=Math.min(Math.round(actual*.10),Math.max(0,attacker.hp-Math.ceil(attacker.maxHp*.5)));
         attacker.hp-=recoil;
-        if(recoil)report.push(`Sacrifice : ${name} perd ${recoil} PV.`);
+        if(recoil)report.push(`Plat brûlant : ${name} perd ${recoil} PV.`);
       }
       if(action==='special'&&attacker.classId==='vampire'&&result.damage>0){
         const healed=Math.min(attacker.maxHp-attacker.hp,Math.round(result.damage*.35));
         attacker.hp+=healed;
-        if(healed)report.push(`${name} récupère ${healed} PV grâce à Vampirisation.`);
+        if(healed)report.push(`${name} récupère ${healed} PV grâce à Pique-assiette.`);
       }
       if(result.damage>0&&!shatter&&active(targetEffect.mirror,turn)){
         const reflected=Math.max(1,Math.round(result.damage*.40));
@@ -433,33 +433,33 @@
           report.push(`Clone de brume : ${absorbed} dégâts absorbés.`);
         }
         attacker.hp=Math.max(0,attacker.hp-remaining);
-        report.push(`🪞 Miroir magique : ${reflected} dégâts renvoyés à ${name}.`);
+        report.push(`🪞 Couvercle : ${reflected} dégâts renvoyés à ${name}.`);
       }
       if(isOffensiveAction(attacker,action)&&active(attackerEffect.bloodCurse,turn)){
         const penalty=Math.max(1,Math.round(attacker.maxHp*.10));
         attacker.hp=Math.max(0,attacker.hp-penalty);
-        report.push(`🩸 Malédiction du sang : ${name} perd ${penalty} PV en attaquant.`);
+        report.push(`🩸 Oursin : ${name} perd ${penalty} PV en attaquant.`);
       }
       // Les cinq malus de sort sont indépendants de la frappe physique.
       // MISS, esquive et intangibilité évitent les dégâts, jamais le statut ;
-      // seule Purification peut bloquer les malus. Les autres spéciales
+      // seule Détox peut bloquer les malus. Les autres spéciales
       // (attaques, soin, protections) conservent leur comportement.
       if(action==='special'){
         switch(attacker.classId){
           case 'mei':{
-            if(isPurified(targetEffect,turn))report.push('Marque de Rupture bloquée par Purification.');
-            else{targetEffect.ruptureMark=true;report.push('Rupture : cible marquée jusqu’à la fin du combat.');}
+            if(isPurified(targetEffect,turn))report.push('Marque de Seconde portion bloquée par Détox.');
+            else{targetEffect.ruptureMark=true;report.push('Seconde portion : cible marquée jusqu’à la fin du combat.');}
             break;
           }
           case 'maudite':{
-            if(isPurified(targetEffect,turn)){report.push('Malédiction du sang bloquée par Purification.');break;}
+            if(isPurified(targetEffect,turn)){report.push('Oursin bloqué par Détox.');break;}
             // Tour de lancement exclu : seuls T+1, T+2, T+3 sont concernés.
             targetEffect.bloodCurse={startTurn:turn+1,expiresTurn:turn+3};
-            report.push('Malédiction du sang appliquée : −10 % PV max par attaque offensive durant les 3 prochains tours.');
+            report.push('Oursin appliqué : −10 % PV max par attaque offensive durant les 3 prochains tours.');
             break;
           }
           case 'envouteuse':{
-            if(isPurified(targetEffect,turn)){report.push('Vol de puissance bloqué par Purification.');break;}
+            if(isPurified(targetEffect,turn)){report.push('Voracité bloquée par Détox.');break;}
             // Transfert de 20 % de la Force effective, sans empilement ; la Force
             // disponible est calculée sans le transfert temporaire précédent.
             const unaffected=combatStats(defender,target==='player'?bonuses:{},
@@ -471,15 +471,15 @@
             report.push(`${amount} FOR transférée(s) (20 % de la Force adverse) : actif pendant les 3 prochains tours, sans cumul.`);
             break;
           }
-          case 'archere_arcanique':if(!isPurified(targetEffect,turn)){targetEffect.swordCons=true;report.push('Constitution adverse −15 % jusqu’à la fin du combat.');}else report.push('Malus bloqué par Purification.');break;
-          case 'bagarreuse':if(!isPurified(targetEffect,turn)){targetEffect.siphon={expiresTurn:turn+3,nextTickAt:0};report.push('Absorption active pendant 4 tours : −3 EN/s.');}else report.push('Absorption bloquée par Purification.');break;
+          case 'archere_arcanique':if(!isPurified(targetEffect,turn)){targetEffect.swordCons=true;report.push('Constitution adverse −15 % jusqu’à la fin du combat.');}else report.push('Malus bloqué par Détox.');break;
+          case 'bagarreuse':if(!isPurified(targetEffect,turn)){targetEffect.siphon={expiresTurn:turn+3,nextTickAt:0};report.push('Digestion lente active pendant 4 tours : −3 EN/s.');}else report.push('Digestion lente bloquée par Détox.');break;
           case 'occultiste':{
-            if(isPurified(targetEffect,turn)){report.push('Malédiction bloquée par Purification.');break;}
+            if(isPurified(targetEffect,turn)){report.push('Indigestion bloquée par Détox.');break;}
             const existing=targetEffect.curse;
             targetEffect.curse=existing && existing.expiresTurn>=turn
               ?{...existing,expiresTurn:turn+4}
               :{expiresTurn:turn+4,percent:0,nextTickAt:0};
-            report.push(existing?'Malédiction renouvelée (5 tours, sans cumul).':'Malédiction active : −2 %/s aux 3 stats, jusqu’à −50 %.');
+            report.push(existing?'Indigestion renouvelée (5 tours, sans cumul).':'Indigestion active : −2 %/s aux 3 stats, jusqu’à −50 %.');
             break;
           }
           default:break;

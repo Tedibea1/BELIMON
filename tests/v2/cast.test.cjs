@@ -65,14 +65,29 @@ test('all eighteen characters are encounterable from floor one, while creation r
  }
 });
 
-test('Anaïs has the approved Assassinat label in French and English without changing her combat ID or mechanics',()=>{
+test('all eighteen approved food-themed skill names match the guide and English translations without changing stable IDs',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['cast.js','bonuses.js','combat.js','i18n-dictionary.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const {BellymonCast:cast,TDWCombat:c,BelimonTranslations:t}=context.window;
- const skill=c.SPECIALS.griffeuse;
+ const skills={
+  griffeuse:['Coup de couteau','Knife Strike'],epeiste:['Coup de fourchette','Fork Strike'],
+  bagarreuse:['Digestion lente','Slow Digestion'],archere_arcanique:['Brochette','Skewer'],
+  occultiste:['Indigestion','Indigestion'],pretresse:['Repas revigorant','Hearty Meal'],
+  vampire:['Pique-assiette','Freeloader'],spectre:['Vapeur furtive','Steam Veil'],
+  nemesis:['Couvercle','Lid'],maudite:['Oursin','Sea Urchin'],envouteuse:['Voracité','Voracity'],
+  exorciste:['Détox','Detox'],mei:['Seconde portion','Second Helping'],na_eun:['Restauration','Restoration'],
+  olivia:['Casse-croûte','Snack Attack'],paloma:['Plat brûlant','Scalding Plate'],quintina:['Faim de loup','Ravenous Hunger'],rina:['Clone de brume','Mist Clone']
+ };
+ assert.deepEqual(Object.keys(c.SPECIALS).sort(),Object.keys(skills).sort());
+ const guide=fs.readFileSync(path.join(root,'v2/js/guide.js'),'utf8');
+ for(const [id,[fr,en]] of Object.entries(skills)){
+  const skill=c.SPECIALS[id];assert.equal(skill.name,fr,id);assert.equal(t[fr],en,id);assert.ok(t[skill.description],id+' description translated');
+  assert.ok(guide.includes(id+':{')&&guide.split('\n').find(line=>line.includes(id+':{')).includes("skill:'"+fr+"'"),id+' guide matches');
+ }
  assert.equal(cast.nameFor('griffeuse','old name'),'Anaïs');
- assert.equal(skill.name,'Assassinat');assert.equal(t[skill.name],'Assassination');assert.ok(t[skill.description]);
  assert.equal(c.griffesAssassinationChance({rapidite:30},{rapidite:30}),50);
  assert.equal(c.griffesAssassinationChance({rapidite:60},{rapidite:30}),100);
- const guide=fs.readFileSync(path.join(root,'v2/js/guide.js'),'utf8');assert.match(guide,/griffeuse:\{[^\n]*skill:'Assassinat'/);
+ assert.equal(t['Digestion lente · 〚0〛 t.'],'Slow Digestion · 〚0〛 turns');
+ assert.equal(t['Casse-croûte : bouclier détruit.'],'Snack Attack: shield destroyed.');
+ assert.equal(t['Marque de Seconde portion bloquée par Détox.'],'Second Helping mark blocked by Detox.');
 });

@@ -12,8 +12,8 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 ## Relais volontaire
 - Au combat manuel, « Changer de waifu » rappelle la titulaire vivante et fait entrer une remplaçante avant l'action adverse. Le relais consomme un tour, sans dépenser d'énergie ; la remplaçante n'attaque pas ce tour.
 - Trois combattantes distinctes maximum par duel. Une combattante déjà engagée, non KO et disponible, peut revenir même lorsque le quota est atteint. Après un KO, le relais obligatoire ne consomme aucun tour supplémentaire.
-- PV, EN, bonus et malus restent propres à chaque combattante. Les durées en tours et les effets par seconde (Absorption, Malédiction abyssale, Restauration) continuent pour les combattantes en réserve pendant le combat actif. Pause et rechargement n'écoulent pas de temps hors écran ; les pièges de tour et les effets de l'adversaire sont inchangés.
-- Les effets de Vol de puissance restent liés à leurs propriétaires lors d'un relais ; une dissipation retire le transfert correspondant. AUTO conserve son comportement sans relais volontaire.
+- PV, EN, bonus et malus restent propres à chaque combattante. Les durées en tours et les effets par seconde (Digestion lente, Indigestion, Restauration) continuent pour les combattantes en réserve pendant le combat actif. Pause et rechargement n'écoulent pas de temps hors écran ; les pièges de tour et les effets de l'adversaire sont inchangés.
+- Les effets de Voracité restent liés à leurs propriétaires lors d'un relais ; une dissipation retire le transfert correspondant. AUTO conserve son comportement sans relais volontaire.
 
 ## Tests
 Depuis la racine :

@@ -62,18 +62,18 @@ test('new mage and witch stats; legacy local, IndexedDB and imported saves load 
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
-test('Série 3: new portraits, Rupture battle, floor-one capture and save reload',{timeout:90000},async()=>{
+test('Série 3: new portraits, Second Helping battle, floor-one capture and save reload',{timeout:90000},async()=>{
  const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
   const p=await b.newPage({viewport:{width:1280,height:900}}),errors=[],missing=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.push(r.url())});
   await boot(p,url+'/v2/','en');await create(p,'Série 3 source','epeiste');await p.locator('#openGuideBtn').click();await p.locator('[data-guide-tab=competences]').click();
-  assert.equal(await p.locator('.guide-skill-card').count(),18);for(const n of ['Mei','Na-eun','Olivia','Paloma','Quintina','Rina','Restoration','Piercing Strike','Mist Clone','Relentless Assault'])assert.match(await p.locator('#guideContent').innerText(),new RegExp(n,"i"));
+  assert.equal(await p.locator('.guide-skill-card').count(),18);for(const n of ['Mei','Na-eun','Olivia','Paloma','Quintina','Rina','Knife Strike','Fork Strike','Slow Digestion','Skewer','Indigestion','Hearty Meal','Freeloader','Steam Veil','Lid','Sea Urchin','Voracity','Detox','Second Helping','Restoration','Snack Attack','Scalding Plate','Ravenous Hunger','Mist Clone'])assert.match(await p.locator('#guideContent').innerText(),new RegExp(n,"i"));
   await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await openSaves(p);
   const base=(await saves(p,db2))[0];const fixture=JSON.parse(JSON.stringify(base));fixture.label='Mei floor one';
   Object.assign(fixture.data.waifus[0],{classId:'mei',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60});
   fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{id:'rina-floor-one',classId:'rina',level:1,stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60,energy:100,towerStatBonus:0}};
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Mei floor one'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});
   assert.match(await p.locator('#activePortrait').getAttribute('src'),/mei\.png/);await p.evaluate(()=>{Math.random=()=>.99});
-  await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});await openCommands(p,'combat');assert.equal(await p.locator('#specialActionName').innerText(),'Rupture');
+  await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});await openCommands(p,'combat');assert.equal(await p.locator('#specialActionName').innerText(),'Second Helping');
   await openCommands(p,'combat');await p.locator('[data-combat-action=special]').click();for(let attempt=0;attempt<100;attempt++){if((await saves(p,db2)).find(x=>x.label==='Mei floor one (import)')?.data.tower.combat?.turn===1)break;await new Promise(r=>setTimeout(r,200));}
   let slot=(await saves(p,db2)).find(x=>x.label==='Mei floor one (import)');assert.equal(slot.data.tower.combat.turn,1);assert.equal(slot.data.tower.combat.effects.enemy.ruptureMark,true);
   await p.evaluate(()=>{Math.random=()=>.01});await openCommands(p,'misc');await p.locator('[data-combat-action=capture]').click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});
