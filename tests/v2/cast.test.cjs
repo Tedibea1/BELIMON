@@ -64,3 +64,15 @@ test('all eighteen characters are encounterable from floor one, while creation r
   assert.deepEqual([...found].sort(),Object.keys(expected).sort());
  }
 });
+
+test('Anaïs has the approved Assassinat label in French and English without changing her combat ID or mechanics',()=>{
+ const context=vm.createContext({window:{}});
+ for(const script of ['cast.js','bonuses.js','combat.js','i18n-dictionary.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
+ const {BellymonCast:cast,TDWCombat:c,BelimonTranslations:t}=context.window;
+ const skill=c.SPECIALS.griffeuse;
+ assert.equal(cast.nameFor('griffeuse','old name'),'Anaïs');
+ assert.equal(skill.name,'Assassinat');assert.equal(t[skill.name],'Assassination');assert.ok(t[skill.description]);
+ assert.equal(c.griffesAssassinationChance({rapidite:30},{rapidite:30}),50);
+ assert.equal(c.griffesAssassinationChance({rapidite:60},{rapidite:30}),100);
+ const guide=fs.readFileSync(path.join(root,'v2/js/guide.js'),'utf8');assert.match(guide,/griffeuse:\{[^\n]*skill:'Assassinat'/);
+});

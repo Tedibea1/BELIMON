@@ -20,7 +20,7 @@
     archere_arcanique:{name:'Flèche perforante',description:'Force ×1,7 · malus inévitable à l’esquive (sauf Purification) : −15 % Constitution ennemie jusqu’à la fin du combat.'},
     occultiste:{name:'Malédiction abyssale',description:'Force ×1 · malus inévitable à l’esquive (sauf Purification) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 5 tours ; relançable sans cooldown ni cumul.'},
     pretresse:{name:'Bénédiction vitale',description:'Soigne 40 % des PV maximum, sans ressusciter.'},
-    griffeuse:{name:'Griffes fatales',description:'Force ×1,5 · test de RAP façon Assassinat (100 % si RAP ≥ 2× celle de la cible, 50 % à RAP égale), puis esquive normale ; critique ×2 garanti si elle touche.'},
+    griffeuse:{name:'Assassinat',description:'Force ×1,5 · test de RAP (100 % si RAP ≥ 2× celle de la cible, 50 % à RAP égale), puis esquive normale ; critique ×2 garanti si elle touche.'},
     vampire:{name:'Vampirisation',description:'Force ×1,5 · soigne 35 % des dégâts réellement infligés.'},
     spectre:{name:'Frappe spectrale',description:'Force ×1,3 · intangible pendant 2 tours (activation comprise) ; indisponible au tour suivant.'},
     nemesis:{name:'Miroir magique',description:'Renvoie 40 % des dégâts reçus pendant 5 tours (activation comprise), sans cumul.'},
@@ -71,7 +71,7 @@
     const chance=Math.floor(safe(stats.rapidite)/2);
     return {dodge:clamp(chance,0,30),critical:clamp(chance,0,40)};
   }
-  // V15.2 — Griffes fatales : copie de la formule de réussite d’Assassinat (RPG FURRY V21).
+  // V15.2 — Assassinat : copie de la formule de réussite d’Assassinat (RPG FURRY V21).
   // Vérification supplémentaire AVANT l’esquive ordinaire de la cible (RAP / 2).
   // Contrairement à la V14.9, on compare le RAPPORT entre les RAP, pas leur écart absolu.
   function griffesAssassinationChance(attackerStats,defenderStats){
@@ -234,7 +234,7 @@
     if(!info || action==='defend'||action==='idle')throw Error('Attaque invalide');
     const outcome={action,miss:false,dodged:false,critical:false,defended:!!defends,damage:0};
     // Lourde : UN seul jet de précision comparative, sans deuxième esquive.
-    // Griffes fatales : 1er jet de réussite basé sur le RAPPORT de RAP, puis
+    // Assassinat : 1er jet de réussite basé sur le RAPPORT de RAP, puis
     // 2e jet d'esquive ordinaire (RAP adverse / 2), comme Assassinat dans Furry.
     // Autres légères/spéciales : précision propre puis esquive ordinaire.
     // L'intangibilité du Spectre reste une immunité indépendante.
@@ -254,7 +254,7 @@
     const power=powerOverride===null?info.power:powerOverride;
     let damage=Math.round((attackerStats.force*power)*100/(100+defenderStats.constitution));
     outcome.critical=forcedCrit || rng()*100<combatChances(attackerStats).critical;
-    // Tous les coups critiques, y compris Griffes fatales, utilisent ×2.
+    // Tous les coups critiques, y compris Assassinat, utilisent ×2.
     if(outcome.critical)damage*=criticalMultiplier;
     if(defends)damage=Math.round(damage*0.5);
     // Multiplicateur de dégâts générique, sans bonus de récupération.
