@@ -87,7 +87,7 @@
   const nowISO = () => new Date().toISOString();
   const safeText = s => String(s ?? '').replace(/\s+/g,' ').trim();
   const round = v => Math.round(v);
-  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', selectedHeroId:null, returnFocus:null, confirmAction:null, toastTimer:null,
+  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', commandMenu:'main', commandMenuKey:null, selectedHeroId:null, returnFocus:null, confirmAction:null, toastTimer:null,
     actionBusy:false, shopBusy:false, enemyThinking:false, announcementTimer:null, announcementCallback:null, turnClock:null, liveTickBusy:false, liveTicker:null, healBusy:false, healTicker:null, selectedFoodType:'small',  feedBusy:false, autoNextAt:0, autoTowerNextAt:0, autoTowerBusy:false, autoRewardSeenAt:0, autoStallNotified:false, lastTurnIndicatorKey:null, lastCollectionSignature:null, lastBonusesSignature:null };
 
   function showToast(message){
@@ -910,6 +910,30 @@
     announce('playerCombatCard',feedback.playerLost,feedback.playerHeal||0,feedback.playerMiss);
     announce('enemyCombatCard',feedback.enemyLost,feedback.enemyHeal||0,feedback.enemyMiss);
   }
+  function renderCommandMenu(slot){
+    const tower=slot.data.tower,event=tower.event;
+    const inFight=event?.type==='combat'&&['fighting','awaiting_switch'].includes(event.state);
+    const key=inFight?`${slot.id}|${tower.floor}|${event.enemy.id}`:null;
+    if(key!==STATE.commandMenuKey||!key||slot.data.autoCombat===true){
+      STATE.commandMenu='main';
+      STATE.commandMenuKey=key;
+    }
+    const selected=STATE.commandMenu;
+    for(const button of $('combatActionsGrid').querySelectorAll('[data-command-menu]')){
+      const menu=button.dataset.commandMenu;
+      button.hidden=!(menu===selected||(menu==='submenu'&&selected!=='main'));
+    }
+    $('commandCombatBtn').disabled=slot.data.autoCombat===true;
+    $('commandMiscBtn').disabled=slot.data.autoCombat===true;
+  }
+  function selectCommandMenu(menu){
+    const slot=STATE.slots.get(STATE.currentId);
+    if(slot?.data.tower.event?.state!=='fighting'||slot.data.autoCombat===true)return;
+    if(!['main','combat','misc'].includes(menu))return;
+    STATE.commandMenu=menu;
+    renderCommandMenu(slot);
+    $(menu==='main'?'commandCombatBtn':'commandReturnBtn').focus();
+  }
   function renderTower(slot){
     const tower=slot.data.tower;
     const event=tower.room==='event'?tower.event:null;
@@ -935,6 +959,7 @@
     $('quitTowerBtn').disabled=STATE.actionBusy || STATE.enemyThinking;
     $('actionPanel').classList.remove('combat-mode');
     $('combatActionsGrid').hidden=true;
+    renderCommandMenu(slot);
     const autoEnabled=slot.data.autoCombat===true;
     document.body.classList.toggle('belimon-auto-x2',autoEnabled&&autoSpeed()===2);
     document.body.classList.toggle('belimon-auto-x4',autoEnabled&&autoSpeed()===4);
@@ -2280,6 +2305,7 @@
     STATE.turnClock=null;
 
     if(!$('waifuDetailOverlay').hidden)closeHeroDetail(false);
+    STATE.commandMenu='main';STATE.commandMenuKey=null;
     STATE.currentId=id;STATE.activeTab='tour';STATE.selectedShopHeroId=null;showScreen('play');renderGame();
     // Reprise d’une ancienne sauvegarde avec coffre encore fermé : même enchaînement automatique.
     if(slot.data.tower.event?.state==='pending' && ['chest','trap'].includes(slot.data.tower.event.type))announceChestThenOpen();
@@ -2412,6 +2438,9 @@
     $('fighterOverlay').addEventListener('click',e=>{if(e.target===$('fighterOverlay'))closeFighterPicker();});
     $('openChestBtn').addEventListener('click',openChest);
     $('startCombatBtn').addEventListener('click',startCombat);
+    $('commandCombatBtn').addEventListener('click',()=>selectCommandMenu('combat'));
+    $('commandMiscBtn').addEventListener('click',()=>selectCommandMenu('misc'));
+    $('commandReturnBtn').addEventListener('click',()=>selectCommandMenu('main'));
     $('combatAutoButton').addEventListener('click',toggleAutoCombat);
     $('towerAutoButton').addEventListener('click',toggleAutoCombat);
     $('statusDetailsBtn').addEventListener('click',openEffectsDetails);

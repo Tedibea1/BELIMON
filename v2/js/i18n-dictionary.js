@@ -990,5 +990,8 @@ window.BelimonTranslations = Object.freeze({
   "Déjà engagée": "Already engaged",
   "Nouvelle combattante": "New fighter",
   "〚0〛 est rappelée. 〚1〛 prend le relais.": "〚0〛 is recalled. 〚1〛 switches in.",
-  "Relais impossible : combattante indisponible ou quota atteint.": "Cannot switch: fighter unavailable or team limit reached."
+  "Relais impossible : combattante indisponible ou quota atteint.": "Cannot switch: fighter unavailable or team limit reached.",
+  "⚔️ Combat": "⚔️ Combat",
+  "🔄 Divers": "🔄 Other",
+  "↩ Retour": "↩ Back"
 });
