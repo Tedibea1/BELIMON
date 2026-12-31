@@ -62,7 +62,13 @@
     { id:'nemesis', name:'Némésis', role:'Tank', icon:'🪞', starter:false },
     { id:'maudite', name:'Maudite', role:'Tank / Usure', icon:'🩸', starter:false },
     { id:'envouteuse', name:'Envoûteuse', role:'Polyvalente', icon:'🔮', starter:false },
-    { id:'exorciste', name:'Exorciste', role:'Soutien', icon:'✨', starter:false }
+    { id:'exorciste', name:'Exorciste', role:'Soutien', icon:'✨', starter:false },
+    { id:'mei', name:'Mei', icon:'🔮', starter:false },
+    { id:'na_eun', name:'Na-eun', icon:'🌿', starter:false },
+    { id:'olivia', name:'Olivia', icon:'🗡️', starter:false },
+    { id:'paloma', name:'Paloma', icon:'🩸', starter:false },
+    { id:'quintina', name:'Quintina', icon:'🔥', starter:false },
+    { id:'rina', name:'Rina', icon:'🌫️', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
@@ -149,7 +155,7 @@
   }
   function createEnemy(floor){
     const level=EVOLUTION.enemyLevelForFloor(floor);
-    const pool=HERO_CLASSES; // Les douze personnages sont capturables dès le premier étage.
+    const pool=HERO_CLASSES; // Les dix-huit personnages sont capturables dès le premier étage.
     const cls=pool[Math.floor(Math.random()*pool.length)];
     const {stats,maxHp}=EVOLUTION.characterStats(cls.id,level);
     const towerStatBonus=EVOLUTION.enemyTowerStatBonus(floor);
@@ -1380,7 +1386,7 @@
       // une fenêtre modale, un onglet caché ou le menu suspendent l'horloge.
       if(!STATE.actionBusy && !STATE.liveTickBusy){
         const fx=slot.data.tower.combat.effects;
-        if(fx)for(const side of ['player','enemy'])for(const key of ['siphon','curse']){
+        if(fx)for(const side of ['player','enemy'])for(const key of ['siphon','curse','restoration']){
           if(fx[side]?.[key])fx[side][key].nextTickAt=0;
         }
       }
@@ -1468,7 +1474,7 @@
       // Changement de vitesse pendant un combat : repartir sur le bon
       // délai pour les effets en secondes sans annuler leurs malus.
       if(data.tower.event?.state==='fighting'){
-        for(const side of ['player','enemy'])for(const key of ['curse','siphon']){
+        for(const side of ['player','enemy'])for(const key of ['curse','siphon','restoration']){
           const effect=data.tower.combat?.effects?.[side]?.[key];
           if(effect)effect.nextTickAt=0;
         }
@@ -2273,7 +2279,7 @@
     // Au rechargement / retour au jeu, aucune seconde passée hors écran
     // ne doit être décomptée par une ancienne échéance de malus chronométré.
     const slot=STATE.slots.get(id);
-    for(const side of ['player','enemy'])for(const effect of ['siphon','curse']){
+    for(const side of ['player','enemy'])for(const effect of ['siphon','curse','restoration']){
       const timed=slot.data.tower.combat?.effects?.[side]?.[effect];
       if(timed)timed.nextTickAt=0;
     }

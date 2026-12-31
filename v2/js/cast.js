@@ -5,7 +5,8 @@
     griffeuse:'Anaïs', epeiste:'Bethy', occultiste:'Célia',
     bagarreuse:'Daniela', pretresse:'Émeline', archere_arcanique:'Fanny',
     exorciste:'Gwenaëlle', vampire:'Héloïse', nemesis:'Iris',
-    maudite:'Johanna', spectre:'Keïla', envouteuse:'Lydie'
+    maudite:'Johanna', spectre:'Keïla', envouteuse:'Lydie',
+    mei:'Mei', na_eun:'Na-eun', olivia:'Olivia', paloma:'Paloma', quintina:'Quintina', rina:'Rina'
   });
   const hasPortrait=id=>Object.hasOwn(names,id);
   const nameFor=(id,legacyName)=>hasPortrait(id)?names[id]:legacyName;

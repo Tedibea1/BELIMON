@@ -16,9 +16,10 @@ const expected={
  nemesis:['Iris','Tank'],
  maudite:['Johanna','Tank'],
  spectre:['Keïla','Assassin'],
- envouteuse:['Lydie','Sorcière']
+ envouteuse:['Lydie','Sorcière'],
+ mei:['Mei','Mage'],na_eun:['Na-eun','Soigneuse'],olivia:['Olivia','Guerrière'],paloma:['Paloma','Tank'],quintina:['Quintina','Assassin'],rina:['Rina','Sorcière']
 };
-test('all twelve validated identities and lossless 3:4 PNG portraits match their existing class IDs',()=>{
+test('all eighteen validated identities and lossless 3:4 PNG portraits match their existing class IDs',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['evolution.js','cast.js']) vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const {BellymonCast:cast,BellymonEvolution:evolution}=context.window;
@@ -40,11 +41,11 @@ test('new characters inherit generic class profiles at every level',()=>{
  const context=vm.createContext({window:{}});
  vm.runInContext(fs.readFileSync(path.join(root,'v2/js/evolution.js'),'utf8'),context);
  const e=context.window.BellymonEvolution;
- for(const [newId,starterId] of Object.entries({exorciste:'pretresse',vampire:'epeiste',nemesis:'bagarreuse',maudite:'bagarreuse',spectre:'griffeuse',envouteuse:'occultiste'})){
+ for(const [newId,starterId] of Object.entries({exorciste:'pretresse',vampire:'epeiste',nemesis:'bagarreuse',maudite:'bagarreuse',spectre:'griffeuse',envouteuse:'occultiste',mei:'archere_arcanique',na_eun:'pretresse',olivia:'epeiste',paloma:'bagarreuse',quintina:'griffeuse',rina:'occultiste'})){
   for(let level=1;level<=100;level++)assert.deepEqual(e.characterStats(newId,level),e.characterStats(starterId,level));
  }
 });
-test('all twelve characters are encounterable from floor one, while creation retains six starters',()=>{
+test('all eighteen characters are encounterable from floor one, while creation retains six starters',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['evolution.js','cast.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const game=fs.readFileSync(path.join(root,'v2/js/game.js'),'utf8');
@@ -55,8 +56,8 @@ test('all twelve characters are encounterable from floor one, while creation ret
  assert.equal(context.window.starterCount,6);
  for(const floor of [1,20,21,100]){
   const found=new Set();
-  for(let i=0;i<12;i++){
-   vm.runInContext("Math.random=()=>"+((i+.5)/12),context);
+  for(let i=0;i<18;i++){
+   vm.runInContext("Math.random=()=>"+((i+.5)/18),context);
    const enemy=context.window.createEnemy(floor);
    found.add(enemy.classId);assert.equal(enemy.level,floor);
   }

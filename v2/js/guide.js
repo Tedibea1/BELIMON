@@ -13,7 +13,13 @@
     nemesis:{flavour:'Défenseuse qui transforme les attaques reçues en représailles.',skill:'Miroir magique',kind:'Protection et riposte',description:'Active un miroir protecteur qui renvoie une partie des dégâts subis pendant plusieurs tours.'},
     maudite:{flavour:'Combattante résistante qui punit les ennemis trop agressifs.',skill:'Malédiction du sang',kind:'Attaque et malédiction',description:'Projette son sang maudit : même si le coup est esquivé, la malédiction s’applique. L’ennemi perd de la vie chaque fois qu’il attaque pendant les tours suivants. Purification peut la bloquer.'},
     envouteuse:{flavour:'Sorcière polyvalente qui retourne la puissance ennemie à son avantage.',skill:'Vol de puissance',kind:'Attaque et affaiblissement',description:'Lance une attaque magique et dérobe temporairement une part de la Force adverse, même si le coup est esquivé. Purification bloque le vol.'},
-    exorciste:{flavour:'Spécialiste de la purification et de la défense contre les malus.',skill:'Purification',kind:'Protection',description:'Dissipe ses effets négatifs et se protège contre les nouveaux malus pendant plusieurs tours.'}
+    exorciste:{flavour:'Spécialiste de la purification et de la défense contre les malus.',skill:'Purification',kind:'Protection',description:'Dissipe ses effets négatifs et se protège contre les nouveaux malus pendant plusieurs tours.'},
+    mei:{skill:'Rupture',kind:'Attaque et affaiblissement',description:'Force ×1. Marque jusqu’à la fin du combat, même en cas d’esquive ; Force ×1,7 si la cible est déjà marquée. Purification bloque et dissipe la marque.'},
+    na_eun:{skill:'Restauration',kind:'Soin et dissipation',description:'Restaure 1 % des PV max par seconde active pendant les 3 tours suivants. Dissipe immédiatement un malus aléatoire ; relançable sans cumul.'},
+    olivia:{skill:'Transpercement',kind:'Attaque anti-bouclier',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du miroir détruit.'},
+    paloma:{skill:'Sacrifice',kind:'Attaque et sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    quintina:{skill:'Acharnement',kind:'Attaque croissante',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
+    rina:{skill:'Clone de brume',kind:'Protection',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const LABELS=[['force','💪 FOR'],['rapidite','⚡ RAP'],['constitution','🛡️ CONS']];
   let classes=[];

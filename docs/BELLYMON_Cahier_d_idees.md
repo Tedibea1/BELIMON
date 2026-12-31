@@ -484,3 +484,23 @@ Modification validée : le malus de la Maudite passe de **5 % à 10 % des PV max
 ### Mise à jour V15 — Rapidité comparative (13 novembre 2026)
 
 Mécanique codée et validée : les chances de **critique**, d'**esquive** et la **précision des attaques lourdes et de Griffes fatales** utilisent le tableau de différence de Rapidité `P = max(0, min(100, 50 + (RAP lanceuse − RAP adversaire)/2))` : −100 RAP = 0 %, égalité = 50 %, +100 RAP = 100 %. Le point de vue est celui de la combattante concernée (attaque ou défense). Règle identique pour joueur et PNJ, avec bonus de collection conservés pour le joueur. L'attaque lourde passe de **Force ×1,3 à Force ×1,5**. Lourde et Griffes fatales : **un seul jet de précision**, sans deuxième esquive ordinaire. Griffes fatales conserve son critique garanti ×3 lorsqu'elle touche. Les attaques légères et les autres compétences offensives esquivables conservent leur précision propre et utilisent l'esquive comparative normale ; les soins et effets de soutien ne sont pas esquivables. Le Spectre intangible reste protégé. Voir `RAPPORT_V15.md`.
+
+### Série 3 de BELIMON V2 — arbitrages validés le 31 décembre 2026
+
+Les six personnages suivants sont ajoutés au registre, sans modifier les profils statistiques ni les six choix de départ. Tous les 18 personnages peuvent être rencontrés et capturés dès le premier étage.
+
+| Personnage | Profil | Compétence | ID stable |
+|---|---|---|---|
+| Mei | Mage | Rupture | mei |
+| Na-eun | Soigneuse | Restauration (anciennement Régénération) | na_eun |
+| Olivia | Guerrière | Transpercement | olivia |
+| Paloma | Tank | Sacrifice | paloma |
+| Quintina | Assassin | Acharnement | quintina |
+| Rina | Sorcière | Clone de brume (anciennement Clone d'ombre) | rina |
+
+Les six compétences coûtent 5 EN. Complément aux fiches du 30 décembre :
+- Rupture : marque non cumulable jusqu'à la fin du combat, même en cas d'esquive ; Purification la dissipe et bloque son application.
+- Restauration : soigne 1 % des PVmax par seconde active sur les trois chronos suivant l'incantation, sans résurrection ; dissipation immédiate d'un seul malus aléatoire au lancement ; relance sans empilement. Les PV restent entiers grâce à l'accumulation des fractions.
+- Clone de brume : 70 % des PVmax, trois tours activation comprise, surplus transmis à la lanceuse, non relançable tant qu'actif. Protection contre les coups adverses et leur renvoi ; les coûts personnels et la fatigue ne sont pas un coup adverse.
+- Transpercement : détruit un effet de catégorie Bouclier si l'attaque touche et inflige la moitié des dégâts calculés ; un Miroir magique détruit ne renvoie pas les dégâts. Immunité et intangibilité restent indépendantes.
+- Acharnement et Sacrifice conservent les coefficients et plafonds validés le 30 décembre.

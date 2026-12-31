@@ -26,6 +26,9 @@
      }
      addTimed('intangible','👻','Intangible','Frappe spectrale : esquive garantie contre les attaques.', 'buff');
      addTimed('mirror','🪞','Miroir 40 %','Miroir magique : renvoie 40 % des dégâts réellement reçus.', 'buff');
+     if(fx.ruptureMark)sides[key].push({icon:'🎯',label:'Marquée',detail:'Rupture : reçoit 70 % de dégâts supplémentaires de Rupture jusqu’à la fin du combat.',kind:'debuff'});
+     addTimed('restoration','🌿','Restauration','Restauration : soigne 1 % des PV max par seconde active.','buff');
+     addTimed('mistClone','🌫️',`Clone : ${fx.mistClone?.hp||0}/${fx.mistClone?.maxHp||0} PV`,'Clone de brume : absorbe les dégâts adverses jusqu’à sa destruction, le surplus atteint la lanceuse.','buff');
      addTimed('bloodCurse','🩸','Sang maudit','Malédiction du sang : malus impossible à esquiver, sauf avec Purification. Chaque attaque offensive coûte 10 % des PV max à son auteur.', 'debuff');
      addTimed('powerGain','🔮',`FOR +${fx.powerGain?.amount||0}`,'Vol de puissance : transfert de 20 % de la Force ennemie au lancement, actif temporairement.', 'buff');
      addTimed('powerLoss','🔻',`FOR −${fx.powerLoss?.amount||0}`,'Vol de puissance : 20 % de la Force prélevés au lancement, temporairement.', 'debuff');
