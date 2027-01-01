@@ -28,6 +28,8 @@
     if(successful){
       return {success:true,result:'captured',chance:rate,player:spent,enemy:{...enemy},
         effects:combat.normalizeEffects(context.effects),aiAction:null,
+        reports:{player:[`🎯 Capture réussie ! Une nouvelle waifu rejoint ta collection (chance ${rate} %).`],
+          enemy:['L’adversaire est capturée avant de pouvoir agir.']},
         summary:`🎯 Capture réussie ! Une nouvelle waifu rejoint ta collection (chance ${rate} %).`};
     }
     // 'idle' ne donne aucune attaque ni défense au joueur. L'IA agit, avec
@@ -36,7 +38,9 @@
     // Une tentative ratée occupe la première ligne ; la riposte ennemie
     // débute sur la seconde, comme lors d'une attaque ou d'une défense.
     const retaliation=turn.summary.split('\n').slice(1).join('\n').trim();
-    return {...turn,success:false,chance:rate,
+    const reports={player:[`🎯 Capture échouée (${rate} %).`,
+      ...turn.reports.player.filter(message=>!message.includes('n’agit pas : temps écoulé.'))],enemy:turn.reports.enemy};
+    return {...turn,success:false,chance:rate,reports,
       summary:`🎯 Capture échouée (${rate} %).${retaliation?'\n'+retaliation:''}`};
   }
   window.BellymonCapture=Object.freeze({COST,chance,canAttempt,attempt});

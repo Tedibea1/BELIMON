@@ -515,7 +515,7 @@
     expireEffects(effects,turn);
     // Conserver la présentation « joueur / ennemi », même si l'ennemi a agi avant.
     const summary=[reports.player.join(' '),reports.enemy.join(' ')].filter(Boolean).join('\n');
-    return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,summary,result,order};
+    return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,reports,summary,result,order};
   }
 
   window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,

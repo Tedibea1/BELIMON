@@ -77,7 +77,7 @@ test('Série 3: new portraits, Second Helping battle, floor-one capture and save
   await openCommands(p,'combat');await p.locator('[data-combat-action=special]').click();for(let attempt=0;attempt<100;attempt++){if((await saves(p,db2)).find(x=>x.label==='Mei floor one (import)')?.data.tower.combat?.turn===1)break;await new Promise(r=>setTimeout(r,200));}
   let slot=(await saves(p,db2)).find(x=>x.label==='Mei floor one (import)');assert.equal(slot.data.tower.combat.turn,1);assert.equal(slot.data.tower.combat.effects.enemy.ruptureMark,true);
   await p.evaluate(()=>{Math.random=()=>.01});await openCommands(p,'misc');await p.locator('[data-combat-action=capture]').click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});
-  slot=(await saves(p,db2)).find(x=>x.label==='Mei floor one (import)');assert.equal(slot.data.tower.event.state,'captured');assert.equal(slot.data.waifus[1].classId,'rina');assert.equal(slot.data.waifus[1].level,1);
+  slot=(await saves(p,db2)).find(x=>x.label==='Mei floor one (import)');assert.equal(slot.data.tower.event.state,'captured');assert.equal(slot.data.tower.combat.turnReport.player.action,'Capture');assert.equal(slot.data.tower.combat.turnReport.enemy.action,'Aucune action');assert.equal(slot.data.waifus[1].classId,'rina');assert.equal(slot.data.waifus[1].level,1);
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);assert.equal((await saves(p,db2)).find(x=>x.label==='Mei floor one (import)').data.waifus.length,2);
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
@@ -97,7 +97,7 @@ test('voluntary relay: incoming fighter takes the turn, previous fighter and eff
   await openCommands(p,'misc');assert.match(await p.locator('#switchFighterBtn').innerText(),/Switch fighter/i);
   await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),3);await p.locator('#fighterClose').click();assert.equal((await read()).data.tower.combat.turn,0);
   await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=b]').click();let slot=await waitTurn(1);
-  assert.equal(slot.data.activeWaifuId,'b');assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.waifus[1].hp,56);assert.equal(slot.data.waifus[1].energy,100);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b']);
+  assert.equal(slot.data.activeWaifuId,'b');assert.equal(slot.data.tower.combat.turnReport.player.action,'Changer de waifu');assert.match(slot.data.tower.combat.turnReport.player.lines.join(' '),/prend le relais/);assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.waifus[1].hp,56);assert.equal(slot.data.waifus[1].energy,100);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b']);
   assert.equal(slot.data.tower.combat.effects.player.ruptureMark,false);assert.equal(slot.data.tower.combat.reserveEffects.find(x=>x.heroId==='a').effect.ruptureMark,true);
   const firstEnergy=slot.data.waifus[0].energy;
   for(let i=0;i<30;i++){slot=await read();if(slot.data.waifus[0].energy<firstEnergy)break;await new Promise(r=>setTimeout(r,200));}assert.ok(slot.data.waifus[0].energy<firstEnergy,'reserve must lose energy while off field');
@@ -120,7 +120,7 @@ test('KO relay can re-enter an already engaged living fighter at the limit, no e
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'KO relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
   await openCommands(p,'combat');await p.locator('[data-combat-action=defend]').click();await p.locator('#relayOverlay').waitFor({state:'visible',timeout:20000});assert.equal(await p.locator('#relayGrid button').count(),1);assert.equal(await p.locator('#relayGrid button').first().getAttribute('data-relay-hero-id'),'a');
   await p.locator('[data-relay-hero-id=a]').click();await p.locator('#relayOverlay').waitFor({state:'hidden'});const slot=(await saves(p,db2)).find(x=>x.label==='KO relay test (import)');
-  assert.equal(slot.data.activeWaifuId,'a');assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.tower.combat.turn,3);assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.deepEqual(errors,[]);
+  assert.equal(slot.data.activeWaifuId,'a');assert.match(slot.data.tower.combat.turnReport.player.lines.join(' '),/entre dans le combat/);assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.tower.combat.turn,3);assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
 test('combat submenus replace buttons, persist across turns and keep AUTO accessible from main menu',{timeout:90000},async()=>{
@@ -228,4 +228,69 @@ test('Pages release refresh loads new portrait from a cached HTML page and prese
   assert.ok(requests.some(r=>r.includes('/v2/assets/characters/griffeuse.png?v='+expected)));
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));fs.rmSync(tmp,{recursive:true,force:true});}
+});
+
+test('two actual turn-report panels on mobile and PC, preserved after reload and translated',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.99;});
+  await boot(p,url+'/v2/');await create(p,'Rapport source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  assert.equal(await p.locator('#turnReport').isVisible(),false);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Rapport réel';
+  const h=fixture.data.waifus[0];
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...h,id:'enemy',classId:'mei',stats:{force:18,rapidite:6,constitution:12},hp:60,maxHp:60,towerStatBonus:0}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Rapport réel'}).locator('.save-controls button').first().click();await p.locator('#startCombatBtn').click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await p.locator('#turnReport').waitFor({state:'visible'});assert.match(await p.locator('#turnReport').innerText(),/En attente de ta première action/);
+  const layout=()=>p.evaluate(()=>{const a=document.querySelector('#turnReport .player-report').getBoundingClientRect(),e=document.querySelector('#turnReport .enemy-report').getBoundingClientRect(),c=document.querySelector('#actionPanel').getBoundingClientRect();return {w:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,vertical:e.top>=a.bottom&&a.top>c.bottom&&Math.abs(e.left-a.left)<1&&Math.abs(e.width-a.width)<1};});
+  const mobile=await layout();assert.ok(mobile.vertical);assert.equal(mobile.w,mobile.client);
+  await openCommands(p,'combat');await p.locator('[data-combat-action=special]').click();
+  let slot;
+  for(let i=0;i<100;i++){slot=(await saves(p,db2)).find(x=>x.label==='Rapport réel (import)');if(slot.data.tower.combat?.turn===1)break;await new Promise(r=>setTimeout(r,200));}
+  const report=slot.data.tower.combat.turnReport;assert.equal(report.turn,1);assert.equal(report.player.name,'Anaïs');assert.equal(report.enemy.name,'Mei');assert.equal(report.player.action,'Coup de couteau');
+  assert.match(report.player.lines.join(' '),/Coup de couteau/);
+  await p.locator('#turnReport [data-report-action=player]').waitFor({state:'visible'});
+  assert.equal(await p.locator('#turnReport [data-report-action=player]').innerText(),report.player.action);
+  assert.deepEqual(await p.locator('#turnReport [data-report-lines=player] li').allTextContents(),report.player.lines);
+  assert.deepEqual(await p.locator('#turnReport [data-report-lines=enemy] li').allTextContents(),report.enemy.lines);
+  await p.setViewportSize({width:1280,height:950});
+  const right=p.locator('#desktopTurnReports .turn-report').first();
+  await right.waitFor({state:'visible'});assert.equal(await p.locator('#turnReport').isVisible(),false);
+  const pc=await p.evaluate(()=>{const a=document.querySelector('#desktopTurnReports .player-report').getBoundingClientRect(),e=document.querySelector('#desktopTurnReports .enemy-report').getBoundingClientRect(),c=document.querySelector('#actionPanel').getBoundingClientRect();return {w:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,vertical:e.top>=a.bottom&&a.left>=c.right&&Math.abs(e.left-a.left)<1};});assert.ok(pc.vertical);assert.equal(pc.w,pc.client);
+  assert.equal(await right.locator('[data-report-turn]').innerText(),'Tour 1');
+  // A normal reload must restore the exact report before the next action.
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
+  await p.locator('.save-card').filter({hasText:'Rapport réel'}).locator('.save-controls button').first().click();await right.waitFor({state:'visible'});
+  assert.deepEqual(await right.locator('[data-report-lines=player] li').allTextContents(),report.player.lines);
+  assert.deepEqual(await right.locator('[data-report-lines=enemy] li').allTextContents(),report.enemy.lines);
+  await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
+  assert.match(await right.locator('.player-report h4').innerText(),/Your actions/i);
+  assert.match(await right.locator('.enemy-report h4').innerText(),/Opponent's actions/i);
+  assert.equal(await right.locator('[data-report-action=player]').innerText(),'Knife Strike');
+  await openCommands(p,'combat');await p.locator('[data-combat-action=defend]').click();
+  for(let i=0;i<100;i++){slot=(await saves(p,db2)).find(x=>x.label==='Rapport réel (import)');if(slot.data.tower.combat?.turn===2)break;await new Promise(r=>setTimeout(r,200));}
+  assert.equal(slot.data.tower.combat.turn,2);assert.equal(slot.data.tower.combat.previousTurnReports[0].turn,1);
+  await p.waitForFunction(()=>document.querySelectorAll('#desktopTurnReports .turn-report').length===2);
+  assert.deepEqual(await p.locator('#desktopTurnReports [data-report-turn]').allTextContents(),['Turn 2','Turn 1']);
+  await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#desktopTurnReports').isVisible(),false);assert.equal(await p.locator('#turnReport [data-report-turn]').innerText(),'Turn 2');
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('defeat modal keeps the last two action reports even after the tower resets',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.2;});
+  await boot(p,url+'/v2/');await create(p,'Défaite source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Défaite rapport';
+  const h=fixture.data.waifus[0];h.hp=1;fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...h,id:'enemy',classId:'epeiste',hp:72,maxHp:72,stats:{force:18,rapidite:6,constitution:12},towerStatBonus:0}};
+  fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:[h.id],knockedOutIds:[],effects:{player:{},enemy:{}}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Défaite rapport'}).locator('.save-controls button').first().click();
+  await p.locator('#combatActionsGrid').waitFor({state:'visible'});await openCommands(p,'combat');await p.locator('[data-combat-action=defend]').click();
+  await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});assert.match(await p.locator('#eventResultTitle').innerText(),/DÉFAITE/);
+  const final=p.locator('#resultTurnReport');assert.ok(await final.isVisible());assert.match(await final.locator('[data-report-lines=player]').innerText(),/KO/);assert.match(await final.locator('[data-report-lines=enemy]').innerText(),/dégâts/);
+  assert.equal(await p.locator('#turnReport').isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
 });

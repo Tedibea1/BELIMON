@@ -227,6 +227,19 @@
                   <button type="button" id="quitTowerBtn" class="btn subdued tower-quit">Quitter la tour</button>
                 </div>
               </div>
+              <section id="turnReport" class="turn-report" aria-label="Compte rendu du dernier tour" aria-live="polite" hidden>
+                <div class="turn-report-heading"><h3>COMPTE RENDU DU DERNIER TOUR</h3><span class="pill" data-report-turn>En attente</span></div>
+                <article class="turn-card player-report">
+                  <header class="turn-card-header"><h4>⚔️ Tes actions</h4><span class="actor-name" data-report-name="player" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="player" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="player"></ul>
+                </article>
+                <article class="turn-card enemy-report">
+                  <header class="turn-card-header"><h4>🛡️ Actions adverses</h4><span class="actor-name" data-report-name="enemy" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="enemy" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="enemy"></ul>
+                </article>
+              </section>
             </div>
 
             <section id="paneWaifus" class="game-tab-pane collection-pane" role="tabpanel" aria-labelledby="tabWaifus" hidden>
@@ -284,6 +297,20 @@
 
           <aside class="game-sidebar game-sidebar-right" aria-label="Journal de la tour">
             <div class="side-title">✧ JOURNAL</div>
+            <div id="desktopTurnReports" class="desktop-turn-reports" aria-label="Compte rendu des derniers tours" aria-live="polite" hidden></div>
+            <template id="desktopTurnReportTemplate"><section class="turn-report" aria-label="Compte rendu du dernier tour" hidden>
+                <div class="turn-report-heading"><h3 data-report-turn>En attente</h3></div>
+                <article class="turn-card player-report">
+                  <header class="turn-card-header"><h4>⚔️ Tes actions</h4><span class="actor-name" data-report-name="player" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="player" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="player"></ul>
+                </article>
+                <article class="turn-card enemy-report">
+                  <header class="turn-card-header"><h4>🛡️ Actions adverses</h4><span class="actor-name" data-report-name="enemy" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="enemy" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="enemy"></ul>
+                </article>
+              </section></template>
             <div class="desktop-journal-summary" role="status" aria-live="polite">
               <strong id="desktopJournalStatus">Salle de repos · Étage 1</strong>
               <span id="desktopJournalHint">Avance pour découvrir la prochaine salle.</span>
@@ -335,6 +362,19 @@
       <div id="v16Showcase" hidden role="group" aria-label="Récompenses du coffre"></div>
       <button type="button" id="v16RevealSkip" hidden>⏭ Passer l’animation</button>
       <p id="eventResultText">Contenu du coffre.</p>
+      <section id="resultTurnReport" class="turn-report" aria-label="Compte rendu du dernier tour" aria-live="polite" hidden>
+                <div class="turn-report-heading"><h3>COMPTE RENDU DU DERNIER TOUR</h3><span class="pill" data-report-turn>En attente</span></div>
+                <article class="turn-card player-report">
+                  <header class="turn-card-header"><h4>⚔️ Tes actions</h4><span class="actor-name" data-report-name="player" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="player" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="player"></ul>
+                </article>
+                <article class="turn-card enemy-report">
+                  <header class="turn-card-header"><h4>🛡️ Actions adverses</h4><span class="actor-name" data-report-name="enemy" data-i18n-static></span></header>
+                  <strong class="turn-action" data-report-action="enemy" hidden></strong>
+                  <ul class="turn-lines" data-report-lines="enemy"></ul>
+                </article>
+              </section>
       <img id="capturedPortrait" class="capture-preview" alt="Waifu capturée" hidden>
       <div id="resultLootItems" class="loot-items" aria-label="Récompenses obtenues" hidden></div>
       <button id="eventResultClose" class="btn primary wide" type="button">OK</button>

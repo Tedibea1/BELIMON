@@ -32,3 +32,39 @@
 .renaissance-chips b{color:#ffd493}
 #renaissanceBtn{margin-top:14px;white-space:normal}
 @media(max-width:720px){.arena-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.arena-tab{font-size:12px;padding:10px 3px}.renaissance-pane{padding:6px 3px}.renaissance-details{grid-template-columns:1fr}.renaissance-multiplier{padding:10px 6px}}
+
+/* Dernier tour : deux panneaux empilés sous toutes les commandes (PC et mobile). */
+.turn-report[hidden],.turn-report [hidden]{display:none!important}
+.turn-report{margin:13px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;text-align:left}
+.turn-report-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;color:#cbd6e8}
+.turn-report-heading h3{margin:0;font-size:13px;letter-spacing:.045em;font-weight:800}
+.turn-report-heading .pill{font-size:11px;padding:5px 9px;white-space:nowrap}
+.turn-card{background:#121f32;border:1px solid #3c5976;border-radius:12px;padding:12px 14px;min-width:0}
+.turn-card.player-report{border-left:4px solid #65ceda;background:linear-gradient(115deg,#132f40,#121f32 65%)}
+.turn-card.enemy-report{border-color:#744859;border-left:4px solid #ed929d;background:linear-gradient(115deg,#372537,#191d32 65%)}
+.turn-card-header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.turn-card-header h4{margin:0;color:#a6e8ef;font-size:13px;letter-spacing:.035em;text-transform:uppercase}
+.enemy-report .turn-card-header h4{color:#ffc1ca}
+.turn-card-header .actor-name{font-size:12px;font-weight:700;color:#e3e7ed;overflow-wrap:anywhere;min-width:0}
+.turn-action{display:block;color:#ffffff;font-size:15px;line-height:1.35;margin-bottom:5px}
+.turn-lines{list-style:none;padding:0;margin:0;display:grid;gap:5px;color:#dce7f1;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.turn-lines li{padding-left:12px;position:relative;white-space:pre-line}
+.turn-lines li:before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:100%;background:#83ced9}
+.enemy-report .turn-lines li:before{background:#ed929d}
+.turn-lines .is-impact{color:#ffe09a;font-weight:750}
+.turn-lines .is-effect{color:#e8c1fd}
+.game-sidebar-right.is-fighting .desktop-journal-summary,.game-sidebar-right.is-fighting .journal-history-heading,.game-sidebar-right.is-fighting .log-entry{display:none}
+.desktop-turn-reports[hidden]{display:none}
+.desktop-turn-reports{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow:auto;max-height:72vh;overscroll-behavior:contain}
+.desktop-turn-reports .turn-report{margin:0;padding:7px;gap:6px;border:1px solid #48566e;border-radius:12px;background:#111b2d}
+.desktop-turn-reports .turn-report-heading h3{font-size:13px}
+.desktop-turn-reports .turn-card{padding:9px 8px;border-left-width:3px}
+.desktop-turn-reports .turn-card-header{align-items:flex-start;gap:2px;margin-bottom:5px}
+.desktop-turn-reports .turn-card-header h4{font-size:11px}
+.desktop-turn-reports .actor-name{font-size:11px}
+.desktop-turn-reports .turn-action{font-size:13px}
+.desktop-turn-reports .turn-lines{font-size:12px;line-height:1.55;gap:4px}
+@media(min-width:1121px){#turnReport{display:none!important}}
+@media(max-width:1120px){#desktopTurnReports{display:none!important}}
+#resultTurnReport{margin-bottom:14px}
+@media(max-width:720px){.turn-report{margin-top:11px;gap:8px}.turn-card{padding:10px 11px}.turn-lines{font-size:13px}.turn-action{font-size:14px}.turn-card-header h4,.turn-card-header .actor-name{font-size:12px}}

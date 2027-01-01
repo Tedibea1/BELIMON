@@ -40,5 +40,76 @@
    });
    return {sides,traps:activeTraps, count:sides.player.length+sides.enemy.length+activeTraps.length,turn:nextTurn};
  }
- window.BellymonCombatUI=Object.freeze({describe});
+ // Le rapport vient des messages du moteur, jamais d'un nouveau calcul de dégâts.
+ function actionLabel(action,classId){
+   if(action==='special')return C.SPECIALS[classId]?.name||'Spéciale';
+   if(action==='capture')return 'Capture';
+   if(action==='switch')return 'Changer de waifu';
+   return ({light:'Attaque légère',heavy:'Attaque lourde',defend:'Défense',idle:'Temps écoulé'})[action]||'Aucune action';
+ }
+ function makeTurnReport(result,info){
+   const lines={player:[...(result.reports?.player||[])],enemy:[...(result.reports?.enemy||[])]};
+   if(info.switchMessage){
+     const idle=lines.player.findIndex(message=>message==='Ta waifu n’agit pas : temps écoulé.');
+     if(idle<0)lines.player.unshift(info.switchMessage);
+     else lines.player.splice(idle,1,info.switchMessage);
+   }
+   for(const side of ['player','enemy']){
+     const action=side==='player'?info.action:result.aiAction;
+     const classId=side==='player'?info.playerClass:info.enemyClass;
+     if(action==='special'&&classId==='spectre'&&result.effects?.[side]?.intangible?.startTurn===info.turn)
+       lines[side].push('Vapeur furtive : esquive garantie pendant ce tour et le prochain.');
+     // Les attaques/soins interrompus par un KO avant l'initiative n'ont pas payé leur coût.
+     const cost=side==='player'&&action==='capture'?2:result.details?.[side]?(C.COST[action]||0):0;
+     if(cost)lines[side].push(`${side==='player'?'Ta waifu':'L’adversaire'} dépense ${cost} points d’énergie.`);
+   }
+   return {turn:info.turn,
+     player:{name:info.playerName,action:actionLabel(info.action,info.playerClass),lines:lines.player},
+     enemy:{name:info.enemyName,action:actionLabel(result.aiAction,info.enemyClass),lines:lines.enemy}};
+ }
+ function validTurnReport(report,turn){
+   const validSide=side=>!!side&&typeof side.name==='string'&&side.name.length<=180&&
+     typeof side.action==='string'&&side.action.length<=120&&Array.isArray(side.lines)&&side.lines.length<=20&&
+     side.lines.every(line=>typeof line==='string'&&line.length<=1800);
+   return !!report&&Number.isSafeInteger(report.turn)&&report.turn===turn&&turn>=0&&validSide(report.player)&&validSide(report.enemy);
+ }
+ function readTurnReport(battle,playerName,enemyName){
+   const turn=Number.isSafeInteger(battle?.turn)?battle.turn:0;
+   if(validTurnReport(battle?.turnReport,turn))return battle.turnReport;
+   const player={name:playerName,action:'',lines:[]},enemy={name:enemyName,action:'',lines:[]};
+   if(turn===0){
+     player.lines.push('En attente de ta première action.');
+     enemy.lines.push('En attente de la première action adverse.');
+   }else{
+     // Compatibilité : les versions antérieures sauvegardaient deux blocs séparés par un saut de ligne.
+     const messages=typeof battle?.lastMessage==='string'?battle.lastMessage.split('\n'):[];
+     if(messages[0])player.lines.push(messages[0]);
+     if(messages.length>1)enemy.lines.push(messages.slice(1).join('\n'));
+     if(!player.lines.length)player.lines.push('Aucun détail disponible.');
+     if(!enemy.lines.length)enemy.lines.push('Aucun détail disponible.');
+     if(battle?.lastAction==='capture'&&!battle.lastEnemyAction&&messages[0]?.includes('Capture réussie')){
+       player.action='Capture';enemy.action='Aucune action';enemy.lines=['L’adversaire est capturée avant de pouvoir agir.'];
+     }
+   }
+   return {turn,player,enemy};
+ }
+ function validTurnHistory(history,turn){
+   return Array.isArray(history)&&history.length<=2&&history.every((report,index)=>
+     validTurnReport(report,report?.turn)&&report.turn>0&&report.turn<(index?history[index-1].turn:turn));
+ }
+ function recordTurnReport(battle,report){
+   const old=battle.turnReport;
+   const previous=validTurnHistory(battle.previousTurnReports,report.turn)?battle.previousTurnReports:[];
+   if(validTurnReport(old,old?.turn)&&old.turn>0&&old.turn<report.turn){
+     battle.previousTurnReports=[old,...previous.filter(entry=>entry.turn<old.turn)].slice(0,2);
+   }else if(!validTurnHistory(battle.previousTurnReports,report.turn))battle.previousTurnReports=[];
+   battle.turnReport=report;
+ }
+ function readTurnHistory(battle,playerName,enemyName){
+   const current=readTurnReport(battle,playerName,enemyName);
+   const previous=validTurnHistory(battle?.previousTurnReports,current.turn)?battle.previousTurnReports:[];
+   return [current,...previous];
+ }
+ window.BellymonCombatUI=Object.freeze({describe,makeTurnReport,validTurnReport,readTurnReport,
+   validTurnHistory,recordTurnReport,readTurnHistory});
 })();

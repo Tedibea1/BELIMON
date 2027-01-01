@@ -143,6 +143,8 @@
       if(event.type==='combat' && event.state!=='pending'){
         const c=tower.combat;
         if(!c || !n(c.turn) || typeof c.lastMessage!=='string' || c.lastMessage.length>1800)return false;
+        if(c.turnReport!==undefined && !COMBAT_UI.validTurnReport(c.turnReport,c.turn))return false;
+        if(c.previousTurnReports!==undefined && !COMBAT_UI.validTurnHistory(c.previousTurnReports,c.turn))return false;
         if(['fighting','awaiting_switch'].includes(event.state) && (event.enemy.hp===0 || !event.enemy.maxHp))return false;
         if(c.knockedOutIds!==undefined && (!Array.isArray(c.knockedOutIds) || c.knockedOutIds.some(id=>typeof id!=='string')))return false;
         // Les anciennes parties n'ont pas usedHeroIds ; on les reconstruit à la volée.
@@ -806,6 +808,42 @@
     heading.hidden=!title;
     $('desktopJournalHint').textContent=description;
   }
+  function paintTurnReport(target,report){
+    const panel=typeof target==='string'?$(target):target;
+    panel.hidden=!report;
+    if(!report){panel.removeAttribute('data-report-signature');return;}
+    const signature=JSON.stringify(report);
+    if(panel.dataset.reportSignature===signature)return;
+    panel.dataset.reportSignature=signature;
+    panel.querySelector('[data-report-turn]').textContent=report.turn?`Tour ${report.turn}`:'En attente';
+    for(const side of ['player','enemy']){
+      const entry=report[side],name=panel.querySelector(`[data-report-name="${side}"]`),
+        action=panel.querySelector(`[data-report-action="${side}"]`),list=panel.querySelector(`[data-report-lines="${side}"]`);
+      name.textContent=entry.name;
+      action.textContent=entry.action;action.hidden=!entry.action;
+      const lines=entry.lines.length?entry.lines:['Aucun effet à signaler.'];
+      list.replaceChildren(...lines.map(line=>{
+        const impact=/CRITIQUE|\b\d+ dégâts|\b\d+ PV|\bKO\b/i.test(line);
+        const effect=/marquée|malus|transférée|bloqué|dissipé|active pendant|indigestion/i.test(line);
+        return mkEl('li',impact?'is-impact':effect?'is-effect':'',line);
+      }));
+    }
+  }
+  function paintDesktopTurnReports(reports){
+    const holder=$('desktopTurnReports');
+    holder.hidden=!reports.length;
+    const signature=JSON.stringify(reports);
+    if(holder.dataset.reportSignature===signature)return;
+    holder.dataset.reportSignature=signature;
+    const template=$('desktopTurnReportTemplate');
+    const groups=reports.map(report=>{
+      const group=template.content.firstElementChild.cloneNode(true);
+      paintTurnReport(group,report);
+      return group;
+    });
+    holder.replaceChildren(...groups);
+    holder.scrollTop=0; // Le dernier tour reste en haut ; les deux précédents sont consultables.
+  }
   // L'effet affiché correspond au prochain tour à jouer et non au tour passé.
   function renderCombatHUD(slot){
     const tower=slot.data.tower;
@@ -940,6 +978,12 @@
   function renderTower(slot){
     const tower=slot.data.tower;
     const event=tower.room==='event'?tower.event:null;
+    const combatReport=event?.type==='combat' && event.state!=='pending';
+    document.querySelector('.game-sidebar-right')?.classList.toggle('is-fighting',!!combatReport);
+    const reports=combatReport?COMBAT_UI.readTurnHistory(tower.combat,
+      heroName(slot.data.waifus.find(w=>w.id===slot.data.activeWaifuId)),heroName(event.enemy)):[];
+    paintTurnReport('turnReport',reports[0]||null);
+    paintDesktopTurnReports(reports);
     const buttons=['advanceBtn','openChestBtn','startCombatBtn','chooseFighterBtn','continueBtn'];
     const onFirstFloorRest=tower.floor===1 && !event;
     $('quitTowerBtn').hidden=onFirstFloorRest;
@@ -1083,8 +1127,8 @@
         $('continueBtn').hidden=false;
       }else{
         $('actionContext').textContent=`Tour ${tower.combat?.turn+1||1} · ${autoEnabled?'Combat AUTO':'Combat manuel'}`;
-        // Pendant le duel, le panneau PC affiche le compte rendu du dernier tour.
-        setDesktopJournal('',tower.combat?.lastMessage||'À toi de jouer. La plus rapide agit en premier, sauf Défense.');
+        // Les deux panneaux sous les commandes portent le détail du tour, sur PC et téléphone.
+        setDesktopJournal('Combat en cours.','Le compte rendu du dernier tour est affiché sous les commandes.');
 
         $('actionPanel').classList.add('combat-mode');
         $('combatActionsGrid').hidden=false;
@@ -1162,8 +1206,9 @@
     }
     grid.hidden=!items.length;
   }
-  function displayResult(icon,title,description,reward=null,reelsOnly=false){
+  function displayResult(icon,title,description,reward=null,reelsOnly=false,turnReport=null){
     MOTION?.cancelResult();
+    paintTurnReport('resultTurnReport',turnReport);
     $('capturedPortrait').hidden=true;
     $('capturedPortrait').removeAttribute('src');
     $('eventResultIcon').textContent=icon;
@@ -1593,7 +1638,7 @@
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || slot.data.tower.event?.state!=='fighting')return;
     let outcome='fighting';
-    let feedback=null;
+    let feedback=null,lastTurnReport=null;
     let ok=false;
     try{
     ok=await commitBattle(data=>{
@@ -1619,6 +1664,10 @@
       const summary=switched?(result.summary.includes('Ta waifu n’agit pas : temps écoulé.')
         ?result.summary.replace('Ta waifu n’agit pas : temps écoulé.',switched):switched+' '+result.summary):result.summary;
       data.tower.combat.lastMessage=summary;
+      lastTurnReport=COMBAT_UI.makeTurnReport(result,{turn:data.tower.combat.turn,action,
+        playerName:switched?`${heroName(outgoing)} → ${heroName(hero)}`:heroName(hero),
+        playerClass:hero.classId,enemyName:heroName(event.enemy),enemyClass:event.enemy.classId,switchMessage:switched});
+      COMBAT_UI.recordTurnReport(data.tower.combat,lastTurnReport);
       data.tower.combat.lastAction=action;
       data.tower.combat.lastEnemyAction=result.aiAction;
       appendTowerHistory(data.tower,`Tour ${data.tower.combat.turn} : ${summary}`);
@@ -1683,7 +1732,7 @@
         enemyClass:battleSlot?.data.tower.event?.enemy?.classId,auto:battleSlot?.data.autoCombat});
     }
     if(ok && outcome==='lost'){
-      displayResult('💀','DÉFAITE','Les 3 combattantes autorisées ont été mises KO, ou aucun relais n’est disponible. Retour à l’étage 1. Les blessures persistent : utilise l’hôpital pour soigner tes waifus.');
+      displayResult('💀','DÉFAITE','Les 3 combattantes autorisées ont été mises KO, ou aucun relais n’est disponible. Retour à l’étage 1. Les blessures persistent : utilise l’hôpital pour soigner tes waifus.',null,false,lastTurnReport);
     }
   }
 
@@ -1696,7 +1745,7 @@
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || slot.data.tower.event?.state!=='fighting')return;
     let outcome='fighting';
-    let feedback=null;
+    let feedback=null,lastTurnReport=null;
     const ok=await commitBattle(data=>{
       const target=data.tower.event;
       if(!target || target.type!=='combat' || target.state!=='fighting')throw Error('Combat non disponible');
@@ -1713,6 +1762,9 @@
       data.tower.combat.effects=result.effects;
       data.tower.combat.turn++;
       data.tower.combat.lastMessage=result.summary;
+      lastTurnReport=COMBAT_UI.makeTurnReport(result,{turn:data.tower.combat.turn,action:'capture',
+        playerName:heroName(player),playerClass:player.classId,enemyName:heroName(target.enemy),enemyClass:target.enemy.classId});
+      COMBAT_UI.recordTurnReport(data.tower.combat,lastTurnReport);
       target.captureAttempts=(target.captureAttempts??0)+1;
       if(!result.success)RELAY.finishTurn(data,data.tower.combat.turn);
       data.tower.combat.lastAction='capture';
@@ -1720,6 +1772,7 @@
       appendTowerHistory(data.tower,`Tour ${data.tower.combat.turn} : ${result.summary}`);
       if(!result.success && target.captureAttempts>=3){
         data.tower.combat.lastMessage+=' 🎯 Trois tentatives épuisées : capture impossible sur cette adversaire.';
+        lastTurnReport.player.lines.push('🎯 Trois tentatives épuisées : capture impossible sur cette adversaire.');
         appendTowerHistory(data.tower,'🎯 Trois tentatives de capture épuisées pour cette adversaire.');
       }
       outcome=result.result;
@@ -1764,7 +1817,7 @@
       MOTION?.captureAttempt(outcome==='captured');
     }
     if(ok && outcome==='lost')displayResult('💀','DÉFAITE',
-      'Les 3 combattantes autorisées sont KO, ou aucun relais n’est disponible. Retour à l’étage 1 : tes waifus restent blessées et doivent être soignées à l’hôpital.');
+      'Les 3 combattantes autorisées sont KO, ou aucun relais n’est disponible. Retour à l’étage 1 : tes waifus restent blessées et doivent être soignées à l’hôpital.',null,false,lastTurnReport);
   }
 
   // Choix rapide d'une combattante avant un combat, sans changement de page.
@@ -1845,9 +1898,13 @@
     if(slot?.data.tower.event?.state!=='awaiting_switch' || !canEngageRelay(slot.data,heroId))return;
     const ok=await commitBattle(data=>{
       if(!canEngageRelay(data,heroId))throw Error('Relais impossible : quota de trois combattantes atteint');
+      const oldHero=data.waifus.find(w=>w.id===data.activeWaifuId);
+      const report=COMBAT_UI.readTurnReport(data.tower.combat,heroName(oldHero),heroName(data.tower.event.enemy));
       RELAY.switchTo(data,heroId,heroAvailable,MAX_COMBAT_WAIFUS);
       const hero=data.waifus.find(w=>w.id===heroId);
       data.tower.combat.lastMessage=`${classMap.get(hero.classId).name} entre dans le combat ! L’adversaire conserve ses dégâts.`;
+      report.player.lines.push(`${heroName(hero)} entre dans le combat ! L’adversaire conserve ses dégâts.`);
+      data.tower.combat.turnReport=report;
       appendTowerHistory(data.tower,`${classMap.get(hero.classId).name} prend le relais.`);
     });
     if(ok){AUDIO.playEffect('switch');showToast('⚔️ Nouvelle combattante en place !');}
