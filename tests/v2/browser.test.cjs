@@ -869,3 +869,21 @@ test('Daniela approved idle is playable on PC and phone and preserves its still 
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('Célia approved idle is playable on PC and phone and preserves its still portrait',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:960,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Célia source','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Célia idle';
+  Object.assign(fixture.data.waifus[0],{classId:'occultiste',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60});
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',classId:'tamara',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60,towerStatBonus:0}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Célia idle'}).locator('.save-controls button').first().click();
+  const active=p.locator('#activePortrait'),video=p.locator('#activePortraitIdle');await active.scrollIntoViewIfNeeded();
+  await video.waitFor({state:'visible',timeout:10000});assert.match(await video.getAttribute('src'),/occultiste-idle\.mp4/);assert.match(await active.getAttribute('src'),/occultiste\.png/);
+  await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
+  await p.setViewportSize({width:390,height:844});await active.scrollIntoViewIfNeeded();await video.waitFor({state:'visible',timeout:10000});
+  assert.equal(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline),true);
+  await p.emulateMedia({reducedMotion:'reduce'});await video.waitFor({state:'hidden'});assert.equal(await video.evaluate(v=>v.paused),true);assert.ok(await active.isVisible());
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
