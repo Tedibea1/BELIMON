@@ -502,12 +502,12 @@ test('Tamara idle: plays only on visible large portraits, preserves poster, paus
   await boot(p,url+'/v2/');await create(p,'Idle source','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
   const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Tamara idle';
   Object.assign(fixture.data.waifus[0],{classId:'tamara',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60});
-  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',towerStatBonus:0}};
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',classId:'sabrina',stats:{force:12,rapidite:6,constitution:18},maxHp:96,hp:96,towerStatBonus:0}};
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Tamara idle'}).locator('.save-controls button').first().click();
   const active=p.locator('#activePortrait');await active.scrollIntoViewIfNeeded();
   const video=p.locator('#activePortraitIdle'),enemy=p.locator('#eventEnemyPortraitIdle');
   await video.waitFor({state:'visible',timeout:10000});await enemy.waitFor({state:'visible',timeout:10000});
-  assert.match(await video.getAttribute('src'),/tamara-idle\.mp4/);assert.match(await active.getAttribute('src'),/tamara\.png/);
+  assert.match(await video.getAttribute('src'),/tamara-idle\.mp4/);assert.match(await enemy.getAttribute('src'),/sabrina-idle\.mp4/);assert.match(await active.getAttribute('src'),/tamara\.png/);
   assert.ok(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline&&!v.paused&&!v.controls));
   await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
   assert.ok(await video.evaluate(v=>{const a=v.getBoundingClientRect(),b=v.previousElementSibling.getBoundingClientRect();return Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<2;}));
