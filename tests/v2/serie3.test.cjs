@@ -9,14 +9,14 @@ const resolve=(p,e,action='special',effects={},turn=1,enemyAction='idle',rng=idl
 const fresh=()=>C.normalizeEffects();
 test('Acharnement: ×1.3 to ×2.6, costs 5 EN',()=>{
  for(const [hp,expected] of [[100,130],[75,163],[50,195],[25,228],[1,259]]){
-  const r=resolve(fighter('quintina',hp),fighter('epeiste',1000,1000));assert.equal(r.details.player.damage,expected);assert.equal(r.player.hp,hp);assert.equal(r.player.energy,95);
+  const r=resolve(fighter('paloma',hp),fighter('epeiste',1000,1000));assert.equal(r.details.player.damage,expected);assert.equal(r.player.hp,hp);assert.equal(r.player.energy,95);
  }
 });
 test('Sacrifice: capped ×2, actual damage, stops at half HP',()=>{
  for(const [hp,dmg,after] of [[100,100,90],[75,150,60],[55,190,50],[50,200,50],[25,200,25]]){
-  const r=resolve(fighter('paloma',hp),fighter('epeiste',1000,1000));assert.equal(r.details.player.damage,dmg);assert.equal(r.player.hp,after);
+  const r=resolve(fighter('quintina',hp),fighter('epeiste',1000,1000));assert.equal(r.details.player.damage,dmg);assert.equal(r.player.hp,after);
  }
- const r=resolve(fighter('paloma'),fighter('epeiste',20,1000));assert.equal(r.player.hp,98);
+ const r=resolve(fighter('quintina'),fighter('epeiste',20,1000));assert.equal(r.player.hp,98);
 });
 test('Rupture: first hit unboosted, persists, only special boosted, purification dispels and blocks',()=>{
  const first=resolve(fighter('mei'),fighter('epeiste',1000,1000));assert.equal(first.details.player.damage,100);assert.equal(first.effects.enemy.ruptureMark,true);
@@ -77,6 +77,19 @@ test('existing maluses and clone interactions remain independent; blood curse af
  const protectedFx=fresh();protectedFx.enemy.intangible={startTurn:1,expiresTurn:3};
  const intangible=resolve(fighter('olivia'),fighter('spectre',1000,1000),'special',protectedFx);assert.equal(intangible.details.player.dodged,true);assert.ok(intangible.effects.enemy.intangible);
  const curse=fresh();curse.player.bloodCurse={startTurn:1,expiresTurn:3};
- const r=resolve(fighter('quintina'),fighter('epeiste',1000,1000),'special',curse);assert.equal(r.player.hp,90);
+ const r=resolve(fighter('paloma'),fighter('epeiste',1000,1000),'special',curse);assert.equal(r.player.hp,90);
  const mirror=resolve(fighter('epeiste',100,100,100),fighter('rina'),'light',{},1,'special');assert.equal(mirror.enemy.hp,70);assert.equal(mirror.effects.enemy.mistClone,null);
+});
+
+test('AUTO follows the swapped skills without changing selection rules',()=>{
+ const enemy=fighter('epeiste');
+ assert.equal(A.chooseAction(fighter('paloma'),enemy,1,{},()=>.4),'special');
+ assert.equal(A.chooseAction(fighter('quintina'),enemy,1,{},()=>.4),'heavy');
+ assert.equal(A.chooseAction(fighter('quintina',75),enemy,1,{},()=>.4),'special');
+});
+test('opponents use the exact same permuted mechanics, including recoil only for Quintina',()=>{
+ for(const [id,power,recoil] of [['quintina',1.5,15],['paloma',1.625,0]]){
+  const r=resolve(fighter('epeiste',1000,1000),fighter(id,75), 'idle',{},1,'special');
+  assert.equal(r.details.enemy.damage,Math.round(power*100));assert.equal(r.enemy.hp,75-recoil);
+ }
 });

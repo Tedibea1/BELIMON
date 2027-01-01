@@ -367,23 +367,23 @@ test('Paloma and Quintina show live passive skill damage bonus, actual used bonu
   fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:['p'],knockedOutIds:[],effects:{player:{},enemy:{}}};
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Bonus passifs'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
   const badge=p.locator('#playerEffectsLine .is-passive-power');
-  assert.match(await badge.innerText(),/Plat brûlant : \+50 %/);
-  await p.locator('#statusDetailsBtn').click();assert.match(await p.locator('#effectsContent').innerText(),/Force ×1,5/);assert.match(await p.locator('#effectsContent').innerText(),/cette compétence uniquement/);await p.locator('#effectsClose').click();
-  await openCommands(p,'combat');await p.locator('[data-combat-action=special]').click();
+  assert.match(await badge.innerText(),/Faim de loup : \+25 %/);
+  await p.locator('#statusDetailsBtn').click();assert.match(await p.locator('#effectsContent').innerText(),/Force ×1,625/);assert.match(await p.locator('#effectsContent').innerText(),/cette compétence uniquement/);await p.locator('#effectsClose').click();
+  await openCommands(p,'combat');assert.match(await p.locator('[data-combat-action=special]').innerText(),/Faim de loup/);await p.locator('[data-combat-action=special]').click();
   const read=async()=> (await saves(p,db2)).find(x=>x.label==='Bonus passifs (import)');
   async function waitTurn(n){for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===n)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+n);}
   let slot=await waitTurn(1);const hero=slot.data.waifus[0];
   const pct=(factor)=>String(Math.round(factor*1000)/10).replace('.',',');
   assert.ok(hero.hp<72);
-  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'+'+pct(Math.min(2*(1-hero.hp/96),1))+' %');
-  assert.match(await p.locator('#turnReport [data-report-lines=player]').innerText(),/Bonus de PV manquants au lancement : \+50 %/);
+  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'+'+pct(1-hero.hp/96)+' %');
+  assert.match(await p.locator('#turnReport [data-report-lines=player]').innerText(),/Bonus de PV manquants au lancement : \+25 %/);
   await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=q]').click();slot=await waitTurn(2);
   assert.equal(slot.data.activeWaifuId,'q');
   const q=slot.data.waifus[1];assert.ok(q.hp<33&&q.hp>0);
-  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'Faim de loup : +'+pct(1-q.hp/66)+' %');
+  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'Plat brûlant : +'+pct(Math.min(2*(1-q.hp/66),1))+' %');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Bonus passifs'}).locator('.save-controls button').first().click();
-  assert.match(await badge.innerText(),/Faim de loup/);await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
-  assert.match(await badge.innerText(),/Ravenous Hunger/);assert.deepEqual(errors,[]);
+  assert.match(await badge.innerText(),/Plat brûlant/);await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
+  assert.match(await badge.innerText(),/Scalding Plate/);await openCommands(p,'combat');assert.match(await p.locator('[data-combat-action=special]').innerText(),/Scalding Plate/);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
 

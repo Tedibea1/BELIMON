@@ -76,13 +76,14 @@ test('all eighteen approved food-themed skill names match the guide and English 
   vampire:['Pique-assiette','Freeloader'],spectre:['Vapeur furtive','Steam Veil'],
   nemesis:['Couvercle','Lid'],maudite:['Oursin','Sea Urchin'],envouteuse:['Voracité','Voracity'],
   exorciste:['Détox','Detox'],mei:['Seconde portion','Second Helping'],na_eun:['Restauration','Restoration'],
-  olivia:['Casse-croûte','Snack Attack'],paloma:['Plat brûlant','Scalding Plate'],quintina:['Faim de loup','Ravenous Hunger'],rina:['Clone de brume','Mist Clone']
+  olivia:['Casse-croûte','Snack Attack'],paloma:['Faim de loup','Ravenous Hunger'],quintina:['Plat brûlant','Scalding Plate'],rina:['Clone de brume','Mist Clone']
  };
  assert.deepEqual(Object.keys(c.SPECIALS).sort(),Object.keys(skills).sort());
  const guide=fs.readFileSync(path.join(root,'v2/js/guide.js'),'utf8');
  for(const [id,[fr,en]] of Object.entries(skills)){
   const skill=c.SPECIALS[id];assert.equal(skill.name,fr,id);assert.equal(t[fr],en,id);assert.ok(t[skill.description],id+' description translated');
   assert.ok(guide.includes(id+':{')&&guide.split('\n').find(line=>line.includes(id+':{')).includes("skill:'"+fr+"'"),id+' guide matches');
+  if(id==='paloma'||id==='quintina')assert.ok(guide.split('\n').find(line=>line.includes(id+':{')).includes("description:'"+skill.description+"'"),id+' description matches');
  }
  assert.equal(cast.nameFor('griffeuse','old name'),'Anaïs');
  assert.equal(c.griffesAssassinationChance({rapidite:30},{rapidite:30}),50);

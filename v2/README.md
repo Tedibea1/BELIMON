@@ -21,7 +21,7 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - La dernière waifu ne peut pas être vendue, aucune vente pendant le combat et un personnage fraîchement capturé doit attendre la fin de son événement. En cas de vente de la combattante active, la meilleure disponible restante est sélectionnée.
 
 ## Bonus dépendant des PV
-- Plat brûlant (Paloma) affiche le double du pourcentage de PV manquants, plafonné à +100 % (Force ×1 à ×2). Faim de loup (Quintina) affiche le pourcentage de PV manquants en supplément de sa Force ×1,3 (maximum théorique ×2,6).
+- Plat brûlant (Quintina) affiche le double du pourcentage de PV manquants, plafonné à +100 % (Force ×1 à ×2). Faim de loup (Paloma) affiche le pourcentage de PV manquants en supplément de sa Force ×1,3 (maximum théorique ×2,6).
 - Le bonus affiché sous la combattante et dans les effets est recalculé avec la formule du moteur ; il concerne uniquement la compétence spéciale, pas les attaques ordinaires. Le compte rendu conserve le bonus réellement utilisé au moment de l’attaque.
 
 ## Comptes rendus des tours
