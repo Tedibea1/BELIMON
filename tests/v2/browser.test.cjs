@@ -82,7 +82,7 @@ test('Série 3: new portraits, Second Helping battle, floor-one capture and save
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
-test('voluntary relay: incoming fighter takes the turn, previous fighter and effects preserved, quota and reload',{timeout:120000},async()=>{
+test('voluntary relay: unlimited free switches before action, live clock, owned effects, quota, reload and timeout',{timeout:120000},async()=>{
  const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.2;});
   await boot(p,url+'/v2/','en');await create(p,'Relay source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
@@ -93,19 +93,52 @@ test('voluntary relay: incoming fighter takes the turn, previous fighter and eff
   fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:['a'],knockedOutIds:[],effects:{player:{ruptureMark:true,siphon:{expiresTurn:5,nextTickAt:0}},enemy:{}}};
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
   const read=async()=> (await saves(p,db2)).find(x=>x.label==='Relay test (import)');
-  const waitTurn=async turn=>{for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===turn)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+turn);};
+  const waitSave=async (predicate,label)=>{for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat&&predicate(slot.data))return slot;await new Promise(r=>setTimeout(r,100));}assert.fail('Timeout '+label);};
+  const turnSeconds=async()=>Number((await p.locator('#combatTimer').innerText()).match(/\d+/)[0]);
+  const pick=async id=>{await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id='+id+']').click();return waitSave(d=>d.activeWaifuId===id,'switch to '+id);};
   await openCommands(p,'misc');assert.match(await p.locator('#switchFighterBtn').innerText(),/Switch fighter/i);
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),3);await p.locator('#fighterClose').click();assert.equal((await read()).data.tower.combat.turn,0);
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=b]').click();let slot=await waitTurn(1);
-  assert.equal(slot.data.activeWaifuId,'b');assert.equal(slot.data.tower.combat.turnReport.player.action,'Changer de waifu');assert.match(slot.data.tower.combat.turnReport.player.lines.join(' '),/prend le relais/);assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.waifus[1].hp,56);assert.equal(slot.data.waifus[1].energy,100);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b']);
+  await p.waitForFunction(()=>Number(document.querySelector('#combatTimer').textContent.match(/\d+/)[0])<=12);
+  const oldSeconds=await turnSeconds();
+  await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),3);
+  // Leaving the selector open does not pause the clock or restart a timed effect.
+  await p.waitForFunction(seconds=>Number(document.querySelector('#combatTimer').textContent.match(/\d+/)[0])<seconds,oldSeconds,{timeout:2500});
+  assert.match(await p.locator('#fighterHelp').innerText(),/no turn|without using a turn/i);
+  assert.ok(await p.locator('#fighterTurnTimer').isVisible());
+  // An underlying control (e.g. keyboard focus escapes the modal) cannot
+  // commit a combat action or enable AUTO while fighter selection is in progress.
+  await p.evaluate(()=>{document.querySelector('[data-combat-action=light]').click();document.querySelector('#combatAutoButton').click();});
+  await new Promise(r=>setTimeout(r,200));
+  const beforeSwitch=await read();assert.equal(beforeSwitch.data.tower.combat.turn,0);assert.notEqual(beforeSwitch.data.autoCombat,true);
+  // Enemy has already decided with Math.random=.2. A new random stream
+  // would pick defence if the relay incorrectly restarted the decision.
+  await p.evaluate(()=>{Math.random=()=>.99;});
+  await p.locator('[data-fighter-hero-id=b]').click();let slot=await waitSave(d=>d.activeWaifuId==='b','switch B');
+  assert.equal(slot.data.tower.combat.turn,0);assert.equal(slot.data.waifus[0].hp,40);assert.equal(slot.data.waifus[1].hp,72);assert.equal(slot.data.waifus[1].energy,100);assert.equal(slot.data.tower.event.enemy.hp,72);assert.equal(slot.data.tower.event.enemy.energy,100);
   assert.equal(slot.data.tower.combat.effects.player.ruptureMark,false);assert.equal(slot.data.tower.combat.reserveEffects.find(x=>x.heroId==='a').effect.ruptureMark,true);
+  assert.ok(await turnSeconds()<oldSeconds,'the clock must not restart after a voluntary switch');
   const firstEnergy=slot.data.waifus[0].energy;
-  for(let i=0;i<30;i++){slot=await read();if(slot.data.waifus[0].energy<firstEnergy)break;await new Promise(r=>setTimeout(r,200));}assert.ok(slot.data.waifus[0].energy<firstEnergy,'reserve must lose energy while off field');
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.match(await p.locator('[data-fighter-hero-id=a]').innerText(),/Marked/i);await p.locator('[data-fighter-hero-id=c]').click();slot=await waitTurn(2);
-  assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.equal(slot.data.activeWaifuId,'c');
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.match(await p.locator('[data-fighter-hero-id=a]').innerText(),/Marked/i);await p.locator('[data-fighter-hero-id=c]').click();
+  slot=await waitSave(d=>d.activeWaifuId==='c','switch C');assert.equal(slot.data.tower.combat.turn,0);
+  assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);
+  slot=await pick('b');assert.equal(slot.data.tower.combat.turn,0);
+  slot=await pick('a');assert.equal(slot.data.tower.combat.turn,0);
+  assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.ok(slot.data.waifus[0].energy<=firstEnergy);
+  assert.ok(await turnSeconds()<oldSeconds);
+  // The actual action is still available and resolves exactly one combat turn.
+  await openCommands(p,'combat');await p.locator('[data-combat-action=light]').click();slot=await waitSave(d=>d.tower.combat.turn===1,'first real action');
+  assert.equal(slot.data.tower.combat.lastAction,'light');assert.equal(slot.data.tower.combat.lastEnemyAction,'light');assert.equal(slot.data.tower.combat.turnReport.player.action,'Attaque légère');
+  assert.equal(slot.data.waifus[1].hp,72);assert.equal(slot.data.waifus[1].energy,100);
+  assert.ok(slot.data.waifus[0].energy<firstEnergy,'timed reserve siphon and own attack must consume energy');
+  // The same old-style save can be reloaded with its participant quota and effects.
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Relay test'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('[data-fighter-hero-id=d]').count(),0);assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),2);await p.locator('[data-fighter-hero-id=a]').click();slot=await waitTurn(3);
-  assert.equal(slot.data.activeWaifuId,'a');assert.ok(slot.data.waifus[0].hp<40);assert.equal(slot.data.tower.combat.effects.player.ruptureMark,true);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);assert.deepEqual(errors,[]);
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();assert.equal(await p.locator('[data-fighter-hero-id=d]').count(),0);assert.equal(await p.locator('#fighterGrid [data-fighter-hero-id]').count(),2);await p.locator('[data-fighter-hero-id=b]').click();slot=await waitSave(d=>d.activeWaifuId==='b','switch after reload');
+  assert.equal(slot.data.tower.combat.turn,1);assert.deepEqual(slot.data.tower.combat.usedHeroIds,['a','b','c']);
+  // Expiry while the picker is open must close it, skip the action, not switch to a stale fighter.
+  await p.locator('#switchFighterBtn').click();
+  await p.evaluate(()=>{const now=Date.now.bind(Date);Date.now=()=>now()+16000;document.querySelector('[data-fighter-hero-id=c]').click();});
+  await p.locator('#fighterOverlay').waitFor({state:'hidden',timeout:10000});
+  slot=await waitSave(d=>d.tower.combat.turn===2,'timeout through modal');assert.equal(slot.data.activeWaifuId,'b');assert.equal(slot.data.tower.combat.lastAction,'idle');
+  assert.ok(!slot.data.tower.event.reward);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
 test('KO relay can re-enter an already engaged living fighter at the limit, no extra turn',{timeout:90000},async()=>{
@@ -378,9 +411,10 @@ test('Paloma and Quintina show live passive skill damage bonus, actual used bonu
   assert.ok(hero.hp<72);
   await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'+'+pct(1-hero.hp/96)+' %');
   assert.match(await p.locator('#turnReport [data-report-lines=player]').innerText(),/Bonus de PV manquants au lancement : \+25 %/);
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=q]').click();slot=await waitTurn(2);
-  assert.equal(slot.data.activeWaifuId,'q');
-  const q=slot.data.waifus[1];assert.ok(q.hp<33&&q.hp>0);
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=q]').click();
+  for(let i=0;i<100;i++){slot=await read();if(slot.data.activeWaifuId==='q')break;await new Promise(r=>setTimeout(r,100));}
+  assert.equal(slot.data.activeWaifuId,'q');assert.equal(slot.data.tower.combat.turn,1);
+  const q=slot.data.waifus[1];assert.equal(q.hp,33);
   await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'Plat brûlant : +'+pct(Math.min(2*(1-q.hp/66),1))+' %');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Bonus passifs'}).locator('.save-controls button').first().click();
   assert.match(await badge.innerText(),/Plat brûlant/);await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
@@ -451,8 +485,11 @@ test('Série 4: validated portraits, Sabrina passive, Tamara poison across turns
   assert.deepEqual(slot.data.tower.combat.effects.enemy.poison,{startTurn:2,expiresTurn:4});
   await p.waitForFunction(()=>document.querySelector('#enemyEffectsLine')?.textContent.includes('Poison'));
   assert.match(await p.locator('#enemyEffectsLine').innerText(),/Poison.*3 turns/);
-  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=s]').click();slot=await waitTurn(2);
-  assert.equal(slot.data.activeWaifuId,'s');assert.equal(slot.data.tower.event.enemy.hp,hp-5);
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=s]').click();
+  for(let i=0;i<100;i++){slot=await read();if(slot.data.activeWaifuId==='s')break;await new Promise(r=>setTimeout(r,100));}
+  assert.equal(slot.data.activeWaifuId,'s');assert.equal(slot.data.tower.combat.turn,1);assert.equal(slot.data.tower.event.enemy.hp,hp);
+  await openCommands(p,'combat');await p.locator('[data-combat-action=defend]').click();slot=await waitTurn(2);
+  assert.equal(slot.data.tower.event.enemy.hp,hp-5);
   await p.waitForFunction(()=>document.querySelector('#playerEffectsLine')?.textContent.includes('Scalding Plate'));
   assert.match(await p.locator('#activePortrait').getAttribute('src'),/sabrina\.png/);
   assert.match(await p.locator('#turnReport [data-report-lines=enemy]').innerText(),/Poison.*5 HP/);
@@ -589,6 +626,24 @@ test('Olivia approved idle is playable on PC and phone and preserves its still p
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Olivia idle'}).locator('.save-controls button').first().click();
   const active=p.locator('#activePortrait'),video=p.locator('#activePortraitIdle');await active.scrollIntoViewIfNeeded();
   await video.waitFor({state:'visible',timeout:10000});assert.match(await video.getAttribute('src'),/olivia-idle\.mp4/);assert.match(await active.getAttribute('src'),/olivia\.png/);
+  await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
+  await p.setViewportSize({width:390,height:844});await active.scrollIntoViewIfNeeded();await video.waitFor({state:'visible',timeout:10000});
+  assert.equal(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline),true);
+  await p.emulateMedia({reducedMotion:'reduce'});await video.waitFor({state:'hidden'});assert.equal(await video.evaluate(v=>v.paused),true);assert.ok(await active.isVisible());
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('Na-eun approved idle is playable on PC and phone and preserves its still portrait',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:960,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Na-eun source','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Na-eun idle';
+  Object.assign(fixture.data.waifus[0],{classId:'na_eun',stats:{force:12,rapidite:12,constitution:12},maxHp:78,hp:78});
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',classId:'tamara',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60,towerStatBonus:0}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Na-eun idle'}).locator('.save-controls button').first().click();
+  const active=p.locator('#activePortrait'),video=p.locator('#activePortraitIdle');await active.scrollIntoViewIfNeeded();
+  await video.waitFor({state:'visible',timeout:10000});assert.match(await video.getAttribute('src'),/na_eun-idle\.mp4/);assert.match(await active.getAttribute('src'),/na_eun\.png/);
   await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
   await p.setViewportSize({width:390,height:844});await active.scrollIntoViewIfNeeded();await video.waitFor({state:'visible',timeout:10000});
   assert.equal(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline),true);

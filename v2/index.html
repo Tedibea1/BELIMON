@@ -121,7 +121,7 @@
 
       <section id="guideScreen" class="screen guide-screen" aria-label="Guide de BELIMON" hidden>
         <div class="guide-intro panel">
-          <div><span class="overline">ENCYCLOPÉDIE DE BELIMON</span><h2>📖 Le Guide des waifus</h2><p>Découvre les six classes et les compétences des personnages pour composer ton équipe.</p></div>
+          <div><span class="overline">ENCYCLOPÉDIE DE BELIMON</span><h2>📖 Le Guide des waifus</h2><p>Découvre les six classes et les compétences des personnages pour composer ton équipe.</p><p>En combat manuel, le relais est gratuit et illimité entre trois waifus distinctes maximum. Le chrono continue et seule la waifu active effectue l’action du tour. Les PV, l’énergie, les bonus et les malus restent propres à chacune.</p></div>
           <div class="guide-seal" aria-hidden="true">✦</div>
         </div>
         <nav class="guide-nav" aria-label="Navigation du guide">
@@ -209,7 +209,7 @@
                   <button type="button" class="btn fight-action" data-command-menu="combat" hidden data-combat-action="defend">🛡️ Défense <small>0 ⚡</small></button>
                   <button type="button" id="captureActionButton" class="btn fight-action" data-command-menu="misc" hidden data-combat-action="capture" title="Capturer pour 2 points d’énergie">🎯 Capture <small id="captureChanceLabel">2 ⚡ · 3/3</small></button>
                   <button type="button" id="combatAutoButton" data-command-menu="main" class="btn fight-action auto-toggle" aria-pressed="false" title="Activer le combat automatique (sans capture ni changement de combattante)">🤖 AUTO <small id="combatAutoLabel">OFF</small></button>
-                  <button type="button" id="switchFighterBtn" data-command-menu="misc" hidden class="btn fight-action switch-fighter-action" title="Changer de waifu : un tour, aucun coût en énergie">🔄 Changer de waifu <small>1 tour · 0 ⚡</small></button>
+                  <button type="button" id="switchFighterBtn" data-command-menu="misc" hidden class="btn fight-action switch-fighter-action" title="Changer de waifu : aucun tour ni énergie consommés">🔄 Changer de waifu <small>0 tour · 0 ⚡</small></button>
                 </div>
                 <div class="tower-actions">
                   <button type="button" id="advanceBtn" class="btn primary advance-btn">AVANCER →</button>
@@ -356,6 +356,7 @@
     <section class="modal fighter-modal" role="dialog" aria-modal="true" aria-labelledby="fighterTitle">
       <div class="modal-topline"><div><span id="fighterOverline" class="overline">⚔️ AVANT LE COMBAT</span><h2 id="fighterTitle">Choisir ma waifu</h2></div><button type="button" id="fighterClose" class="close-cross" aria-label="Fermer le choix">×</button></div>
       <p id="fighterHelp" class="compact-footnote">Choisis ta combattante avant de lancer le combat. Elle compte comme la première des 3 waifus autorisées pour ce duel. Une waifu blessée ne peut pas être sélectionnée.</p>
+      <div id="fighterTurnTimer" class="combat-timer" role="timer" hidden>⏱ 15 s</div>
       <div id="fighterGrid" class="fighter-grid" aria-label="Combattantes disponibles"></div>
     </section>
   </div>

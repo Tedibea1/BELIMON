@@ -14,11 +14,12 @@ test('three distinct participants: return to living reserves even at quota, neve
  d.waifus[1].hp=0;d.tower.combat.knockedOutIds.push('b');assert.throws(()=>switchTo(d,'b'));
  switchTo(d,'a');assert.deepEqual(R.participants(d),['a','b','c']);
 });
-test('voluntary switch redirects opponent attack to incoming fighter with no player action or energy charge',()=>{
+test('voluntary switches alone consume no turn or energy and the incoming fighter can act normally',()=>{
  const d=fixture(),old=d.waifus[0],next=d.waifus[1];old.hp=55;old.energy=25;
- switchTo(d,'b');const c=d.tower.combat;
- const out=C.resolveTurn(next,d.tower.event.enemy,'idle',{},()=>.99,{turn:1,effects:c.effects,enemyAction:'light'});
- assert.equal(out.player.hp,70);assert.equal(out.player.energy,100);assert.equal(out.enemy.hp,100);
+ switchTo(d,'b');switchTo(d,'c');switchTo(d,'a');switchTo(d,'b');const c=d.tower.combat;
+ assert.equal(c.turn,0);assert.equal(old.hp,55);assert.equal(old.energy,25);assert.equal(next.hp,100);assert.equal(next.energy,100);assert.equal(d.tower.event.enemy.hp,100);
+ const out=C.resolveTurn(next,d.tower.event.enemy,'light',{},()=>.99,{turn:1,effects:c.effects,enemyAction:'light'});
+ assert.ok(out.player.hp<100);assert.equal(out.player.energy,98);assert.ok(out.enemy.hp<100);
  assert.equal(old.hp,55);assert.equal(old.energy,25);
 });
 test('effects stay on their owners, timed buffs/maluses advance for reserves, pause/reload and expiry',()=>{

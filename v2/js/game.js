@@ -1442,7 +1442,9 @@
   }
   function fightKey(slot){
     const tower=slot.data.tower;
-    return `${slot.id}|${tower.floor}|${tower.event?.enemy?.id}|${tower.combat?.turn}|${slot.data.activeWaifuId}`;
+    // L'identité du tour dépend du duel et de son numéro, pas de la combattante.
+    // Les relais gratuits gardent l'échéance et la décision adverse déjà prises.
+    return `${slot.id}|${tower.floor}|${tower.event?.enemy?.id}|${tower.combat?.turn}`;
   }
   // Deux décisions indépendantes démarrent au début du même tour :
   // l'IA ne commence PAS à réfléchir quand le joueur clique.
@@ -1495,14 +1497,14 @@
     clock.enemyDecisionAt=null;
     clock.enemyRemainingMs=0;
   }
-  function queueCombatAction(action,automated=false,switchHeroId=null){
+  function queueCombatAction(action,automated=false){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || !sameCombatTurn(slot,fightKey(slot)) || STATE.actionBusy || STATE.enemyThinking ||
-       (slot.data.autoCombat===true&&!automated))return;
+       !$('fighterOverlay').hidden || (slot.data.autoCombat===true&&!automated))return;
     const hero=slot.data.waifus.find(h=>h.id===slot.data.activeWaifuId);
     const turn=slot.data.tower.combat.turn+1;
     const effects=COMBAT.normalizeEffects(slot.data.tower.combat.effects,turn);
-    const valid=action==='switch'?canEngageRelay(slot.data,switchHeroId):action==='capture'?(CAPTURE.canAttempt(hero,slot.data.tower.event.enemy) && (slot.data.tower.event.captureAttempts??0)<3)
+    const valid=action==='capture'?(CAPTURE.canAttempt(hero,slot.data.tower.event.enemy) && (slot.data.tower.event.captureAttempts??0)<3)
       :action==='special'?COMBAT.canUseSpecial(hero,hero?.energy??0,turn,effects.player)
       :COMBAT.canPay(hero?.energy??0,action);
     if(!valid){showToast(action==='capture' && (slot.data.tower.event.captureAttempts??0)>=3?'🎯 Les 3 tentatives de capture sont épuisées pour cette adversaire.':'⚡ Action impossible : énergie ou compétence indisponible.');return;}
@@ -1511,7 +1513,6 @@
     // Le clic ne prolonge jamais les 15 secondes : délai expiré => action sautée.
     const expired=clock.deadline===null?clock.remainingMs<=0:Date.now()>=clock.deadline;
     clock.playerAction=(!automated && expired)?'idle':action;
-    clock.switchHeroId=clock.playerAction==='switch'?switchHeroId:null;
     setEnemyThinking(true);
     // Si l'IA a déjà décidé pendant que le joueur réfléchissait, résolution immédiate.
     if(clock.enemyAction!==null)resolveQueuedTurn().catch(e=>console.error('Résolution du tour :',e));
@@ -1530,7 +1531,7 @@
     if(action!=='idle' && action!=='defend'){
       const hero=slot.data.waifus.find(h=>h.id===slot.data.activeWaifuId);
       const effects=COMBAT.normalizeEffects(slot.data.tower.combat.effects,slot.data.tower.combat.turn+1);
-      const available=action==='switch'?canEngageRelay(slot.data,clock.switchHeroId):action==='capture'
+      const available=action==='capture'
         ?(CAPTURE.canAttempt(hero,slot.data.tower.event.enemy) && (slot.data.tower.event.captureAttempts??0)<3)
         :action==='special'
           ?COMBAT.canUseSpecial(hero,hero?.energy??0,slot.data.tower.combat.turn+1,effects.player)
@@ -1539,7 +1540,7 @@
     }
     try{
       if(action==='capture')await resolveCaptureAction(aiAction);
-      else await resolveCombatAction(action,aiAction,action==='switch'?clock.switchHeroId:null);
+      else await resolveCombatAction(action,aiAction);
     }finally{
       // Si une sauvegarde échoue, libérer le tour pour permettre de réessayer.
       if(STATE.turnClock===clock){STATE.turnClock=null;setEnemyThinking(false);}
@@ -1548,14 +1549,18 @@
   function paintClock(){
     const clock=STATE.turnClock;
     const remain=clock?(clock.deadline===null?clock.remainingMs:Math.max(0,clock.deadline-Date.now())):TURN_SECONDS*1000;
-    $('combatTimer').textContent=`⏱ ${Math.max(0,Math.ceil(remain/1000))} s`;
-    $('combatTimer').classList.toggle('urgent',remain<=5000);
+    for(const id of ['combatTimer','fighterTurnTimer']){
+      $(id).textContent=`⏱ ${Math.max(0,Math.ceil(remain/1000))} s`;
+      $(id).classList.toggle('urgent',remain<=5000);
+    }
   }
   function isCombatVisible(){
     const slot=STATE.slots.get(STATE.currentId);
     const ev=slot?.data.tower.event;
     return !!(slot && STATE.screen==='play' && STATE.activeTab==='tour' && !document.hidden && ev?.type==='combat' &&
-      ev.state==='fighting' && $('confirmOverlay').hidden && $('fighterOverlay').hidden && $('waifuDetailOverlay').hidden &&
+      // Le sélecteur de relais volontaire fait partie du tour manuel :
+      // son ouverture ne suspend ni le chrono ni les effets des combattantes.
+      ev.state==='fighting' && $('confirmOverlay').hidden && $('waifuDetailOverlay').hidden &&
       $('portraitOverlay').hidden && $('effectsOverlay').hidden && $('eventResultOverlay').hidden && $('eventAnnouncement').hidden);
   }
   // Les onglets cachés et les fenêtres modales suspendent ENSEMBLE les deux
@@ -1620,6 +1625,7 @@
       // L'IA doit impérativement avoir choisi au plus tard à cette échéance.
       if(STATE.turnClock.enemyAction===null)decideEnemyAction(slot,STATE.turnClock);
       if(STATE.turnClock.playerAction===null){
+        closeFighterPicker();
         STATE.turnClock.playerAction='idle';
         setEnemyThinking(true);
       }
@@ -1648,7 +1654,7 @@
   async function toggleAutoCombat(){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || STATE.screen!=='play' || STATE.actionBusy || STATE.enemyThinking ||
-       slot.data.tower.event?.state==='awaiting_switch')return;
+       !$('fighterOverlay').hidden || slot.data.tower.event?.state==='awaiting_switch')return;
     const enabled=slot.data.autoCombat!==true;
     const saved=await commitBattle(data=>{
       data.autoCombat=enabled;
@@ -1778,7 +1784,7 @@
     // Simultaneous poison KO: a remaining eligible relay wins the duel.
     if(result.enemy.hp===0&&result.player.hp===0&&availableReserves(data).length)result.result='won';
   }
-  async function resolveCombatAction(action,aiAction,switchHeroId=null){
+  async function resolveCombatAction(action,aiAction){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || slot.data.tower.event?.state!=='fighting')return;
     let outcome='fighting';
@@ -1786,13 +1792,10 @@
     let ok=false;
     try{
     ok=await commitBattle(data=>{
-      const outgoing=data.waifus.find(h=>h.id===data.activeWaifuId);
-      if(action==='switch')RELAY.switchTo(data,switchHeroId,heroAvailable,MAX_COMBAT_WAIFUS);
       const hero=data.waifus.find(h=>h.id===data.activeWaifuId);
       const event=data.tower.event;
-      // Relais prioritaire : la nouvelle combattante n'attaque pas mais reçoit
-      // l'action adverse normale. Aucun coût en EN de changement.
-      const result=COMBAT.resolveTurn(hero,event.enemy,action==='switch'?'idle':action,data.bonuses,Math.random,{turn:data.tower.combat.turn+1,effects:data.tower.combat.effects,
+      // La combattante actuellement active exécute l'unique action choisie.
+      const result=COMBAT.resolveTurn(hero,event.enemy,action,data.bonuses,Math.random,{turn:data.tower.combat.turn+1,effects:data.tower.combat.effects,
         enemyAction:aiAction,trapPenalties:TRAPS.penalties(data.tower.activeTraps,data.tower.floor)});
       feedback={playerLost:Math.max(0,hero.hp-result.player.hp),enemyLost:Math.max(0,event.enemy.hp-result.enemy.hp),
         playerHeal:Math.max(0,result.player.hp-hero.hp),enemyHeal:Math.max(0,result.enemy.hp-event.enemy.hp),
@@ -1804,13 +1807,11 @@
       data.tower.combat.effects=result.effects;
       data.tower.combat.turn++;
       finishRelayTurn(data,result);
-      const switched=action==='switch'?`${heroName(outgoing)} est rappelée. ${heroName(hero)} prend le relais.`:null;
-      const summary=switched?(result.summary.includes('Ta waifu n’agit pas : temps écoulé.')
-        ?result.summary.replace('Ta waifu n’agit pas : temps écoulé.',switched):switched+' '+result.summary):result.summary;
+      const summary=result.summary;
       data.tower.combat.lastMessage=summary;
       lastTurnReport=COMBAT_UI.makeTurnReport(result,{turn:data.tower.combat.turn,action,
-        playerName:switched?`${heroName(outgoing)} → ${heroName(hero)}`:heroName(hero),
-        playerClass:hero.classId,enemyName:heroName(event.enemy),enemyClass:event.enemy.classId,switchMessage:switched});
+        playerName:heroName(hero),
+        playerClass:hero.classId,enemyName:heroName(event.enemy),enemyClass:event.enemy.classId});
       COMBAT_UI.recordTurnReport(data.tower.combat,lastTurnReport);
       data.tower.combat.lastAction=action;
       data.tower.combat.lastEnemyAction=result.aiAction;
@@ -1859,7 +1860,6 @@
       if(action==='special')AUDIO.playEffect('special');
       if(action==='defend')AUDIO.playEffect('defend');
       if(action==='idle')AUDIO.playEffect('miss');
-      if(action==='switch')AUDIO.playEffect('switch');
       if(feedback?.playerLost>0 || feedback?.enemyLost>0)AUDIO.playEffect('hit');
       if((STATE.slots.get(STATE.currentId)?.data.tower.combat?.lastMessage||'').includes('CRITIQUE'))AUDIO.playEffect('crit');
       if(outcome==='won'){
@@ -1984,10 +1984,10 @@
     const slot=STATE.slots.get(STATE.currentId);
     if(slot?.data.tower.event?.type!=='combat'||!['pending','fighting'].includes(slot.data.tower.event.state))return;
     const tactical=slot.data.tower.event.state==='fighting';
-    if(tactical&&(STATE.actionBusy||STATE.enemyThinking||slot.data.autoCombat||!availableReserves(slot.data).length))return;
+    if(tactical && (!canSwitchNow(slot)||!availableReserves(slot.data).length))return;
     $('fighterOverline').textContent=tactical?'🔄 RELAIS VOLONTAIRE':'⚔️ AVANT LE COMBAT';
     $('fighterTitle').textContent=tactical?'Changer de waifu':'Choisir ma waifu';
-    $('fighterHelp').textContent=tactical?'Le relais utilise un tour, sans coût en énergie. La remplaçante reçoit l’action adverse. Trois combattantes différentes maximum.':'Choisis ta combattante avant de lancer le combat. Elle compte comme la première des 3 waifus autorisées pour ce duel. Une waifu blessée ne peut pas être sélectionnée.';
+    $('fighterHelp').textContent=tactical?'Le relais ne consomme ni tour ni énergie. Change autant de fois que tu veux parmi trois combattantes distinctes maximum. Le chrono continue : choisis ensuite ton action.':'Choisis ta combattante avant de lancer le combat. Elle compte comme la première des 3 waifus autorisées pour ce duel. Une waifu blessée ne peut pas être sélectionnée.';
     const grid=$('fighterGrid');grid.replaceChildren();
     for(const waifu of leveledHeroes(tactical?availableReserves(slot.data):slot.data.waifus)){
       const cls=classMap.get(waifu.classId);
@@ -2009,16 +2009,42 @@
       }
       card.addEventListener('click',()=>chooseFighter(waifu.id));grid.append(card);
     }
-    if(tactical&&STATE.turnClock){pauseDecisions(STATE.turnClock,Date.now());RELAY.resetTimers(slot.data);}
+    $('fighterTurnTimer').hidden=!tactical;
+    if(tactical)paintClock();
     $('fighterOverlay').hidden=false;
     $('fighterClose').focus();
   }
-  function closeFighterPicker(){$('fighterOverlay').hidden=true;}
+  function closeFighterPicker(){$('fighterOverlay').hidden=true;$('fighterTurnTimer').hidden=true;}
+  function canSwitchNow(slot){
+    if(!slot || !sameCombatTurn(slot,fightKey(slot)) || !isCombatVisible() ||
+      STATE.actionBusy || STATE.enemyThinking || slot.data.autoCombat===true)return false;
+    syncTurnClock(slot);
+    const clock=STATE.turnClock,now=Date.now();
+    // Une sélection au moment de l'échéance n'intercepte jamais un tour expiré.
+    resumeDecisions(clock,now);
+    return !clock.resolving && clock.playerAction===null && now<clock.deadline;
+  }
   async function chooseFighter(id){
     const slot=STATE.slots.get(STATE.currentId);
     if(slot?.data.tower.event?.state==='fighting'){
-      if(!canEngageRelay(slot.data,id)||STATE.actionBusy||STATE.enemyThinking||slot.data.autoCombat)return;
-      closeFighterPicker();queueCombatAction('switch',false,id);return;
+      if(!canSwitchNow(slot)||!canEngageRelay(slot.data,id))return;
+      const key=fightKey(slot),clock=STATE.turnClock;
+      closeFighterPicker();
+      let message='';
+      // Le relais est une transaction indépendante d'une action de combat.
+      // Aucun resolveTurn, tick de fin de tour, coût ou récompense ici.
+      const ok=await commitBattle(data=>{
+        if(STATE.turnClock!==clock||!sameCombatTurn(STATE.slots.get(STATE.currentId),key)||
+          clock.playerAction!==null||clock.resolving||Date.now()>=clock.deadline||
+          data.autoCombat===true||!canEngageRelay(data,id))throw Error('Relais impossible : combattante indisponible ou quota atteint.');
+        const outgoing=data.waifus.find(h=>h.id===data.activeWaifuId);
+        RELAY.switchTo(data,id,heroAvailable,MAX_COMBAT_WAIFUS);
+        const incoming=data.waifus.find(h=>h.id===id);
+        message=`${heroName(outgoing)} est rappelée. ${heroName(incoming)} prend le relais.`;
+        appendTowerHistory(data.tower,message);
+      });
+      if(ok){AUDIO.playEffect('switch');showToast(message);}
+      return;
     }
     if(slot?.data.tower.event?.state!=='pending'||
       !slot.data.waifus.some(w=>w.id===id&&heroAvailable(w,slot.data.tower)))return;
@@ -2482,7 +2508,7 @@
       showToast('Cette waifu est blessée ou KO.');return;
     }
     if(slot.data.tower.event?.type==='combat' && slot.data.tower.event.state==='fighting'){
-      showToast('Impossible de changer de waifu pendant un combat : relais uniquement après KO.');return;
+      showToast('Pendant le combat, utilise Divers → Changer de waifu.');return;
     }
     const updated=clone(slot);
     updated.data.activeWaifuId=chosen;
