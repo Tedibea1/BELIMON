@@ -1061,6 +1061,10 @@ window.BelimonTranslations = Object.freeze({
   "⭐ Niveau 100 atteint.": "⭐ Level 100 reached.",
   "Niveau invalide.": "Invalid level.",
   "Points d’expérience invalides.": "Invalid experience points.",
+  "✨ Monter de niveau": "✨ Level up",
+  "Niveau 〚0〛 disponible grâce à ton XP acquise. Aucun aliment nécessaire. 〚1〛 XP reportée.": "Level 〚0〛 available from your earned XP. No food needed. 〚1〛 XP carried over.",
+  "Pour passer au niveau suivant : 20 XP au niveau 1, jusqu’à 2 000 XP au niveau 20, puis niveau × 100 XP (niveau maximum : 100). Un steak donne 5 XP et un gigot 25 XP.": "To reach the next level: 20 XP at level 1, rising to 2,000 XP at level 20, then level × 100 XP (max level: 100). A steak gives 5 XP and a roast leg gives 25 XP.",
+
   "Coût en XP : 〚0〛 XP": "XP cost: 〚0〛 XP",
   "Adversaire : 〚0〛, niveau 〚1〛": "Opponent: 〚0〛, level 〚1〛",
   "〚0〛 · Niveau 〚1〛 — ajoutée à ta collection !": "〚0〛 · Level 〚1〛 — added to your collection!",

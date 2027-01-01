@@ -56,3 +56,17 @@ test('successful meals schedule one burp even on level-up; failed saves do not',
  }
  assert.match(code,/audioPreviewBtn[^\n]+AUDIO\.playEffect\('burp'\)/);
 });
+
+test('claiming previously earned XP without food plays evolution sound but no meal burp',async()=>{
+ const code=read('v2/js/game.js');
+ const feed=code.slice(code.indexOf('  async function commitFeed('),code.indexOf('  function closeHeroDetail('));
+ const calls=[],timers=[];
+ const slot={id:'a',data:{waifus:[{id:'h'}],food:{small:0,large:0},tower:{event:null}}};
+ const context={STATE:{slots:new Map([['a',slot]]),currentId:'a',selectedFoodType:'small'},clone:x=>JSON.parse(JSON.stringify(x)),
+  EVOLUTION:{applyFeed:()=>({hero:{id:'h'},food:{small:0,large:0},plan:{evolves:true,consumed:0,earned:0,levelAfter:2,remaining:75}})},
+  nowISO:()=>'',saveSlot:async()=>{},$:()=>({}),renderGame(){},AUDIO:{playEffect:x=>calls.push(x)},MOTION:null,
+  setTimeout:(fn,delay)=>timers.push({fn,delay}),showToast(){},refreshFeedForm(){},console:{error(){}}};
+ const commit=vm.runInNewContext(feed+'\ncommitFeed',context);
+ await commit({slotId:'a',heroId:'h',type:'small',quantity:0});
+ assert.deepEqual(calls,['evolution']);assert.deepEqual(timers,[]);
+});

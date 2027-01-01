@@ -2355,6 +2355,9 @@
     const food=slot.data.food, selected=STATE.selectedFoodType;
     const potionSelected=SHOP.TYPES.includes(selected);
     const atMax=hero.level===MAX_LEVEL;
+    // Un ancien surplus d'XP peut déjà suffire pour un ou plusieurs niveaux.
+    // On les valide explicitement, un par un, hors combat et sans nourriture.
+    const ready=EVOLUTION.xpReady(hero);
     const activeCombat=SHOP.inCombat(slot.data);
     const inventory=slot.data.potions||SHOP.empty();
     for(const btn of document.querySelectorAll('.hero-detail-right [data-food-type],.hero-detail-right [data-potion-type]')){
@@ -2363,11 +2366,11 @@
       const isSelected=type===selected;
       btn.classList.toggle('is-selected',isSelected);
       btn.setAttribute('aria-pressed',String(isSelected));
-      btn.disabled=activeCombat || STATE.feedBusy || STATE.shopBusy || (isFood ? (atMax||!food[type]) : !inventory[type]);
+      btn.disabled=activeCombat || STATE.feedBusy || STATE.shopBusy || (isFood ? (atMax||(!ready&&!food[type])) : !inventory[type]);
     }
-    $('feedQuantityLabel').hidden=potionSelected;
-    $('feedQuantityControls').hidden=potionSelected;
-    $('feedConfirm').textContent=potionSelected?'Utiliser':'🍽️ Nourrir';
+    $('feedQuantityLabel').hidden=potionSelected||ready;
+    $('feedQuantityControls').hidden=potionSelected||ready;
+    $('feedConfirm').textContent=potionSelected?'Utiliser':ready?'✨ Monter de niveau':'🍽️ Nourrir';
     if(potionSelected){
       const item=SHOP.POTIONS[selected],count=inventory[selected]||0;
       const eligible=SHOP.eligible(slot.data,hero.id);
@@ -2389,14 +2392,19 @@
     // Ne pas effacer brutalement une saisie incomplète avant sa validation.
     const raw=Number(quantity.value);
     const number=Number.isSafeInteger(raw)&&raw>0?raw:0;
-    const controlsDisabled=atMax||activeCombat||available===0||STATE.feedBusy||STATE.shopBusy;
+    const controlsDisabled=atMax||activeCombat||ready||available===0||STATE.feedBusy||STATE.shopBusy;
     quantity.disabled=controlsDisabled;
     $('feedMinus').disabled=controlsDisabled||number<=1;
     $('feedPlus').disabled=controlsDisabled||number>=available;
     $('feedMax').disabled=controlsDisabled||number>=available;
-    $('feedConfirm').disabled=controlsDisabled||number<1||number>available;
+    $('feedConfirm').disabled=ready?(activeCombat||STATE.actionBusy||STATE.feedBusy||STATE.shopBusy):(controlsDisabled||STATE.actionBusy||number<1||number>available);
     if(atMax){$('feedPreview').textContent='⭐ Niveau 100 atteint.';return;}
     if(activeCombat){$('feedPreview').textContent='⚔️ Nourrissage indisponible pendant un combat.';return;}
+    if(ready){
+      const plan=EVOLUTION.planFeed(hero,food,selected,0);
+      $('feedPreview').textContent=`Niveau ${plan.levelAfter} disponible grâce à ton XP acquise. Aucun aliment nécessaire. ${plan.remaining} XP reportée.`;
+      return;
+    }
     if(!available){$('feedPreview').textContent='Aucun aliment de ce type disponible.';return;}
     if(number<1||number>available){$('feedPreview').textContent='Entre une quantité disponible.';return;}
     const plan=EVOLUTION.planFeed(hero,food,selected,number);
@@ -2436,8 +2444,9 @@
     if(['fighting','awaiting_switch'].includes(slot.data.tower.event?.state)){
       showToast('Impossible de nourrir pendant un combat.');return;
     }
-    const type=STATE.selectedFoodType,quantity=Number($('feedQuantity').value);
+    const type=STATE.selectedFoodType;
     if(SHOP.TYPES.includes(type)){await usePotion(type,hero.id);return;}
+    const quantity=EVOLUTION.xpReady(hero)?0:Number($('feedQuantity').value);
     let plan;
     try{plan=EVOLUTION.planFeed(hero,slot.data.food,type,quantity);}
     catch(err){showToast('⚠ '+err.message);refreshFeedForm();return;}
@@ -2466,7 +2475,7 @@
       const {plan}=result;
       AUDIO.playEffect(plan.evolves?'evolution':'feed');
       // Après chaque repas, montée de niveau comprise, jouer un rot aléatoire.
-      setTimeout(()=>AUDIO.playEffect('burp'),plan.evolves?430:100);
+      if(plan.consumed>0)setTimeout(()=>AUDIO.playEffect('burp'),plan.evolves?430:100);
       MOTION?.feed({evolves:plan.evolves,level:plan.levelAfter});
       const foodName=request.type==='small'?'steak':'gigot';
       const taken=plan.consumed?`${plan.consumed} ${foodName}${plan.consumed>1?'s':''} utilisé${plan.consumed>1?'s':''}`:'Aucun aliment nécessaire';

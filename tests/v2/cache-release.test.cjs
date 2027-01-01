@@ -14,7 +14,7 @@ function fixture(t){
  fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
  fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
- for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','../assets/audio/exploration.mp3']){
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','../assets/audio/exploration.mp3']){
   const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
  }
  return dir;
@@ -48,6 +48,7 @@ test('deployment automatically versions all script/style links, portraits and au
  assert.match(versions['assets/characters/mei-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/envouteuse-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/spectre-idle.mp4'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/maudite-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
  const portrait=versions['assets/characters/griffeuse.png'];
  const bethy=versions['assets/characters/epeiste.png'];
@@ -92,7 +93,7 @@ test('update check redirects only stale online startup and preserves locale, edi
 });
 
 test('only approved idle assets resolve and deployed video URL uses the release digest',()=>{
- for(const releaseData of [undefined,{assets:{'assets/characters/tamara-idle.mp4':'0123456789abcdef','assets/characters/sabrina-idle.mp4':'fedcba9876543210','assets/characters/rina-idle.mp4':'b491c285cc8a1de3','assets/characters/quintina-idle.mp4':'dce51589e6e14515','assets/characters/paloma-idle.mp4':'7903abd0b3daa123','assets/characters/olivia-idle.mp4':'289c1fd1a774f959','assets/characters/na_eun-idle.mp4':'12d19778d4ef4ebf','assets/characters/mei-idle.mp4':'3835d0ee088ed17d','assets/characters/envouteuse-idle.mp4':'8a23d88c809ed98f','assets/characters/spectre-idle.mp4':'9bec838e9ed11252'}}]){
+ for(const releaseData of [undefined,{assets:{'assets/characters/tamara-idle.mp4':'0123456789abcdef','assets/characters/sabrina-idle.mp4':'fedcba9876543210','assets/characters/rina-idle.mp4':'b491c285cc8a1de3','assets/characters/quintina-idle.mp4':'dce51589e6e14515','assets/characters/paloma-idle.mp4':'7903abd0b3daa123','assets/characters/olivia-idle.mp4':'289c1fd1a774f959','assets/characters/na_eun-idle.mp4':'12d19778d4ef4ebf','assets/characters/mei-idle.mp4':'3835d0ee088ed17d','assets/characters/envouteuse-idle.mp4':'8a23d88c809ed98f','assets/characters/spectre-idle.mp4':'9bec838e9ed11252','assets/characters/maudite-idle.mp4':'c7dbd14b0058ea7d'}}]){
   const ctx=vm.createContext({window:{BelimonRelease:releaseData}});
   vm.runInContext(fs.readFileSync(path.join(root,'v2/js/cast.js'),'utf8'),ctx);
   assert.equal(ctx.window.BellymonCast.idleFor('tamara'),'assets/characters/tamara-idle.mp4'+(releaseData?'?v=0123456789abcdef':''));
@@ -105,7 +106,8 @@ test('only approved idle assets resolve and deployed video URL uses the release 
   assert.equal(ctx.window.BellymonCast.idleFor('mei'),'assets/characters/mei-idle.mp4'+(releaseData?'?v=3835d0ee088ed17d':''));
   assert.equal(ctx.window.BellymonCast.idleFor('envouteuse'),'assets/characters/envouteuse-idle.mp4'+(releaseData?'?v=8a23d88c809ed98f':''));
   assert.equal(ctx.window.BellymonCast.idleFor('spectre'),'assets/characters/spectre-idle.mp4'+(releaseData?'?v=9bec838e9ed11252':''));
-  assert.equal(ctx.window.BellymonCast.idleFor('maudite'),null);
+  assert.equal(ctx.window.BellymonCast.idleFor('maudite'),'assets/characters/maudite-idle.mp4'+(releaseData?'?v=c7dbd14b0058ea7d':''));
+  assert.equal(ctx.window.BellymonCast.idleFor('nemesis'),null);
   assert.equal(ctx.window.BellymonCast.idleFor('constructor'),null);
  }
 });
@@ -148,4 +150,9 @@ test('Lydie idle asset matches the approved clip',()=>{
 test('Keïla idle asset matches the approved clip',()=>{
  const b=fs.readFileSync(path.join(root,'v2/assets/characters/spectre-idle.mp4'));
  assert.equal(require('node:crypto').createHash('sha256').update(b).digest('hex'),'9bec838e9ed11252740a68200e6d26751ca11f23795a7547aa53c2f203a62db1');
+});
+
+test('Johanna idle asset matches the approved clip',()=>{
+ const b=fs.readFileSync(path.join(root,'v2/assets/characters/maudite-idle.mp4'));
+ assert.equal(require('node:crypto').createHash('sha256').update(b).digest('hex'),'c7dbd14b0058ea7da8fcde7930bf15bc6c115b5926f239285cc17d553a1cd9ff');
 });

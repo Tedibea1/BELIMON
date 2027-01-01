@@ -15,7 +15,13 @@
   const validLevel=level=>Number.isSafeInteger(level)&&level>=1&&level<=MAX_LEVEL;
   function requireLevel(level){if(!validLevel(level))throw Error('Niveau invalide.');}
   function coefficientForLevel(level){requireLevel(level);return (level+2)/5;}
-  function xpToNext(level){requireLevel(level);return level===MAX_LEVEL?0:level*100;}
+  function xpToNext(level){
+    requireLevel(level);
+    if(level===MAX_LEVEL)return 0;
+    // Le début s'accélère puis rejoint la courbe précédente au niveau 20.
+    // Les seuils restent des multiples de 5, comme l'XP des aliments.
+    return level<20?Math.round(level*(20+80*(level-1)/19)/5)*5:level*100;
+  }
   function profileFor(id){const archetype=ARCHETYPES[id];if(!Object.hasOwn(CLASS_PROFILES,archetype))throw Error('Classe introuvable.');return CLASS_PROFILES[archetype];}
   function characterStats(id,level){const cls=profileFor(id),coef=coefficientForLevel(level);return {stats:Object.fromEntries(Object.entries(cls.stats).map(([k,v])=>[k,Math.max(1,Math.round(v*coef))])),maxHp:Math.max(1,Math.round(cls.hp*coef))};}
   // Les anciennes sauvegardes stockent les stats calculées. Seuls les profils
@@ -51,15 +57,19 @@
   }
   function enemyLevelForFloor(floor){if(!Number.isSafeInteger(floor)||floor<1)throw Error('Étage invalide.');return Math.min(floor,MAX_LEVEL);}
   function enemyTowerStatBonus(floor){enemyLevelForFloor(floor);return floor>=120?Math.min(1000000,(Math.floor((floor-120)/20)+1)*10):0;}
-  function validXP(hero){return !!hero&&validLevel(hero.level)&&finiteInt(hero.xp)&&(hero.level===MAX_LEVEL?hero.xp===0:hero.xp<xpToNext(hero.level));}
+  // Conserver l'ensemble des XP valides des anciennes sauvegardes. Une
+  // modification du seuil ne doit ni effacer des XP gagnées, ni modifier les
+  // niveaux/PV/statistiques au chargement d'un combat en cours.
+  function validXP(hero){return !!hero&&validLevel(hero.level)&&finiteInt(hero.xp)&&(hero.level===MAX_LEVEL?hero.xp===0:hero.xp<hero.level*100);}
+  function xpReady(hero){return validXP(hero)&&hero.level<MAX_LEVEL&&hero.xp>=xpToNext(hero.level);}
   function planFeed(hero,food,type,requested){
     if(!validXP(hero))throw Error('Points d’expérience invalides.');
     if(hero.level===MAX_LEVEL)throw Error('Niveau maximum atteint.');
     if(!Object.hasOwn(FOOD_POINTS,type))throw Error('Nourriture inconnue.');
-    if(!finiteInt(requested)||requested<1)throw Error('Quantité invalide.');
+    if(!finiteInt(requested)||(requested===0&&!xpReady(hero)))throw Error('Quantité invalide.');
     if(!food||!finiteInt(food.small)||!finiteInt(food.large)||requested>food[type])throw Error('Stock insuffisant.');
     const threshold=xpToNext(hero.level),pointsPer=FOOD_POINTS[type];
-    const count=Math.min(requested,Math.ceil((threshold-hero.xp)/pointsPer));
+    const count=Math.min(requested,Math.max(0,Math.ceil((threshold-hero.xp)/pointsPer)));
     const total=hero.xp+count*pointsPer,evolves=total>=threshold,levelAfter=hero.level+(evolves?1:0);
     return Object.freeze({type,requested,consumed:count,returned:requested-count,pointsPer,earned:count*pointsPer,threshold,evolves,levelBefore:hero.level,levelAfter,remaining:levelAfter===MAX_LEVEL?0:evolves?total-threshold:total});
   }
@@ -73,5 +83,5 @@
     }
     return {hero:resultHero,food:{...food,[type]:food[type]-plan.consumed},plan};
   }
-  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,coefficientForLevel,xpToNext,profileFor,characterStats,rebalanceLegacySlot,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
+  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,xpReady,coefficientForLevel,xpToNext,profileFor,characterStats,rebalanceLegacySlot,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
 })();
