@@ -15,6 +15,11 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - PV, EN, bonus et malus restent propres à chaque combattante. Les durées en tours et les effets par seconde (Digestion lente, Indigestion, Restauration) continuent pour les combattantes en réserve pendant le combat actif. Pause et rechargement n'écoulent pas de temps hors écran ; les pièges de tour et les effets de l'adversaire sont inchangés.
 - Les effets de Voracité restent liés à leurs propriétaires lors d'un relais ; une dissipation retire le transfert correspondant. AUTO conserve son comportement sans relais volontaire.
 
+## Actualisations en ligne
+- Chaque publication GitHub Pages génère automatiquement des versions selon le contenu des scripts, styles, portraits et sons. Les ressources inchangées restent en cache.
+- À l’ouverture en ligne, le jeu vérifie la version disponible pendant deux secondes au maximum. Si la page est ancienne, il recharge la nouvelle version une seule fois ; il conserve les paramètres de langue et les sauvegardes. Aucun rechargement forcé en cours de partie.
+- Le mode local reste utilisable sans serveur ; la version 1 est inchangée.
+
 ## Tests
 Depuis la racine :
 - `node --test tests/v2/{balance,cast,progression,burps,serie3,relay}.test.cjs` : profils, portraits, rencontre dès le niveau 1, six nouveaux sorts, interactions et sauvegardes.

@@ -31,21 +31,25 @@
   // mémorisés par le joueur. Un limiteur protège des superpositions de notes.
   const SYNTH_LOUDNESS=3.8;
 
+  const assetUrl=path=>{
+    const version=window.BelimonRelease?.assets?.[path];
+    return version?`${path}?v=${version}`:path;
+  };
   let playing=null;
   const music={
-    exploration:new Audio('../assets/audio/exploration.mp3'),
-    preparation:new Audio('../assets/audio/preparation.mp3'),
-    combat:new Audio('../assets/audio/combat.mp3')
+    exploration:new Audio(assetUrl('../assets/audio/exploration.mp3')),
+    preparation:new Audio(assetUrl('../assets/audio/preparation.mp3')),
+    combat:new Audio(assetUrl('../assets/audio/combat.mp3'))
   };
   // V16.1.3 : neuf vrais enregistrements sélectionnés par le joueur, hors connexion.
-  const burps=Array.from({length:9},(_,i)=>new Audio(`../assets/audio/burps/rot_${String(i+1).padStart(2,'0')}.mp3`));
+  const burps=Array.from({length:9},(_,i)=>new Audio(assetUrl(`../assets/audio/burps/rot_${String(i+1).padStart(2,'0')}.mp3`)));
   burps.forEach(sound=>{sound.preload='auto';});
   // V16.1.7 : jingles des coffres, victoires et pièges.
   // Lecture locale, pas de nouveau tirage de loot ; toutes les règles restent inchangées.
   const resultSounds={
-    chest:new Audio('../assets/audio/sfx/chest_treasure.mp3'),
-    victory:new Audio('../assets/audio/sfx/victory_fanfare.mp3'),
-    trap:new Audio('../assets/audio/sfx/trap_evil_laugh.mp3')
+    chest:new Audio(assetUrl('../assets/audio/sfx/chest_treasure.mp3')),
+    victory:new Audio(assetUrl('../assets/audio/sfx/victory_fanfare.mp3')),
+    trap:new Audio(assetUrl('../assets/audio/sfx/trap_evil_laugh.mp3'))
   };
   Object.values(resultSounds).forEach(sound=>{sound.preload='auto';});
   let activeResultSound=null;

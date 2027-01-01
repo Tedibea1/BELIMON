@@ -176,3 +176,56 @@ test('Renaissance multipliers are credited once in actual combat and survive rew
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Prestige battle'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});slot=await read();assert.equal(slot.data.food.small,60);assert.equal(slot.data.renaissances,2);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('Pages release refresh loads new portrait from a cached HTML page and preserves existing save',{timeout:90000},async()=>{
+ const os=require('node:os');const {execFileSync}=require('node:child_process');const crypto=require('node:crypto');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'belimon-version-browser-'));
+ const initial='a'.repeat(40),next='b'.repeat(40);
+ function fixture(rev,change){
+  const dir=path.join(tmp,rev);fs.mkdirSync(path.join(dir,'v2/assets'),{recursive:true});
+  for(const name of ['js','css','assets'])fs.symlinkSync(path.join(root,name),path.join(dir,name),'dir');
+  for(const name of ['js','css'])fs.symlinkSync(path.join(root,'v2',name),path.join(dir,'v2',name),'dir');
+  fs.cpSync(path.join(root,'v2/assets/characters'),path.join(dir,'v2/assets/characters'),{recursive:true});
+  if(change)fs.copyFileSync(path.join(dir,'v2/assets/characters/epeiste.png'),path.join(dir,'v2/assets/characters/griffeuse.png'));
+  fs.copyFileSync(path.join(root,'v2/index.html'),path.join(dir,'v2/index.html'));
+  execFileSync(process.execPath,[path.join(root,'.github/scripts/version-v2.cjs'),dir,rev]);
+  return dir;
+ }
+ const oldDir=fixture(initial,false),newDir=fixture(next,true);let current=initial;
+ const requests=[];
+ const s=http.createServer((req,res)=>{
+  try{
+   const u=new URL(req.url,'http://127.0.0.1');requests.push(u.pathname+u.search);
+   let file=u.pathname;if(file.endsWith('/'))file+='index.html';
+   // Simulate a stale cached page until the release check requests the new URL.
+   const dir=file==='/v2/index.html'&&u.searchParams.get('release')!==next?oldDir:current===initial?oldDir:newDir;
+   const f=path.resolve(dir,'.'+file);
+   res.setHeader('content-type',path.extname(f)==='.json'?'application/json':mime[path.extname(f)]||'application/octet-stream');
+   res.setHeader('cache-control','public, max-age=600');
+   res.end(fs.readFileSync(f));
+  }catch(e){res.writeHead(404);res.end();}
+ });
+ await new Promise(r=>s.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+s.address().port+'/v2/?edition=2&locale=fr';
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url);await create(p,'Cache test','griffeuse');
+  const oldPortrait=await p.locator('#activePortrait').getAttribute('src');assert.match(oldPortrait,/griffeuse\.png\?v=[a-f0-9]{16}$/);
+  const oldSave=(await saves(p,db2))[0];
+  current=next;
+  // No forced reload during gameplay; a normal visit should adopt the new version.
+  assert.equal(await p.locator('#playScreen').isVisible(),true);assert.equal(await p.locator('#activePortrait').getAttribute('src'),oldPortrait);
+  await p.goto(url);await p.waitForURL(u=>u.searchParams.get('release')===next);
+  await p.locator('#homeScreen').waitFor({state:'visible'});await openSaves(p);
+  assert.deepEqual((await saves(p,db2))[0],oldSave);
+  await p.locator('.save-card').filter({hasText:'Cache test'}).locator('.save-controls button').first().click();
+  await p.locator('#playScreen').waitFor({state:'visible'});
+  const portrait=await p.locator('#activePortrait').getAttribute('src');
+  assert.notEqual(portrait,oldPortrait);
+  const expected=crypto.createHash('sha256').update(fs.readFileSync(path.join(newDir,'v2/assets/characters/griffeuse.png'))).digest('hex').slice(0,16);
+  assert.equal(portrait,'assets/characters/griffeuse.png?v='+expected);
+  await p.waitForFunction(()=>document.querySelector('#activePortrait').naturalWidth===1086);
+  assert.ok(requests.some(r=>r.includes('/v2/assets/characters/griffeuse.png?v='+expected)));
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));fs.rmSync(tmp,{recursive:true,force:true});}
+});

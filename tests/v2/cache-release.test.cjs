@@ -1,0 +1,82 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const vm=require('node:vm');
+const {spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'../..');
+const release='a'.repeat(40);
+function fixture(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'belimon-release-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const html=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');
+ fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
+ fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
+ const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','../assets/audio/exploration.mp3']){
+  const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
+ }
+ return dir;
+}
+function build(dir,rev=release){
+ const r=spawnSync(process.execPath,[path.join(root,'.github/scripts/version-v2.cjs'),dir,rev],{encoding:'utf8'});
+ assert.equal(r.status,0,r.stderr);
+ return fs.readFileSync(path.join(dir,'v2/index.html'),'utf8');
+}
+test('deployment automatically versions all script/style links, portraits and audio; V1 untouched',t=>{
+ const dir=fixture(t),html=build(dir);
+ const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))\?v=([a-f0-9]{16})"/g)];
+ assert.ok(refs.length>40,'all local CSS and JS should get content hashes');
+ assert.ok(refs.some(x=>x[1]==='../js/launcher.js'));
+ assert.ok(refs.some(x=>x[1]==='js/cast.js'));
+ assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),'V1 unchanged');
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'v2/release.json'))).release,release);
+ const match=html.match(/<script id="belimonReleaseData">([\s\S]*?)<\/script>/);
+ assert.ok(match);
+ const ctx=vm.createContext({window:{}});vm.runInContext(match[1],ctx);
+ assert.equal(ctx.window.BelimonRelease.id,release);
+ const versions=ctx.window.BelimonRelease.assets;
+ assert.match(versions['assets/characters/griffeuse.png'],/^[a-f0-9]{16}$/);
+ assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
+ const portrait=versions['assets/characters/griffeuse.png'];
+ const bethy=versions['assets/characters/epeiste.png'];
+ // Build from pristine source again, as the deployment does.
+ fs.writeFileSync(path.join(dir,'v2/index.html'),fs.readFileSync(path.join(root,'v2/index.html')));
+ fs.writeFileSync(path.join(dir,'v2/assets/characters/griffeuse.png'),'new portrait');
+ const html2=build(dir,'b'.repeat(40));
+ vm.runInContext(html2.match(/<script id="belimonReleaseData">([\s\S]*?)<\/script>/)[1],ctx);
+ assert.notEqual(ctx.window.BelimonRelease.assets['assets/characters/griffeuse.png'],portrait);
+ assert.equal(ctx.window.BelimonRelease.assets['assets/characters/epeiste.png'],bethy);
+});
+test('cast serves the versioned portrait only on deployments, preserving local mode',()=>{
+ for(const releaseData of [undefined,{assets:{'assets/characters/griffeuse.png':'1234567890abcdef'}}]){
+  const ctx=vm.createContext({window:{BelimonRelease:releaseData}});
+  vm.runInContext(fs.readFileSync(path.join(root,'v2/js/cast.js'),'utf8'),ctx);
+  assert.equal(ctx.window.BellymonCast.portraitFor('griffeuse'),'assets/characters/griffeuse.png'+(releaseData?'?v=1234567890abcdef':''));
+  assert.equal(ctx.window.BellymonCast.portraitFor('epeiste'),'assets/characters/epeiste.png');
+ }
+});
+test('update check redirects only stale online startup and preserves locale, edition and saves',async()=>{
+ const code=fs.readFileSync(path.join(root,'v2/js/release.js'),'utf8');
+ for(const [protocol,current,target,alreadyRequested,expected] of [
+  ['https:',release,'b'.repeat(40),false,true],
+  ['https:',release,release,false,false],
+  ['https:',release,'b'.repeat(40),true,false],
+  ['file:',release,'b'.repeat(40),false,false],
+  ['https:',null,'b'.repeat(40),false,false]
+ ]){
+  const redirects=[],classes=new Set(),requests=[],url=new URL(protocol==='file:'?'file:///game/v2/index.html':'https://example.test/BELIMON/v2/?edition=2&locale=fr');
+  if(alreadyRequested)url.searchParams.set('release',target);
+  const ctx=vm.createContext({window:{BelimonRelease:{id:current}},document:{documentElement:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}}},location:{href:url.href,protocol,replace:x=>redirects.push(x)},URL,AbortController,setTimeout,clearTimeout,fetch:async(url,options)=>{requests.push([String(url),options.cache]);return {ok:true,json:async()=>({release:target})};}});
+  vm.runInContext(code,ctx);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(redirects.length,expected?1:0);
+  assert.equal(classes.size,0);
+  if(protocol==='https:'&&current){assert.equal(requests.length,1);assert.equal(requests[0][1],'no-store');}
+  else assert.equal(requests.length,0);
+  if(expected){
+   const next=new URL(redirects[0]);assert.equal(next.searchParams.get('release'),target);assert.equal(next.searchParams.get('edition'),'2');assert.equal(next.searchParams.get('locale'),'fr');
+  }
+ }
+});

@@ -10,6 +10,10 @@
   });
   const hasPortrait=id=>Object.hasOwn(names,id);
   const nameFor=(id,legacyName)=>hasPortrait(id)?names[id]:legacyName;
-  const portraitFor=id=>hasPortrait(id)?`assets/characters/${id}.png`:`../assets/characters/${id}/commun/E.png`;
+  const portraitFor=id=>{
+    const path=hasPortrait(id)?`assets/characters/${id}.png`:`../assets/characters/${id}/commun/E.png`;
+    const version=window.BelimonRelease?.assets?.[path];
+    return version?`${path}?v=${version}`:path;
+  };
   window.BellymonCast=Object.freeze({nameFor,portraitFor});
 })();
