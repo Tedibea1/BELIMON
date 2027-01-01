@@ -169,6 +169,7 @@ window.BelimonTranslations = Object.freeze({
   "⚡ Énergie": "⚡ Energy",
   "La tour": "The Tower",
   "Salle de repos": "Rest area",
+  "Maison": "Home",
   "Waifu ennemie": "Enemy waifu",
   "Aucun événement": "No encounter",
   "La tour attend ton prochain pas.": "The tower awaits your next move.",

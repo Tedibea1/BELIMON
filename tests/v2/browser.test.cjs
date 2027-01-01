@@ -19,7 +19,7 @@ test('V1 and V2 independent saves, level-up, portrait, English UI, guide and rel
  await boot(p,url+'/');await create(p,'Original V1','epeiste');await p.locator('#menuBtn').click();await p.locator('#homeScreen').waitFor({state:'visible'});const old=(await saves(p,db1))[0];assert.equal(old.data.waifus[0].rank,'E');
  await p.locator('#homeQuitBtn').click();await p.locator('[data-belimon-edition="2"]').click();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await p.locator('#homeScreen').waitFor({state:'visible'});assert.equal((await saves(p,db2)).length,0);
  await create(p,'Nouvelle aventure','griffeuse');const v2=(await saves(p,db2))[0];let hero=v2.data.waifus[0];assert.equal(hero.level,1);assert.equal(hero.xp,0);assert.equal(hero.rank,undefined);assert.equal(hero.morph,undefined);assert.deepEqual(hero.stats,{force:12,rapidite:18,constitution:6});assert.equal(hero.maxHp,66);assert.match(await p.locator('#heroRank').innerText(),/Niv\. 1/);const portrait=await p.locator('#activePortrait').getAttribute('src');assert.ok(portrait.includes('griffeuse'));
- assert.equal(await p.locator('.portrait-frame').first().evaluate(e=>getComputedStyle(e).aspectRatio),'3 / 4');assert.ok(await p.locator('.portrait-frame').first().evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width/r.height-.75)<.02;}));
+ assert.equal(await p.locator('.portrait-frame').first().evaluate(e=>getComputedStyle(e).aspectRatio),'3 / 4');assert.ok(await p.locator('#homeCard').isVisible());
  await p.locator('#menuBtn').click();await openSaves(p);const f=JSON.parse(JSON.stringify(v2));f.id='test-level-up';f.label='Progression Test';f.data.food.small=22;f.data.waifus[0].hp=33;await seed(p,f);assert.equal((await saves(p,db2)).length,2);
  const card=p.locator('.save-card').filter({hasText:'Progression Test'});await card.locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});await p.locator('#tabWaifus').click();await p.locator('.owned-card').first().click();await p.locator('#waifuDetailOverlay').waitFor({state:'visible'});await p.locator('#feedQuantity').fill('22');await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailMeta')?.textContent.includes('Niveau 2'));
  const after=(await saves(p,db2)).find(x=>x.label==='Progression Test (import)');hero=after.data.waifus[0];assert.equal(hero.level,2);assert.equal(hero.xp,0);assert.equal(hero.hp,44);assert.equal(hero.maxHp,88);assert.equal(after.data.food.small,2);assert.equal(await p.locator('#detailPortrait').getAttribute('src'),portrait);assert.equal(await p.locator('#detailEvolutionText').innerText(),'0 / 200');assert.equal(await p.locator('#morphOverlay').count(),0);
@@ -158,7 +158,7 @@ test('Renaissance: old save, cancel, atomic reset, step thresholds, bilingual mo
   let slot=await read();assert.equal(slot.data.renaissances,1);assert.deepEqual(slot.data.food,{small:0,large:0});assert.deepEqual(slot.data.potions,fixture.data.potions);assert.deepEqual(slot.data.bonuses,fixture.data.bonuses);assert.equal(slot.data.tower.floor,1);assert.equal(slot.data.tower.record,1);assert.equal(slot.data.waifus.length,2);assert.equal(slot.data.waifus[0].nickname,'Ari');assert.ok(slot.data.waifus.every(h=>h.level===1&&h.xp===0&&h.hp===h.maxHp&&h.energy===100));
   assert.equal(await p.locator('#renaissanceRequired').innerText(),'40');assert.ok(await p.locator('#renaissanceBtn').isDisabled());
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Prestige old'}).locator('.save-controls button').first().click();await p.locator('#tabRenaissance').click();assert.equal(await p.locator('#renaissanceCurrent').innerText(),'×2');assert.equal(await p.locator('#renaissanceRequired').innerText(),'40');await p.locator('.masthead-controls [data-belimon-lang=fr]').click();await p.waitForFunction(()=>document.documentElement.lang==='fr');assert.match(await p.locator('#paneRenaissance').innerText(),/Gains actuels/);
-  await p.locator('#tabTour').click();await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden',timeout:12000});
+  await p.locator('#tabTour').click();assert.ok(await p.locator('#homeCard').isVisible());await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden',timeout:12000});
   if(await p.locator('#openChestBtn').isVisible())await p.locator('#openChestBtn').click();
   await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});slot=await read();assert.equal(slot.data.tower.event.reward.food.large,4);assert.equal(slot.data.food.large,4);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
@@ -291,6 +291,7 @@ test('defeat modal keeps the last two action reports even after the tower resets
   await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});assert.match(await p.locator('#eventResultTitle').innerText(),/DÉFAITE/);
   const final=p.locator('#resultTurnReport');assert.ok(await final.isVisible());assert.match(await final.locator('[data-report-lines=player]').innerText(),/KO/);assert.match(await final.locator('[data-report-lines=enemy]').innerText(),/dégâts/);
   assert.equal(await p.locator('#turnReport').isVisible(),false);
+  assert.ok(await p.locator('#homeCard').isVisible());assert.equal(await p.locator('#playerCombatCard').isVisible(),false);assert.equal(await p.locator('#enemyCombatCard').isVisible(),false);
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
@@ -465,5 +466,32 @@ test('Série 4: validated portraits, Sabrina passive, Tamara poison across turns
   const won=(await saves(p,db2)).find(x=>x.label==='Poison capture (import)');
   assert.equal(won.data.tower.event.state,'won');assert.equal(won.data.tower.event.enemy.hp,0);assert.equal(won.data.food.small,2);assert.equal(won.data.waifus.length,2);
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('Maison: replaces both cards only at floor-one rest; navigation and commands unchanged; mobile, desktop, return, reload and higher floors',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:960,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Maison test','epeiste');
+  const home=p.locator('#homeCard'),player=p.locator('#playerCombatCard'),enemy=p.locator('#enemyCombatCard');
+  async function checkHome(){
+   await home.waitFor({state:'visible'});assert.equal(await home.innerText(),'🏠\nMaison');
+   assert.equal(await player.isVisible(),false);assert.equal(await enemy.isVisible(),false);
+   assert.ok(await p.locator('#advanceBtn').isVisible());assert.ok(await p.locator('#shortcutActions').isVisible());assert.ok(await p.locator('#towerAutoButton').isVisible());
+   assert.equal(await p.locator('#combatActionsGrid').isVisible(),false);
+   assert.ok(await home.evaluate(e=>{let b=e.getBoundingClientRect(),a=e.parentElement.getBoundingClientRect();return Math.abs(a.width-b.width)<2&&b.height>=200&&e.scrollWidth<=e.clientWidth;}));
+  }
+  await checkHome();await p.locator('#toast').waitFor({state:'hidden'});await p.locator('.arena-tabs').evaluate(e=>e.scrollIntoView({block:'start'}));if(process.env.MAISON_SCREENSHOTS)await p.screenshot({path:'/tmp/maison-pc.png'});await p.setViewportSize({width:390,height:844});await checkHome();await p.locator('.arena-tabs').evaluate(e=>e.scrollIntoView({block:'start'}));if(process.env.MAISON_SCREENSHOTS)await p.screenshot({path:'/tmp/maison-mobile.png'});
+  await p.locator('#tabWaifus').click();assert.ok(await p.locator('.owned-card').first().isVisible());await p.locator('#tabTour').click();await checkHome();
+  await p.evaluate(()=>{Math.random=()=>.2;});await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden'});await player.waitFor({state:'visible'});
+  assert.ok(await enemy.isVisible());assert.equal(await home.isVisible(),false);assert.ok(await p.locator('#startCombatBtn').isVisible());
+  assert.ok(await p.locator('#activePortrait').evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width/r.height-.75)<.02;}));
+  await p.locator('#quitTowerBtn').click();await p.locator('#confirmAccept').click();await checkHome();
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Maison test'}).locator('.save-controls button').first().click();await checkHome();
+  await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await home.innerText(),'🏠\nHome');
+  await p.locator('#menuBtn').click();await openSaves(p);const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Higher floor';fixture.data.tower.floor=2;fixture.data.tower.record=2;
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Higher floor'}).locator('.save-controls button').first().click();
+  assert.ok(await player.isVisible());assert.ok(await enemy.isVisible());assert.equal(await home.isVisible(),false);assert.equal(await p.locator('#shortcutActions').isVisible(),false);
+  assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });

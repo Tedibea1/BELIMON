@@ -1107,6 +1107,10 @@
     paintDesktopTurnReports(reports);
     const buttons=['advanceBtn','openChestBtn','startCombatBtn','chooseFighterBtn','continueBtn'];
     const onFirstFloorRest=tower.floor===1 && !event;
+    // À la maison, remplacer le bloc des deux portraits, pas les commandes.
+    $('homeCard').hidden=!onFirstFloorRest;
+    $('playerCombatCard').hidden=onFirstFloorRest;
+    $('enemyCombatCard').hidden=onFirstFloorRest;
     $('quitTowerBtn').hidden=onFirstFloorRest;
     $('shortcutActions').hidden=!onFirstFloorRest;
     if(onFirstFloorRest){

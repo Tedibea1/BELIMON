@@ -98,3 +98,29 @@
 .shop-sale-quantity{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#e9d9ed}
 .shop-sale-input{width:85px;min-width:0;background:#171a2b;border:1px solid #72627e;color:#faf6fe;border-radius:8px;padding:8px;font:inherit}
 .shop-sale-controls .btn{font-size:12px;white-space:normal;padding:9px 6px}
+
+/* Le point de départ occupe exactement la largeur des deux cartes. */
+.home-card {
+  grid-column:1 / -1;
+  aspect-ratio:1.2;
+  min-height:220px;
+  max-height:640px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  text-align:center;
+}
+.home-card-icon {
+  font-size:clamp(116px,32vw,320px);
+  line-height:1.15;
+  filter:drop-shadow(0 10px 24px #080c1966);
+}
+#homeCardTitle {
+  font-size:clamp(23px,3.8vw,38px);
+  line-height:1.2;
+  color:#f0f2fa;
+}
+@media(max-width:480px) {
+  .home-card { gap:12px; }
+}
