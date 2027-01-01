@@ -3,12 +3,21 @@
 (() => {
  'use strict';
  const C=window.TDWCombat, T=window.BellymonTraps;
- function describe(battle={},floor=1,traps=[]){
+ const fmt=(n,digits=1)=>String(Math.round(n*10**digits)/10**digits).replace('.',',');
+ function scaleText(scaling){return `+${fmt(scaling.bonus*100)} % (Force ×${fmt(scaling.power,3)})`;}
+ function describe(battle={},floor=1,traps=[],fighters={}){
    const nextTurn=(Number.isInteger(battle.turn)?battle.turn:0)+1;
    const effects=C.normalizeEffects(battle.effects,nextTurn);
    const sides={player:[],enemy:[]};
    for(const key of ['player','enemy']){
-     const fx=effects[key];
+     const fx=effects[key],hero=fighters[key];
+     const scaling=hero?.hp>0?C.missingHpScaling(hero):null;
+     if(scaling){
+       const name=C.SPECIALS[hero.classId].name;
+       sides[key].push({icon:'🔥',label:`${name} : +${fmt(scaling.bonus*100)} %`,
+         detail:`${name} : bonus de PV manquants ${scaleText(scaling)} sur cette compétence uniquement. Recalculé au moment de l’attaque.`,
+         kind:'passive-power'});
+     }
      if(fx.swordCons) sides[key].push({icon:'🛡️',label:'CONS −15 %',detail:'Brochette : Constitution −15 % jusqu’à la fin du combat.',kind:'debuff'});
      if(fx.curse && nextTurn<=fx.curse.expiresTurn){
        const remaining=fx.curse.expiresTurn-nextTurn+1;
@@ -59,6 +68,8 @@
      const classId=side==='player'?info.playerClass:info.enemyClass;
      if(action==='special'&&classId==='spectre'&&result.effects?.[side]?.intangible?.startTurn===info.turn)
        lines[side].push('Vapeur furtive : esquive garantie pendant ce tour et le prochain.');
+     if(result.details?.[side]?.scaling)
+       lines[side].push(`Bonus de PV manquants au lancement : ${scaleText(result.details[side].scaling)}.`);
      // Les attaques/soins interrompus par un KO avant l'initiative n'ont pas payé leur coût.
      const cost=side==='player'&&action==='capture'?2:result.details?.[side]?(C.COST[action]||0):0;
      if(cost)lines[side].push(`${side==='player'?'Ta waifu':'L’adversaire'} dépense ${cost} points d’énergie.`);

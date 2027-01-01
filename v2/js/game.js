@@ -914,7 +914,8 @@
       const line=$(id);line.replaceChildren();line.hidden=true;
     }
     if(!inFight){STATE.lastTurnIndicatorKey=null;return;}
-    const view=COMBAT_UI.describe(tower.combat||{},tower.floor,tower.activeTraps);
+    const view=COMBAT_UI.describe(tower.combat||{},tower.floor,tower.activeTraps,
+      {player:slot.data.waifus.find(h=>h.id===slot.data.activeWaifuId),enemy:ev.enemy});
     $('turnNumber').textContent=String(view.turn);
     const count=combatParticipants(slot.data).length;
     $('teamUsedCount').textContent=`👩 ${Math.min(count,MAX_COMBAT_WAIFUS)}/${MAX_COMBAT_WAIFUS}`;
@@ -934,7 +935,7 @@
       const items=view.sides[side];
       const line=$(id);line.hidden=!items.length;
       for(const item of items.slice(0,2)){
-        const chip=mkEl('span','effect-chip',`${item.icon} ${item.label}`);
+        const chip=mkEl('span',item.kind==='passive-power'?'effect-chip is-passive-power':'effect-chip',`${item.icon} ${item.label}`);
         chip.title=item.detail;line.append(chip);
       }
       if(items.length>2)line.append(mkEl('span','effect-chip',`+${items.length-2}`));
@@ -944,7 +945,8 @@
     const slot=STATE.slots.get(STATE.currentId);
     if(slot?.data.tower.event?.type!=='combat' || !slot.data.tower.combat)return;
     const tower=slot.data.tower;
-    const view=COMBAT_UI.describe(tower.combat,tower.floor,tower.activeTraps);
+    const view=COMBAT_UI.describe(tower.combat,tower.floor,tower.activeTraps,
+      {player:slot.data.waifus.find(h=>h.id===slot.data.activeWaifuId),enemy:tower.event.enemy});
     const content=$('effectsContent');content.replaceChildren();
     const groups=[
       ['👩 Ta waifu',view.sides.player],
@@ -1904,7 +1906,7 @@
         const used=combatParticipants(slot.data).includes(waifu.id);
         card.append(mkEl('small','',used?'Déjà engagée':'Nouvelle combattante'));
         const stored=RELAY.reserveEffect(slot.data,waifu.id);
-        const effects=COMBAT_UI.describe({turn:slot.data.tower.combat.turn,effects:{player:stored}},slot.data.tower.floor,[]).sides.player;
+        const effects=COMBAT_UI.describe({turn:slot.data.tower.combat.turn,effects:{player:stored}},slot.data.tower.floor,[],{player:waifu}).sides.player;
         if(effects.length){const line=mkEl('small','',effects.map(x=>x.icon+' '+x.label).join(' · '));line.title=effects.map(x=>x.detail).join('\n');card.append(line);}
       }
       card.addEventListener('click',()=>chooseFighter(waifu.id));grid.append(card);

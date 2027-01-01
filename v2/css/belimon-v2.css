@@ -83,3 +83,6 @@
 .is-sale-selected .owned-sale-chip{border-color:#6ed4df;background:#173643;color:#bdf5f6}
 #detailSell{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:500px){.collection-sale-toolbar{padding:8px}.sale-batch-controls{justify-content:space-between;flex-basis:100%}.collection-sale-toolbar .btn{font-size:12px;padding:9px 10px}.owned-sale-chip{font-size:11px}}
+
+/* Bonus de dégâts intrinsèque aux PV : distinct des effets temporaires. */
+.combat-effect-line .effect-chip.is-passive-power{border-color:#5ba88a;background:#193e37;color:#b9f1d8}

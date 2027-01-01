@@ -20,6 +20,10 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - Prix fixe : 5 steaks par niveau, sans multiplicateur de Renaissance. Une waifu vendue est définitivement retirée ; ses éventuels soins en cours sont annulés. Les bonus et potions restent intacts.
 - La dernière waifu ne peut pas être vendue, aucune vente pendant le combat et un personnage fraîchement capturé doit attendre la fin de son événement. En cas de vente de la combattante active, la meilleure disponible restante est sélectionnée.
 
+## Bonus dépendant des PV
+- Plat brûlant (Paloma) affiche le double du pourcentage de PV manquants, plafonné à +100 % (Force ×1 à ×2). Faim de loup (Quintina) affiche le pourcentage de PV manquants en supplément de sa Force ×1,3 (maximum théorique ×2,6).
+- Le bonus affiché sous la combattante et dans les effets est recalculé avec la formule du moteur ; il concerne uniquement la compétence spéciale, pas les attaques ordinaires. Le compte rendu conserve le bonus réellement utilisé au moment de l’attaque.
+
 ## Comptes rendus des tours
 - Sur téléphone et petit écran, deux panneaux sous les commandes affichent séparément les actions réelles de la joueuse et de l’adversaire au dernier tour résolu.
 - Sur ordinateur, le journal de droite regroupe les trois derniers tours (le plus récent en haut), chacun avec les deux panneaux. Attaque, défense, soin, malus, esquive, capture et relais sont décrits à partir des résultats du moteur ; aucun recalcul de combat.

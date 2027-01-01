@@ -1130,5 +1130,8 @@ window.BelimonTranslations = Object.freeze({
   "Vendre les waifus sélectionnées ?": "Sell the selected waifus?",
   "« 〚0〛 » sera définitivement retirée de ta collection. Tu recevras 〚1〛 steaks. Cette action est irréversible.": "“〚0〛” will be permanently removed from your collection. You will receive 〚1〛 steaks. This action cannot be undone.",
   "〚0〛 waifus sélectionnées seront définitivement retirées de ta collection. Tu recevras 〚1〛 steaks. Cette action est irréversible.": "〚0〛 selected waifus will be permanently removed from your collection. You will receive 〚1〛 steaks. This action cannot be undone.",
-  "🥩 Vente réussie : +〚0〛 steaks.": "🥩 Sale successful: +〚0〛 steaks."
+  "🥩 Vente réussie : +〚0〛 steaks.": "🥩 Sale successful: +〚0〛 steaks.",
+  "🔥 〚0〛 : +〚1〛 %": "🔥 〚0〛: +〚1〛%",
+  "〚0〛 : bonus de PV manquants +〚1〛 % (Force ×〚2〛) sur cette compétence uniquement. Recalculé au moment de l’attaque.": "〚0〛: missing HP bonus +〚1〛% (STR ×〚2〛) for this skill only. Recalculated when the attack is performed.",
+  "Bonus de PV manquants au lancement : +〚0〛 % (Force ×〚1〛).": "Missing HP bonus when cast: +〚0〛% (STR ×〚1〛)."
 });

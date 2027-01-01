@@ -37,6 +37,15 @@
   const BONUSES=window.BellymonBonuses;
   const safe=n=>Number.isFinite(n)?Math.max(0,n):0;
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+  // Bonus intrinsèque des deux attaques spéciales, basé sur les PV au
+  // moment de leur exécution. Le HUD utilise exactement cette même formule.
+  function missingHpScaling(hero){
+    if(!['paloma','quintina'].includes(hero?.classId))return null;
+    const m=clamp(1-hero.hp/Math.max(1,hero.maxHp),0,1);
+    const bonus=hero.classId==='paloma'?Math.min(2*m,1):m;
+    const base=hero.classId==='paloma'?1:1.3;
+    return {bonus,base,power:base*(1+bonus)};
+  }
   function combatStats(character,collectionBonuses={},penalties={},trapPenalties={}){
     const base=character.stats||{};
     // V8 : bonus plat partagé ; aucun coefficient de rang appliqué ici.
@@ -381,13 +390,12 @@
           :'malus dissipés et protection pendant 5 tours (activation comprise)';
         const result={support:message};report.push(formatOutcome(name,targetName,action,result,attacker.classId));return result;
       }
-      let power=null,forcedCrit=false;
+      let power=null,forcedCrit=false,scaling=null;
       if(action==='special'){
         power={epeiste:2.0,bagarreuse:0.5,archere_arcanique:1.7,occultiste:1.0,griffeuse:1.5,vampire:1.5,spectre:1.3,maudite:0.5,envouteuse:1.0}[attacker.classId];
-        const m=clamp(1-attacker.hp/Math.max(1,attacker.maxHp),0,1);
+        scaling=missingHpScaling(attacker);
         switch(attacker.classId){
-          case 'quintina':power=1.3*(1+m);break;
-          case 'paloma':power=1+Math.min(2*m,1);break;
+          case 'quintina':case 'paloma':power=scaling.power;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
@@ -397,6 +405,7 @@
       const shatter=action==='special'&&attacker.classId==='olivia'?shieldFor(targetEffect,turn):null;
       const result=strike(attacker,defender,action,aStats,dStats,defends,rng,power,forcedCrit,2,
         shatter?0.5:1,active(targetEffect.intangible,turn));
+      if(scaling)result.scaling=scaling;
       if(shatter&&!result.miss&&!result.dodged){
         targetEffect[shatter]=null;
         report.push('Casse-croûte : bouclier détruit.');
@@ -518,6 +527,6 @@
     return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,reports,summary,result,order};
   }
 
-  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,
+  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,
     penaltyFor,canPay,canUseSpecial,combatOrder,expireEffects,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
 })();

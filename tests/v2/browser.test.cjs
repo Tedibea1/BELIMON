@@ -354,3 +354,35 @@ test('both sale entry points are blocked during battle and English labels show t
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('Paloma and Quintina show live passive skill damage bonus, actual used bonus and relay changes',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.3;});
+  await boot(p,url+'/v2/');await create(p,'Bonus source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Bonus passifs';
+  const character=(id,classId,hp,stats,maxHp)=>({id,classId,level:1,xp:0,hp,maxHp,stats,energy:100,injuredUntil:0});
+  fixture.data.waifus=[character('p','paloma',72,{force:12,rapidite:6,constitution:18},96),character('q','quintina',33,{force:12,rapidite:18,constitution:6},66)];
+  fixture.data.activeWaifuId='p';fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...character('e','bagarreuse',96,{force:12,rapidite:6,constitution:18},96),towerStatBonus:0}};
+  fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:['p'],knockedOutIds:[],effects:{player:{},enemy:{}}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Bonus passifs'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  const badge=p.locator('#playerEffectsLine .is-passive-power');
+  assert.match(await badge.innerText(),/Plat brûlant : \+50 %/);
+  await p.locator('#statusDetailsBtn').click();assert.match(await p.locator('#effectsContent').innerText(),/Force ×1,5/);assert.match(await p.locator('#effectsContent').innerText(),/cette compétence uniquement/);await p.locator('#effectsClose').click();
+  await openCommands(p,'combat');await p.locator('[data-combat-action=special]').click();
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Bonus passifs (import)');
+  async function waitTurn(n){for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===n)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+n);}
+  let slot=await waitTurn(1);const hero=slot.data.waifus[0];
+  const pct=(factor)=>String(Math.round(factor*1000)/10).replace('.',',');
+  assert.ok(hero.hp<72);
+  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'+'+pct(Math.min(2*(1-hero.hp/96),1))+' %');
+  assert.match(await p.locator('#turnReport [data-report-lines=player]').innerText(),/Bonus de PV manquants au lancement : \+50 %/);
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=q]').click();slot=await waitTurn(2);
+  assert.equal(slot.data.activeWaifuId,'q');
+  const q=slot.data.waifus[1];assert.ok(q.hp<33&&q.hp>0);
+  await p.waitForFunction(text=>document.querySelector('#playerEffectsLine .is-passive-power')?.textContent.includes(text),'Faim de loup : +'+pct(1-q.hp/66)+' %');
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Bonus passifs'}).locator('.save-controls button').first().click();
+  assert.match(await badge.innerText(),/Faim de loup/);await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
+  assert.match(await badge.innerText(),/Ravenous Hunger/);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
