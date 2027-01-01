@@ -32,6 +32,8 @@
     olivia:{name:'Casse-croûte',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du Couvercle détruit.'},
     paloma:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    tamara:{name:'Météore Burger',description:'Force ×1,7 · poison : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
     rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const BONUSES=window.BellymonBonuses;
@@ -40,10 +42,10 @@
   // Bonus intrinsèque des deux attaques spéciales, basé sur les PV au
   // moment de leur exécution. Le HUD utilise exactement cette même formule.
   function missingHpScaling(hero){
-    if(!['paloma','quintina'].includes(hero?.classId))return null;
+    if(!['paloma','quintina','sabrina'].includes(hero?.classId))return null;
     const m=clamp(1-hero.hp/Math.max(1,hero.maxHp),0,1);
-    const bonus=hero.classId==='quintina'?Math.min(2*m,1):m;
-    const base=hero.classId==='quintina'?1:1.3;
+    const bonus=['quintina','sabrina'].includes(hero.classId)?Math.min(2*m,1):m;
+    const base=['quintina','sabrina'].includes(hero.classId)?1:1.3;
     return {bonus,base,power:base*(1+bonus)};
   }
   function combatStats(character,collectionBonuses={},penalties={},trapPenalties={}){
@@ -93,16 +95,16 @@
   }
   function emptyEffect(){return {swordCons:false,curse:null,siphon:null,
     intangible:null,spectreReadyTurn:1,recoverReadyTurn:1,mirror:null,bloodCurse:null,
-    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null};}
+    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null};}
   const active=(e,turn)=>!!e&&turn>=e.startTurn&&turn<=e.expiresTurn;
   const timed=(value)=>value&&Number.isSafeInteger(value.startTurn)&&Number.isSafeInteger(value.expiresTurn)
     && value.startTurn>=1&&value.expiresTurn>=value.startTurn?{startTurn:value.startTurn,expiresTurn:value.expiresTurn}:null;
   // Identifiants d'effets indépendants de leur catégorie. Une nouvelle
   // protection peut rejoindre shield sans assimiler immunité ou intangibilité.
-  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',restoration:'buff',purification:'buff',intangible:'buff'});
+  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',restoration:'buff',purification:'buff',intangible:'buff'});
   const shieldFor=(effect,turn)=>Object.keys(EFFECT_CATEGORIES).find(id=>EFFECT_CATEGORIES[id]==='shield'&&active(effect?.[id],turn));
-  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark'].filter(id=>!!effect?.[id]);
-  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina'].includes(id);}
+  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison'].filter(id=>!!effect?.[id]);
+  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
   const pairedPower=(loss,gain)=>!!loss&&!!gain&&loss.link===gain.link;
@@ -128,6 +130,7 @@
         e.intangible=timed(src.intangible);
         e.mirror=timed(src.mirror);
         e.bloodCurse=timed(src.bloodCurse);
+        e.poison=timed(src.poison);
         e.purification=timed(src.purification);
         e.ruptureMark=src.ruptureMark===true;
         const restoration=timed(src.restoration);
@@ -232,7 +235,7 @@
       if(enemy?.classId==='exorciste'&&maluses(effect).length&&!isPurified(effect,turn)&&rng()<.85)return 'special';
       if(enemy?.classId==='na_eun'&&(maluses(effect).length||enemy.hp<enemy.maxHp*.7&&!active(effect.restoration,turn))&&rng()<.75)return 'special';
       if(enemy?.classId==='rina'&&rng()<.65)return 'special';
-      if(['paloma','quintina'].includes(enemy?.classId)&&enemy.hp<enemy.maxHp*.65&&rng()<.75)return 'special';
+      if(['paloma','quintina','sabrina'].includes(enemy?.classId)&&enemy.hp<enemy.maxHp*.65&&rng()<.75)return 'special';
     }
     const total=choices.reduce((sum,item)=>sum+item.weight,0);
     let roll=rng()*total;
@@ -284,12 +287,18 @@
     if(res?.support!==undefined)return `${name} utilise ${skill} : ${res.support}.`;
     return `${name}${verb} : ${res.damage} dégâts${res.critical?' — CRITIQUE !':''}${res.defended?' (défense)':''}.`;
   }
+  function tickPoison(hero,effect,turn){
+    if(hero.hp<=0||!active(effect?.poison,turn))return 0;
+    const damage=Math.min(hero.hp,Math.max(1,Math.round(hero.maxHp*.05)));
+    hero.hp-=damage;
+    return damage;
+  }
   function expireEffects(effects,turn){
     for(const side of ['player','enemy']){
       const effect=effects[side];
       if(effect.curse && turn>=effect.curse.expiresTurn)effect.curse=null;
       if(effect.siphon && turn>=effect.siphon.expiresTurn)effect.siphon=null;
-      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone']){
+      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison']){
         if(effect[kind]&&turn>=effect[kind].expiresTurn)effect[kind]=null;
       }
     }
@@ -326,7 +335,7 @@
     function clearMaluses(effect){
       const had=maluses(effect).length>0;
       effect.swordCons=false;effect.curse=null;effect.siphon=null;effect.bloodCurse=null;
-      effect.powerLoss=null;effect.ruptureMark=false;
+      effect.powerLoss=null;effect.ruptureMark=false;effect.poison=null;
       return had;
     }
     function precast(attacker,defender,action,own,target,owner){
@@ -395,7 +404,8 @@
         power={epeiste:2.0,bagarreuse:0.5,archere_arcanique:1.7,occultiste:1.0,griffeuse:1.5,vampire:1.5,spectre:1.3,maudite:0.5,envouteuse:1.0}[attacker.classId];
         scaling=missingHpScaling(attacker);
         switch(attacker.classId){
-          case 'quintina':case 'paloma':power=scaling.power;break;
+          case 'quintina':case 'sabrina':case 'paloma':power=scaling.power;break;
+          case 'tamara':power=1.7;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
@@ -421,7 +431,7 @@
         report.push(`Clone de brume : ${absorbed} dégâts absorbés.`);
       }
       report.push(formatOutcome(name,targetName,action,result,attacker.classId));
-      if(action==='special'&&attacker.classId==='quintina'&&result.damage>0){
+      if(action==='special'&&['quintina','sabrina'].includes(attacker.classId)&&result.damage>0){
         const actual=Math.min(beforeHp,result.damage);
         const recoil=Math.min(Math.round(actual*.10),Math.max(0,attacker.hp-Math.ceil(attacker.maxHp*.5)));
         attacker.hp-=recoil;
@@ -480,6 +490,13 @@
             report.push(`${amount} FOR transférée(s) (20 % de la Force adverse) : actif pendant les 3 prochains tours, sans cumul.`);
             break;
           }
+          case 'tamara':{
+            if(isPurified(targetEffect,turn)){report.push('Poison de Météore Burger bloqué par Détox.');break;}
+            const existing=targetEffect.poison;
+            targetEffect.poison={startTurn:active(existing,turn)?existing.startTurn:turn+1,expiresTurn:turn+3};
+            report.push('Météore Burger : poison −5 % des PV max pendant les 3 prochains tours, sans cumul.');
+            break;
+          }
           case 'archere_arcanique':if(!isPurified(targetEffect,turn)){targetEffect.swordCons=true;report.push('Constitution adverse −15 % jusqu’à la fin du combat.');}else report.push('Malus bloqué par Détox.');break;
           case 'bagarreuse':if(!isPurified(targetEffect,turn)){targetEffect.siphon={expiresTurn:turn+3,nextTickAt:0};report.push('Digestion lente active pendant 4 tours : −3 EN/s.');}else report.push('Digestion lente bloquée par Détox.');break;
           case 'occultiste':{
@@ -509,6 +526,14 @@
         effects[side],effects[side==='player'?'enemy':'player'],side==='player'?enemyDefends:playerDefends,
         side==='player'?'Ta waifu':'L’adversaire',side==='player'?'L’adversaire':'Ta waifu');
     }
+    // Poison : un seul tic à la fin du tour, uniquement si le duel continue.
+    // Les deux propriétaires sont traités simultanément, avant expiration.
+    if(p.hp>0&&e.hp>0){
+      for(const side of ['player','enemy']){
+        const hero=side==='player'?p:e, damage=tickPoison(hero,effects[side],turn);
+        if(damage)reports[side].push(`☠️ Poison : ${side==='player'?'Ta waifu':'L’adversaire'} perd ${damage} PV.`);
+      }
+    }
     // Retour de la règle historique : un duel sans énergie des deux côtés
     // doit pouvoir se terminer, y compris en mode AUTO et dans la tour.
     if(p.energy<COST.light && e.energy<COST.light && p.hp>0 && e.hp>0){
@@ -527,6 +552,6 @@
     return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,reports,summary,result,order};
   }
 
-  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,
+  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,tickPoison,
     penaltyFor,canPay,canUseSpecial,combatOrder,expireEffects,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
 })();

@@ -19,6 +19,8 @@
     olivia:{skill:'Casse-croûte',kind:'Attaque anti-bouclier',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du Couvercle détruit.'},
     paloma:{skill:'Faim de loup',kind:'Attaque croissante',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     quintina:{skill:'Plat brûlant',kind:'Attaque et sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    sabrina:{skill:'Plat brûlant',kind:'Attaque et sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    tamara:{skill:'Météore Burger',kind:'Attaque et poison',description:'Force ×1,7 · poison : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
     rina:{skill:'Clone de brume',kind:'Protection',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const LABELS=[['force','💪 FOR'],['rapidite','⚡ RAP'],['constitution','🛡️ CONS']];
@@ -41,7 +43,7 @@
       <div class="guide-archetype-grid">${Object.entries(profiles).map(([id,profile])=>`<article class="guide-archetype-card panel"><h3>${safe(profile.name)}</h3>${specTable(profile.stats)}<p>PV de base : ${profile.hp}</p><p>${classes.filter(c=>c.archetype===id).map(c=>safe(c.name)).join(' · ')}</p></article>`).join('')}</div>`;
   }
   function renderSkills(){
-    return `<div class="guide-section-head"><div><span class="overline">L'ARSENAL DES WAIFUS</span><h3>Les compétences spéciales</h3><p>Chaque personnage possède un pouvoir unique. Découvre ses effets pour choisir la bonne combattante.</p></div><span class="pill">${classes.length} SORTS</span></div>
+    return `<div class="guide-section-head"><div><span class="overline">L'ARSENAL DES WAIFUS</span><h3>Les compétences spéciales</h3><p>Chaque personnage possède une compétence spéciale. Découvre ses effets pour choisir la bonne combattante.</p></div><span class="pill">${classes.length} SORTS</span></div>
       <div class="guide-skills-grid">${classes.map(c=>{
         const d=CHARACTER_GUIDE[c.id];
         return `<article class="guide-skill-card panel"><div class="guide-skill-icon" aria-hidden="true">${safe(c.icon)}</div><div class="guide-skill-body"><span class="guide-class-name">${safe(c.name)}</span><h4>${safe(specialName(c.id))}</h4><span class="guide-skill-kind">${safe(d.kind)}</span><p>${safe(d.description)}</p></div></article>`;

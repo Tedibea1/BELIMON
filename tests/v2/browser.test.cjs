@@ -23,7 +23,7 @@ test('V1 and V2 independent saves, level-up, portrait, English UI, guide and rel
  await p.locator('#menuBtn').click();await openSaves(p);const f=JSON.parse(JSON.stringify(v2));f.id='test-level-up';f.label='Progression Test';f.data.food.small=22;f.data.waifus[0].hp=33;await seed(p,f);assert.equal((await saves(p,db2)).length,2);
  const card=p.locator('.save-card').filter({hasText:'Progression Test'});await card.locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});await p.locator('#tabWaifus').click();await p.locator('.owned-card').first().click();await p.locator('#waifuDetailOverlay').waitFor({state:'visible'});await p.locator('#feedQuantity').fill('22');await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailMeta')?.textContent.includes('Niveau 2'));
  const after=(await saves(p,db2)).find(x=>x.label==='Progression Test (import)');hero=after.data.waifus[0];assert.equal(hero.level,2);assert.equal(hero.xp,0);assert.equal(hero.hp,44);assert.equal(hero.maxHp,88);assert.equal(after.data.food.small,2);assert.equal(await p.locator('#detailPortrait').getAttribute('src'),portrait);assert.equal(await p.locator('#detailEvolutionText').innerText(),'0 / 200');assert.equal(await p.locator('#morphOverlay').count(),0);
- await p.locator('#detailClose').click();await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');await p.locator('.owned-card').first().click();assert.match(await p.locator('#detailMeta').innerText(),/Level 2/);await p.locator('#detailClose').click();await p.locator('#openGuideBtn').click();assert.equal(await p.locator('.guide-archetype-card').count(),6);assert.equal(await p.locator('[data-guide-tab=morphologies]').count(),0);await p.locator('[data-guide-tab=competences]').click();assert.equal(await p.locator('.guide-skill-card').count(),18);await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);assert.match(await p.locator('#saveList').innerText(),/Progression Test/);assert.deepEqual((await saves(p,db1))[0],old);assert.equal((await saves(p,db2)).find(x=>x.label==='Progression Test (import)').data.waifus[0].level,2);assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
+ await p.locator('#detailClose').click();await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');await p.locator('.owned-card').first().click();assert.match(await p.locator('#detailMeta').innerText(),/Level 2/);await p.locator('#detailClose').click();await p.locator('#openGuideBtn').click();assert.equal(await p.locator('.guide-archetype-card').count(),6);assert.equal(await p.locator('[data-guide-tab=morphologies]').count(),0);await p.locator('[data-guide-tab=competences]').click();assert.equal(await p.locator('.guide-skill-card').count(),20);await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);assert.match(await p.locator('#saveList').innerText(),/Progression Test/);assert.deepEqual((await saves(p,db1))[0],old);assert.equal((await saves(p,db2)).find(x=>x.label==='Progression Test (import)').data.waifus[0].level,2);assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
 }finally{await b.close();await new Promise(r=>s.close(r));}});
 test('real level-100 fighter wins floor 10, 20 steaks credited once; capture strips post-100 bonus',{timeout:90000},async()=>{const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
  const p=await b.newPage({viewport:{width:1440,height:950}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>0.01;});
@@ -66,7 +66,7 @@ test('Série 3: new portraits, Second Helping battle, floor-one capture and save
  const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
   const p=await b.newPage({viewport:{width:1280,height:900}}),errors=[],missing=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.push(r.url())});
   await boot(p,url+'/v2/','en');await create(p,'Série 3 source','epeiste');await p.locator('#openGuideBtn').click();await p.locator('[data-guide-tab=competences]').click();
-  assert.equal(await p.locator('.guide-skill-card').count(),18);for(const n of ['Mei','Na-eun','Olivia','Paloma','Quintina','Rina','Knife Strike','Fork Strike','Slow Digestion','Skewer','Indigestion','Hearty Meal','Freeloader','Steam Veil','Lid','Sea Urchin','Voracity','Detox','Second Helping','Restoration','Snack Attack','Scalding Plate','Ravenous Hunger','Mist Clone'])assert.match(await p.locator('#guideContent').innerText(),new RegExp(n,"i"));
+  assert.equal(await p.locator('.guide-skill-card').count(),20);for(const n of ['Mei','Na-eun','Olivia','Paloma','Quintina','Rina','Sabrina','Tamara','Meteor Burger','Knife Strike','Fork Strike','Slow Digestion','Skewer','Indigestion','Hearty Meal','Freeloader','Steam Veil','Lid','Sea Urchin','Voracity','Detox','Second Helping','Restoration','Snack Attack','Scalding Plate','Ravenous Hunger','Mist Clone'])assert.match(await p.locator('#guideContent').innerText(),new RegExp(n,"i"));
   await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await openSaves(p);
   const base=(await saves(p,db2))[0];const fixture=JSON.parse(JSON.stringify(base));fixture.label='Mei floor one';
   Object.assign(fixture.data.waifus[0],{classId:'mei',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60});
@@ -425,5 +425,45 @@ test('potion resale uses only steaks, displays stock and batch price, cancels an
   assert.equal(await p.locator('#shopBuyTab').getAttribute('aria-selected'),'true');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Potions test'}).locator('.save-controls button').first().click();
   assert.deepEqual((await read()).data.food,{small:33,large:1});assert.equal((await read()).data.potions.petite,3);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('Série 4: validated portraits, Sabrina passive, Tamara poison across turns and save, victory after failed capture',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[],missing=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.push(r.url())});
+  await boot(p,url+'/v2/','en');await create(p,'Series 4 source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Série 4 poison';
+  const character=(id,classId,hp,stats,maxHp)=>({id,classId,level:1,xp:0,hp,maxHp,stats,energy:100,injuredUntil:0});
+  fixture.data.waifus=[character('t','tamara',60,{force:18,rapidite:6,constitution:12},60),character('s','sabrina',72,{force:12,rapidite:6,constitution:18},96)];
+  fixture.data.activeWaifuId='t';fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...character('e','sabrina',96,{force:12,rapidite:6,constitution:18},96),towerStatBonus:0}};
+  fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:['t'],knockedOutIds:[],effects:{player:{},enemy:{}}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Série 4 poison'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await p.evaluate(()=>{Math.random=()=>.99});
+  assert.match(await p.locator('#activePortrait').getAttribute('src'),/tamara\.png/);
+  assert.match(await p.locator('#enemyEffectsLine').innerText(),/Scalding Plate/);
+  await openCommands(p,'combat');assert.match(await p.locator('#specialActionName').innerText(),/Meteor Burger/);
+  await p.locator('[data-combat-action=special]').click();
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Série 4 poison (import)');
+  async function waitTurn(n){for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===n)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+n);}
+  let slot=await waitTurn(1);const hp=slot.data.tower.event.enemy.hp;
+  assert.deepEqual(slot.data.tower.combat.effects.enemy.poison,{startTurn:2,expiresTurn:4});
+  await p.waitForFunction(()=>document.querySelector('#enemyEffectsLine')?.textContent.includes('Poison'));
+  assert.match(await p.locator('#enemyEffectsLine').innerText(),/Poison.*3 turns/);
+  await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=s]').click();slot=await waitTurn(2);
+  assert.equal(slot.data.activeWaifuId,'s');assert.equal(slot.data.tower.event.enemy.hp,hp-5);
+  await p.waitForFunction(()=>document.querySelector('#playerEffectsLine')?.textContent.includes('Scalding Plate'));
+  assert.match(await p.locator('#activePortrait').getAttribute('src'),/sabrina\.png/);
+  assert.match(await p.locator('#turnReport [data-report-lines=enemy]').innerText(),/Poison.*5 HP/);
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
+  const persisted=await read();assert.equal(persisted.data.tower.combat.effects.enemy.poison.expiresTurn,4);
+  const lethal=structuredClone(fixture);lethal.label='Poison capture';lethal.data.tower.event.enemy.hp=5;
+  lethal.data.tower.combat={turn:1,lastMessage:'Poison',usedHeroIds:['t'],knockedOutIds:[],effects:{player:{},enemy:{poison:{startTurn:2,expiresTurn:4}}}};
+  await seed(p,lethal);await p.locator('.save-card').filter({hasText:'Poison capture'}).locator('.save-controls button').first().click();
+  await p.evaluate(()=>{Math.random=()=>.99});await openCommands(p,'misc');await p.locator('[data-combat-action=capture]').click();
+  await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});
+  const won=(await saves(p,db2)).find(x=>x.label==='Poison capture (import)');
+  assert.equal(won.data.tower.event.state,'won');assert.equal(won.data.tower.event.enemy.hp,0);assert.equal(won.data.food.small,2);assert.equal(won.data.waifus.length,2);
+  assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });

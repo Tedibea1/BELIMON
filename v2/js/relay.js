@@ -65,13 +65,18 @@
       }
     }
   }
-  function finishTurn(data,turn){
+  function finishTurn(data,turn,tick=true){
+    const poisonEvents=[];
     for(const entry of entries(data)){
       const fx={player:normalizeOne(entry.effect),enemy:C.emptyEffect()};
+      const hero=data.waifus.find(h=>h.id===entry.heroId);
+      const damage=tick&&hero?C.tickPoison(hero,fx.player,turn):0;
+      if(damage)poisonEvents.push({heroId:entry.heroId,damage,ko:hero.hp===0});
       C.expireEffects(fx,turn);
       entry.effect=fx.player;
     }
     reconcilePower(data);
+    return poisonEvents;
   }
   function resetTimers(data){
     for(const effect of allEffects(data))for(const field of timerFields)if(effect[field])effect[field].nextTickAt=0;

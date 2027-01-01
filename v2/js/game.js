@@ -73,7 +73,9 @@
     { id:'olivia', name:'Olivia', icon:'🗡️', starter:false },
     { id:'paloma', name:'Paloma', icon:'🩸', starter:false },
     { id:'quintina', name:'Quintina', icon:'🔥', starter:false },
-    { id:'rina', name:'Rina', icon:'🌫️', starter:false }
+    { id:'rina', name:'Rina', icon:'🌫️', starter:false },
+    { id:'sabrina', name:'Sabrina', icon:'🔥', starter:false },
+    { id:'tamara', name:'Tamara', icon:'🍔', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
@@ -162,7 +164,7 @@
   }
   function createEnemy(floor){
     const level=EVOLUTION.enemyLevelForFloor(floor);
-    const pool=HERO_CLASSES; // Les dix-huit personnages sont capturables dès le premier étage.
+    const pool=HERO_CLASSES; // Les vingt personnages sont capturables dès le premier étage.
     const cls=pool[Math.floor(Math.random()*pool.length)];
     const {stats,maxHp}=EVOLUTION.characterStats(cls.id,level);
     const towerStatBonus=EVOLUTION.enemyTowerStatBonus(floor);
@@ -1753,6 +1755,23 @@
       ?'victory':'victoryBrief';
   }
   function takeCombatAction(action,automated=false){queueCombatAction(action,automated);}
+  function finishRelayTurn(data,result){
+    // If the fight ended, only expire reserve effects; do not tick poison
+    // after the target is gone. A KO on the active side can still allow relay.
+    const events=RELAY.finishTurn(data,data.tower.combat.turn,result.enemy.hp>0);
+    for(const entry of events){
+      const owner=data.waifus.find(h=>h.id===entry.heroId);
+      result.reports.player.push(`☠️ Poison : ${heroName(owner)} perd ${entry.damage} PV en réserve.`);
+      if(entry.ko){
+        const knocked=data.tower.combat.knockedOutIds||(data.tower.combat.knockedOutIds=[]);
+        if(!knocked.includes(entry.heroId))knocked.push(entry.heroId);
+        result.reports.player.push(`${heroName(owner)} est KO en réserve !`);
+      }
+    }
+    if(events.length)result.summary=[result.reports.player.join(' '),result.reports.enemy.join(' ')].filter(Boolean).join('\n');
+    // Simultaneous poison KO: a remaining eligible relay wins the duel.
+    if(result.enemy.hp===0&&result.player.hp===0&&availableReserves(data).length)result.result='won';
+  }
   async function resolveCombatAction(action,aiAction,switchHeroId=null){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || slot.data.tower.event?.state!=='fighting')return;
@@ -1778,7 +1797,7 @@
       event.enemy.hp=result.enemy.hp;event.enemy.energy=result.enemy.energy;
       data.tower.combat.effects=result.effects;
       data.tower.combat.turn++;
-      RELAY.finishTurn(data,data.tower.combat.turn);
+      finishRelayTurn(data,result);
       const switched=action==='switch'?`${heroName(outgoing)} est rappelée. ${heroName(hero)} prend le relais.`:null;
       const summary=switched?(result.summary.includes('Ta waifu n’agit pas : temps écoulé.')
         ?result.summary.replace('Ta waifu n’agit pas : temps écoulé.',switched):switched+' '+result.summary):result.summary;
@@ -1880,12 +1899,13 @@
       target.enemy.hp=result.enemy.hp;target.enemy.energy=result.enemy.energy;
       data.tower.combat.effects=result.effects;
       data.tower.combat.turn++;
+      if(!result.success)finishRelayTurn(data,result);
       data.tower.combat.lastMessage=result.summary;
       lastTurnReport=COMBAT_UI.makeTurnReport(result,{turn:data.tower.combat.turn,action:'capture',
         playerName:heroName(player),playerClass:player.classId,enemyName:heroName(target.enemy),enemyClass:target.enemy.classId});
       COMBAT_UI.recordTurnReport(data.tower.combat,lastTurnReport);
       target.captureAttempts=(target.captureAttempts??0)+1;
-      if(!result.success)RELAY.finishTurn(data,data.tower.combat.turn);
+
       data.tower.combat.lastAction='capture';
       data.tower.combat.lastEnemyAction=result.aiAction;
       appendTowerHistory(data.tower,`Tour ${data.tower.combat.turn} : ${result.summary}`);
@@ -1908,6 +1928,16 @@
         // La capture ne guérit personne : les PV restent à leur valeur de fin de combat.
         for(const owned of data.waifus)owned.energy=100;
         appendTowerHistory(data.tower,`${classMap.get(captive.classId).name} capturée — niveau ${captive.level}. Aucun butin de combat.`);
+      }else if(outcome==='won'){
+        target.state='won';
+        if(!target.reward){
+          target.reward=REWARDS.combatReward(target.enemy.level,RENAISSANCE.multiplier(data));
+          target.rewardAcknowledged=false;
+          REWARDS.grant(data,target.reward);
+        }
+        for(const owned of data.waifus)owned.energy=100;
+        data.tower.combat.lastMessage+=' Victoire ! '+rewardLine(target.reward)+'.';
+        appendTowerHistory(data.tower,'Butin de combat : '+rewardLine(target.reward));
       }else if(outcome==='lost'){
         const knocked=data.tower.combat.knockedOutIds||(data.tower.combat.knockedOutIds=[]);
         if(!knocked.includes(player.id))knocked.push(player.id);
@@ -1930,6 +1960,10 @@
     });
     if(ok){
       AUDIO.playEffect(outcome==='captured'?'capture':'captureFail');
+      if(outcome==='won'){
+        const victor=STATE.slots.get(STATE.currentId)?.data;
+        AUDIO.playEffect(victorySoundFor(victor?.tower.combat,victor?.waifus.find(w=>w.id===victor.activeWaifuId)));
+      }
       if(feedback?.playerLost>0)AUDIO.playEffect('hit');
       if(outcome==='lost')AUDIO.playEffect('defeat');
       playBattleFeedback(feedback);

@@ -34,11 +34,12 @@
       if(hero.classId==='envouteuse' && (!effect.player.powerGain || effect.player.powerGain.expiresTurn<turn+1) && roll<.70)return 'special';
       if(hero.classId==='mei' && roll<.70)return 'special';
       if(hero.classId==='olivia' && (enemyFx.mirror||enemyFx.mistClone||roll<.42))return 'special';
-      if(hero.classId==='quintina' && hero.hp<hero.maxHp*.85 && roll<.70)return 'special';
+      if(['quintina','sabrina'].includes(hero.classId) && hero.hp<hero.maxHp*.85 && roll<.70)return 'special';
+      if(hero.classId==='tamara' && (!enemyFx.poison||enemyFx.poison.expiresTurn-turn<=1) && roll<.70)return 'special';
       if(hero.classId==='paloma' && roll<.65)return 'special';
       if(hero.classId==='rina' && roll<.65)return 'special';
-      if(hero.classId==='na_eun' && (effect.player.ruptureMark||effect.player.curse||effect.player.siphon||effect.player.swordCons||effect.player.bloodCurse||effect.player.powerLoss||(!effect.player.restoration&&hero.hp<hero.maxHp*.75)) && roll<.78)return 'special';
-      if(hero.classId==='exorciste' && !effect.player.purification && (effect.player.curse || effect.player.siphon || effect.player.swordCons || effect.player.bloodCurse || effect.player.powerLoss || effect.player.ruptureMark) && roll<.88)return 'special';
+      if(hero.classId==='na_eun' && (effect.player.ruptureMark||effect.player.curse||effect.player.siphon||effect.player.swordCons||effect.player.bloodCurse||effect.player.powerLoss||effect.player.poison||(!effect.player.restoration&&hero.hp<hero.maxHp*.75)) && roll<.78)return 'special';
+      if(hero.classId==='exorciste' && !effect.player.purification && (effect.player.curse || effect.player.siphon || effect.player.swordCons || effect.player.bloodCurse || effect.player.powerLoss || effect.player.ruptureMark || effect.player.poison) && roll<.88)return 'special';
     }
     // Défense occasionnelle, plus fréquente quand les PV sont bas.
     const hpRatio = hero.hp / Math.max(1, hero.maxHp);

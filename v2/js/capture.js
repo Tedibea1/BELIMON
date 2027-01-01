@@ -37,11 +37,10 @@
     const turn=combat.resolveTurn(spent,enemy,'idle',bonuses,rng,context);
     // Une tentative ratée occupe la première ligne ; la riposte ennemie
     // débute sur la seconde, comme lors d'une attaque ou d'une défense.
-    const retaliation=turn.summary.split('\n').slice(1).join('\n').trim();
     const reports={player:[`🎯 Capture échouée (${rate} %).`,
       ...turn.reports.player.filter(message=>!message.includes('n’agit pas : temps écoulé.'))],enemy:turn.reports.enemy};
     return {...turn,success:false,chance:rate,reports,
-      summary:`🎯 Capture échouée (${rate} %).${retaliation?'\n'+retaliation:''}`};
+      summary:[reports.player.join(' '),reports.enemy.join(' ')].filter(Boolean).join('\n')};
   }
   window.BellymonCapture=Object.freeze({COST,chance,canAttempt,attempt});
 })();
