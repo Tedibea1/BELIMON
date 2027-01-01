@@ -42,4 +42,5 @@ Depuis la racine :
 - Les tests existants de BELIMON V1 restent sous `tests/tests/` ; le moteur et les assets de V1 ne sont pas modifiés.
 
 ### Revente de potions
+- Deux onglets exclusifs « Acheter » et « Vendre » dans la boutique ; le portefeuille reste visible et l’onglet actif reste ouvert après la transaction. L’achat est affiché à l’ouverture de la boutique.
 - À la boutique de l'étage 1, hors combat, chaque potion affiche son stock et son prix de revente fixe en steaks. Prix d'achat en steaks × 80 %, arrondi à l'entier le plus proche : petite 7, grande 12, suprême 17. Sélectionner la quantité, puis confirmer le total ; aucun gigot crédité et aucun multiplicateur de Renaissance.

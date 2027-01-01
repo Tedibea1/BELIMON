@@ -92,7 +92,7 @@
   const safeText = s => String(s ?? '').replace(/\s+/g,' ').trim();
   const round = v => Math.round(v);
   const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', commandMenu:'main', commandMenuKey:null, selectedHeroId:null, saleMode:false,saleSelection:new Set(), returnFocus:null, confirmAction:null, toastTimer:null,
-    actionBusy:false, shopBusy:false, enemyThinking:false, announcementTimer:null, announcementCallback:null, turnClock:null, liveTickBusy:false, liveTicker:null, healBusy:false, healTicker:null, selectedFoodType:'small',  feedBusy:false, autoNextAt:0, autoTowerNextAt:0, autoTowerBusy:false, autoRewardSeenAt:0, autoStallNotified:false, lastTurnIndicatorKey:null, lastCollectionSignature:null, lastBonusesSignature:null };
+    actionBusy:false, shopBusy:false, shopMode:'buy', enemyThinking:false, announcementTimer:null, announcementCallback:null, turnClock:null, liveTickBusy:false, liveTicker:null, healBusy:false, healTicker:null, selectedFoodType:'small',  feedBusy:false, autoNextAt:0, autoTowerNextAt:0, autoTowerBusy:false, autoRewardSeenAt:0, autoStallNotified:false, lastTurnIndicatorKey:null, lastCollectionSignature:null, lastBonusesSignature:null };
 
   function showToast(message){
     const el=$('toast');el.textContent=message;el.hidden=false;
@@ -596,7 +596,7 @@
     if(pseudo.length<2||pseudo.length>22){createError('Le pseudo doit contenir entre 2 et 22 caractères.');return;}
     if(!STATE.storage){createError('Sauvegarde impossible : le stockage du navigateur est indisponible.');return;}
     const button=$('createForm').querySelector('[type=submit]');button.disabled=true;
-    try{const slot=newSlot(label,pseudo,STATE.chosenClass);await saveSlot(slot);STATE.currentId=slot.id;STATE.activeTab='tour';renderGame();showScreen('play');showToast('Partie créée et sauvegardée !');}
+    try{const slot=newSlot(label,pseudo,STATE.chosenClass);await saveSlot(slot);STATE.currentId=slot.id;STATE.activeTab='tour';STATE.shopMode='buy';renderGame();showScreen('play');showToast('Partie créée et sauvegardée !');}
     catch(e){console.error(e);createError('Impossible de créer la partie. Vérifie le stockage du navigateur.');}
     finally{button.disabled=false;}
   }
@@ -604,6 +604,7 @@
     if (!['tour','waifus','bonus','boutique','hopital','renaissance'].includes(name)) return;
     if(name!=='tour')$('fighterOverlay').hidden=true;
     if(name!=='waifus'&&STATE.saleMode)resetSaleSelection();
+    if(name==='boutique'&&STATE.activeTab!=='boutique')STATE.shopMode='buy';
     STATE.activeTab=name;
     for (const key of ['tour','waifus','bonus','boutique','hopital','renaissance']) {
       const panel=$('pane'+key[0].toUpperCase()+key.slice(1));
@@ -715,6 +716,11 @@
   }
   // Boutique : les six anciennes classes, les combats et les récompenses restent inchangés.
   // Les anciennes sauvegardes sans inventaire de potions sont acceptées sans migration destructive.
+  function selectShopMode(mode){
+    if(mode!=='buy'&&mode!=='sell')return;
+    if(STATE.activeTab!=='boutique'||$('shopWorking').hidden)return;
+    STATE.shopMode=mode;renderShop(STATE.slots.get(STATE.currentId));
+  }
   function renderShop(slot){
     if(!slot)return;
     const data=slot.data,food=data.food;
@@ -726,25 +732,38 @@
     const wallet=$('shopWallet');wallet.replaceChildren(
       mkEl('span','','🥩 Steaks : '+food.small),mkEl('span','','🍖 Gigots : '+food.large)
     );
-    const notice=$('shopPurchaseNotice');
-    notice.classList.toggle('is-locked',fighting);
-    notice.textContent=fighting?'⚔️ Achats et ventes interdits pendant un combat.':
-      '🏪 Achète en steaks ou en gigots et revends uniquement en steaks. Les potions s’utilisent dans la fiche de chaque waifu.';
-    const offers=$('shopOffers');offers.replaceChildren();
+    const selling=STATE.shopMode==='sell';
+    for(const [suffix,active] of [['Buy',!selling],['Sell',selling]]){
+      const tab=$('shop'+suffix+'Tab');tab.classList.toggle('active',active);
+      tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+      $('shop'+suffix+'Pane').hidden=!active;
+    }
+    const buyNotice=$('shopPurchaseNotice'),sellNotice=$('shopSaleNotice');
+    buyNotice.classList.toggle('is-locked',fighting);sellNotice.classList.toggle('is-locked',fighting);
+    buyNotice.textContent=fighting?'⚔️ Achats interdits pendant un combat.':
+      'Achète des potions avec des steaks ou des gigots. Utilise-les ensuite depuis la fiche d’une waifu.';
+    sellNotice.textContent=fighting?'⚔️ Ventes indisponibles pendant un combat.':
+      'Revends tes potions uniquement en steaks. Choisis la quantité et confirme le total.';
+    const buyOffers=$('shopOffers'),sellOffers=$('shopResaleOffers');
+    buyOffers.replaceChildren();sellOffers.replaceChildren();
+    const offers=selling?sellOffers:buyOffers;
     for(const type of SHOP.TYPES){
       const item=SHOP.POTIONS[type];
       const card=mkEl('article','shop-card');
       card.append(mkEl('span','shop-icon',item.icon),mkEl('h4','',item.name),
-        mkEl('strong','shop-heal',`+${item.percent} % des PV max`),
-        mkEl('p','',`Restaure les PV d’une waifu consciente depuis sa fiche.`));
-      const options=mkEl('div','shop-purchase-buttons');
-      for(const foodType of ['small','large']){
-        const price=item[foodType],foodIcon=foodType==='small'?'🥩':'🍖';
-        const btn=mkEl('button','btn subdued',`Acheter · ${price} ${foodIcon}`);
-        btn.type='button';btn.dataset.shopBuy=type;btn.dataset.foodType=foodType;
-        btn.disabled=!canBuy || food[foodType]<price;
-        btn.title=`Coût en XP : ${price*(foodType==='small'?5:25)} XP`;
-        options.append(btn);
+        mkEl('strong','shop-heal',`+${item.percent} % des PV max`));
+      if(!selling){
+        const owned=mkEl('p','shop-stock',`Stock : ${inventory[type]||0}`);owned.dataset.shopBuyStock=type;card.append(owned);
+        const options=mkEl('div','shop-purchase-buttons');
+        for(const foodType of ['small','large']){
+          const price=item[foodType],foodIcon=foodType==='small'?'🥩':'🍖';
+          const btn=mkEl('button','btn subdued',`Acheter · ${price} ${foodIcon}`);
+          btn.type='button';btn.dataset.shopBuy=type;btn.dataset.foodType=foodType;
+          btn.disabled=!canBuy || food[foodType]<price;
+          btn.title=`Coût en XP : ${price*(foodType==='small'?5:25)} XP`;
+          options.append(btn);
+        }
+        card.append(options);offers.append(card);continue;
       }
       const stock=inventory[type]||0,unit=SHOP.salePrice(type);
       const sale=mkEl('div','shop-sale-controls');
@@ -764,7 +783,7 @@
       };
       quantity.addEventListener('input',update);update();
       sale.append(owned,priceInfo,label,sell);
-      card.append(options,sale);offers.append(card);
+      card.append(sale);offers.append(card);
     }
   }
   async function purchasePotion(type,foodType){
@@ -785,7 +804,7 @@
   function requestSellPotion(type){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot||isSaleBusy()||!SHOP.TYPES.includes(type))return;
-    const field=$('shopOffers').querySelector(`[data-shop-quantity="${type}"]`);
+    const field=$('shopResaleOffers').querySelector(`[data-shop-quantity="${type}"]`);
     const quantity=Number(field?.value),price=SHOP.salePrice(type)*quantity;
     try{SHOP.sell(clone(slot.data),type,quantity,price);}
     catch(err){showToast('⚠ Vente impossible : '+err.message);return;}
@@ -2493,7 +2512,7 @@
     if(!$('waifuDetailOverlay').hidden)closeHeroDetail(false);
     STATE.commandMenu='main';STATE.commandMenuKey=null;
     resetSaleSelection();
-    STATE.currentId=id;STATE.activeTab='tour';STATE.selectedShopHeroId=null;showScreen('play');renderGame();
+    STATE.currentId=id;STATE.activeTab='tour';STATE.shopMode='buy';STATE.selectedShopHeroId=null;showScreen('play');renderGame();
     // Reprise d’une ancienne sauvegarde avec coffre encore fermé : même enchaînement automatique.
     if(slot.data.tower.event?.state==='pending' && ['chest','trap'].includes(slot.data.tower.event.type))announceChestThenOpen();
     refreshRecoveredHeroes().catch(e=>console.error('Récupération à l’ouverture :',e));
@@ -2610,9 +2629,18 @@
     $('shortcutReducedBtn').addEventListener('click',()=>requestPaidResume('reduced'));
     $('shortcutRecordBtn').addEventListener('click',()=>requestPaidResume('record'));
     $('renaissanceBtn').addEventListener('click',requestRenaissance);
+    $('shopBuyTab').addEventListener('click',()=>selectShopMode('buy'));
+    $('shopSellTab').addEventListener('click',()=>selectShopMode('sell'));
+    $('shopTabs').addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      const mode=e.key==='Home'?'buy':e.key==='End'?'sell':STATE.shopMode==='buy'?'sell':'buy';
+      selectShopMode(mode);$(mode==='buy'?'shopBuyTab':'shopSellTab').focus();e.preventDefault();
+    });
     $('shopOffers').addEventListener('click',event=>{
       const button=event.target.closest('[data-shop-buy]');
-      if(button)void purchasePotion(button.dataset.shopBuy,button.dataset.foodType);
+      if(button&&!button.disabled)void purchasePotion(button.dataset.shopBuy,button.dataset.foodType);
+    });
+    $('shopResaleOffers').addEventListener('click',event=>{
       const resale=event.target.closest('[data-shop-sell]');
       if(resale&&!resale.disabled)requestSellPotion(resale.dataset.shopSell);
     });

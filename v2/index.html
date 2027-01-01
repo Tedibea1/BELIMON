@@ -268,10 +268,19 @@
                 <button id="shopReturn" class="btn primary" type="button">🏰 Retourner à l’étage 1</button>
               </div>
               <div id="shopWorking">
-                <p class="compact-footnote">Les achats se règlent en steaks OU en gigots. La nourriture dépensée ne pourra plus servir à gagner de l’XP.</p>
+                <div id="shopTabs" class="shop-tabs" role="tablist" aria-label="Acheter ou vendre des potions">
+                  <button id="shopBuyTab" class="arena-tab active" role="tab" aria-selected="true" aria-controls="shopBuyPane" type="button">🛒 Acheter</button>
+                  <button id="shopSellTab" class="arena-tab" role="tab" aria-selected="false" aria-controls="shopSellPane" tabindex="-1" type="button">🥩 Vendre</button>
+                </div>
                 <div id="shopWallet" class="shop-wallet" aria-label="Nourriture disponible"></div>
-                <p id="shopPurchaseNotice" class="shop-notice" role="status"></p>
-                <div id="shopOffers" class="shop-grid" aria-label="Potions en vente"></div>
+                <section id="shopBuyPane" role="tabpanel" aria-labelledby="shopBuyTab">
+                  <p id="shopPurchaseNotice" class="shop-notice" role="status"></p>
+                  <div id="shopOffers" class="shop-grid" aria-label="Potions en vente"></div>
+                </section>
+                <section id="shopSellPane" role="tabpanel" aria-labelledby="shopSellTab" hidden>
+                  <p id="shopSaleNotice" class="shop-notice" role="status"></p>
+                  <div id="shopResaleOffers" class="shop-grid" aria-label="Potions à revendre"></div>
+                </section>
               </div>
             </section>
             <section id="paneHopital" class="game-tab-pane hospital-pane" role="tabpanel" aria-labelledby="tabHopital" hidden>

@@ -88,7 +88,11 @@
 .combat-effect-line .effect-chip.is-passive-power{border-color:#5ba88a;background:#193e37;color:#b9f1d8}
 
 /* V2 potion resale: a separate section beneath the purchase options. */
-.shop-sale-controls{display:flex;flex-direction:column;gap:8px;border-top:1px solid #625974;padding-top:10px;margin-top:3px}
+.shop-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px;background:#161929;border:1px solid #353447;border-radius:14px;margin:0 0 16px}
+.shop-tabs .arena-tab{border-radius:10px;font-size:15px;padding:12px 8px;min-height:44px}
+.shop-pane .shop-wallet{margin:0 0 16px}
+.shop-sale-controls{display:flex;flex-direction:column;gap:9px;margin-top:auto}
+@media(max-width:500px){.shop-tabs .arena-tab{font-size:14px}.shop-pane .shop-wallet>span{padding:8px 7px;font-size:12px}}
 .shop-sale-controls .shop-stock{font-weight:800;color:#ffe4b0}
 .shop-sale-controls .shop-sale-price{color:#d8cab5}
 .shop-sale-quantity{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#e9d9ed}

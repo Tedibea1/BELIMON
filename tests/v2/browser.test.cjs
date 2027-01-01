@@ -395,6 +395,13 @@ test('potion resale uses only steaks, displays stock and batch price, cancels an
   const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Potions test';fixture.data.food={small:12,large:4};fixture.data.potions={petite:5,grande:3,supreme:0};fixture.data.renaissances=8;
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Potions test'}).locator('.save-controls button').first().click();await p.locator('#tabBoutique').click();
   const read=async()=> (await saves(p,db2)).find(x=>x.label==='Potions test (import)');
+  assert.equal(await p.locator('#shopBuyTab').getAttribute('aria-selected'),'true');
+  assert.equal(await p.locator('#shopBuyPane').isVisible(),true);assert.equal(await p.locator('#shopSellPane').isVisible(),false);
+  assert.equal(await p.locator('[data-shop-buy=petite][data-food-type=small]').isVisible(),true);
+  assert.equal(await p.locator('[data-shop-sell=petite]').isVisible(),false);
+  await p.locator('#shopSellTab').click();assert.equal(await p.locator('#shopSellTab').getAttribute('aria-selected'),'true');
+  assert.equal(await p.locator('#shopBuyPane').isVisible(),false);assert.equal(await p.locator('#shopSellPane').isVisible(),true);
+  assert.equal(await p.locator('[data-shop-buy=petite][data-food-type=small]').isVisible(),false);
   const btn=p.locator('[data-shop-sell=petite]'),qty=p.locator('[data-shop-quantity=petite]');
   assert.match(await btn.innerText(),/7 steaks/);
   assert.equal(await p.locator('[data-shop-sell=supreme]').isDisabled(),true);
@@ -407,7 +414,16 @@ test('potion resale uses only steaks, displays stock and batch price, cancels an
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
   await p.setViewportSize({width:1280,height:900});await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
   assert.match(await p.locator('[data-shop-sell=grande]').innerText(),/Sell.*12 steaks/);
+  assert.match(await p.locator('#shopSellTab').innerText(),/Sell/);
+  await p.locator('#shopSellTab').press('ArrowLeft');assert.equal(await p.locator('#shopBuyTab').getAttribute('aria-selected'),'true');
+  await p.locator('[data-shop-buy=petite][data-food-type=large]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-shop-buy-stock=petite]')?.textContent.includes('3'));
+  assert.equal(await p.locator('#shopBuyPane').isVisible(),true);
+  assert.deepEqual((await read()).data.food,{small:33,large:1});assert.equal((await read()).data.potions.petite,3);
+  await p.locator('#shopSellTab').click();assert.match(await p.locator('[data-shop-stock=petite]').innerText(),/3/);
+  await p.locator('#tabWaifus').click();await p.locator('#tabBoutique').click();
+  assert.equal(await p.locator('#shopBuyTab').getAttribute('aria-selected'),'true');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Potions test'}).locator('.save-controls button').first().click();
-  assert.deepEqual((await read()).data.food,{small:33,large:4});assert.equal((await read()).data.potions.petite,2);assert.deepEqual(errors,[]);
+  assert.deepEqual((await read()).data.food,{small:33,large:1});assert.equal((await read()).data.potions.petite,3);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
