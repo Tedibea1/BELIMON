@@ -35,6 +35,21 @@
     inventory[type]+=1;
     return {item,foodType,price,owned:inventory[type]};
   }
+  function salePrice(type){return Math.round(potion(type).small*0.8);}
+  function sell(data,type,quantity,expectedPrice){
+    const item=potion(type),unit=salePrice(type),price=unit*quantity;
+    if(data?.tower?.floor!==1)throw Error('La revente est disponible uniquement à l’étage 1.');
+    if(inCombat(data))throw Error('Ventes indisponibles pendant un combat.');
+    if(!Number.isSafeInteger(quantity)||quantity<1||!Number.isSafeInteger(price)||expectedPrice!==price)
+      throw Error('Quantité ou prix de revente invalide.');
+    const inventory=data.potions;
+    if(!validInventory(inventory)||inventory[type]<quantity)throw Error('Stock de potions insuffisant.');
+    if(!data.food||!isCount(data.food.small)||!Number.isSafeInteger(data.food.small+price))
+      throw Error('Stock de steaks invalide ou plein.');
+    inventory[type]-=quantity;
+    data.food.small+=price;
+    return {item,quantity,price,owned:inventory[type]};
+  }
   function eligible(data,heroId){
     if(inCombat(data))return false;
     const hero=data?.waifus?.find(h=>h.id===heroId);
@@ -54,5 +69,5 @@
     inventory[type]-=1;
     return {item,heroId,healed:hero.hp-before,after:hero.hp,maxHp:hero.maxHp};
   }
-  window.BellymonShop=Object.freeze({POTIONS,TYPES,empty,ensure,validInventory,inCombat,buy,eligible,use});
+  window.BellymonShop=Object.freeze({POTIONS,TYPES,empty,ensure,validInventory,inCombat,buy,salePrice,sell,eligible,use});
 })();

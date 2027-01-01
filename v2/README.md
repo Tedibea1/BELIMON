@@ -40,3 +40,6 @@ Depuis la racine :
 - `node tests/v2/progression.test.cjs` : XP, six profils, plafonds, inventaire et butin.
 - `CHROMIUM_PATH=/path/to/chromium node --test tests/v2/browser.test.cjs` : navigateur réel avec Playwright, test mobile et bureau, montée de niveau, langue, isolation de parties, victoire, butin et capture après l'étage 100.
 - Les tests existants de BELIMON V1 restent sous `tests/tests/` ; le moteur et les assets de V1 ne sont pas modifiés.
+
+### Revente de potions
+- À la boutique de l'étage 1, hors combat, chaque potion affiche son stock et son prix de revente fixe en steaks. Prix d'achat en steaks × 80 %, arrondi à l'entier le plus proche : petite 7, grande 12, suprême 17. Sélectionner la quantité, puis confirmer le total ; aucun gigot crédité et aucun multiplicateur de Renaissance.

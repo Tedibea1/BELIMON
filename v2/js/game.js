@@ -722,14 +722,14 @@
     $('shopLocked').hidden=!locked;
     $('shopWorking').hidden=locked;
     if(locked)return;
-    const fighting=SHOP.inCombat(data),canBuy=!fighting && !STATE.actionBusy && !STATE.shopBusy;
+    const fighting=SHOP.inCombat(data),canBuy=!fighting && !isSaleBusy(),inventory=data.potions||SHOP.empty();
     const wallet=$('shopWallet');wallet.replaceChildren(
       mkEl('span','','🥩 Steaks : '+food.small),mkEl('span','','🍖 Gigots : '+food.large)
     );
     const notice=$('shopPurchaseNotice');
     notice.classList.toggle('is-locked',fighting);
-    notice.textContent=fighting?'⚔️ Achats interdits pendant un combat.':
-      '🏪 Boutique ouverte : achète des potions avec des steaks OU des gigots. Les potions s’utilisent dans la fiche de chaque waifu.';
+    notice.textContent=fighting?'⚔️ Achats et ventes interdits pendant un combat.':
+      '🏪 Achète en steaks ou en gigots et revends uniquement en steaks. Les potions s’utilisent dans la fiche de chaque waifu.';
     const offers=$('shopOffers');offers.replaceChildren();
     for(const type of SHOP.TYPES){
       const item=SHOP.POTIONS[type];
@@ -746,7 +746,25 @@
         btn.title=`Coût en XP : ${price*(foodType==='small'?5:25)} XP`;
         options.append(btn);
       }
-      card.append(options);offers.append(card);
+      const stock=inventory[type]||0,unit=SHOP.salePrice(type);
+      const sale=mkEl('div','shop-sale-controls');
+      const owned=mkEl('p','shop-stock',`Stock : ${stock}`);owned.dataset.shopStock=type;
+      const priceInfo=mkEl('p','shop-sale-price',`Revente : ${unit} steaks / potion`);
+      const label=mkEl('label','shop-sale-quantity','Quantité');
+      const quantity=mkEl('input','shop-sale-input');quantity.type='number';quantity.inputMode='numeric';
+      quantity.min='1';quantity.max=String(stock);quantity.step='1';quantity.value=stock?'1':'0';
+      quantity.dataset.shopQuantity=type;quantity.disabled=!canBuy||!stock;
+      label.append(quantity);
+      const sell=mkEl('button','btn subdued');sell.type='button';sell.dataset.shopSell=type;
+      const update=()=>{
+        const count=Number(quantity.value),total=count*unit;
+        const valid=Number.isSafeInteger(count)&&count>=1&&count<=stock&&Number.isSafeInteger(total)&&Number.isSafeInteger(food.small+total);
+        sell.textContent=`🥩 Vendre · ${valid?total:unit} steaks`;
+        sell.disabled=!canBuy||!valid;
+      };
+      quantity.addEventListener('input',update);update();
+      sale.append(owned,priceInfo,label,sell);
+      card.append(options,sale);offers.append(card);
     }
   }
   async function purchasePotion(type,foodType){
@@ -763,6 +781,27 @@
       showToast(`🧪 ${result.item.name} achetée pour ${result.price} ${foodType==='small'?'steaks':'gigots'} !`);
     }catch(err){console.error('Boutique (achat) :',err);showToast('⚠ Achat impossible : '+err.message);}
     finally{STATE.shopBusy=false;const current=STATE.slots.get(STATE.currentId);if(current&&STATE.activeTab==='boutique')renderShop(current);}
+  }
+  function requestSellPotion(type){
+    const slot=STATE.slots.get(STATE.currentId);
+    if(!slot||isSaleBusy()||!SHOP.TYPES.includes(type))return;
+    const field=$('shopOffers').querySelector(`[data-shop-quantity="${type}"]`);
+    const quantity=Number(field?.value),price=SHOP.salePrice(type)*quantity;
+    try{SHOP.sell(clone(slot.data),type,quantity,price);}
+    catch(err){showToast('⚠ Vente impossible : '+err.message);return;}
+    openConfirm('Vendre des potions ?',`Vendre ${quantity} × ${SHOP.POTIONS[type].name} pour ${price} steaks ?`,async()=>{
+      const current=STATE.slots.get(STATE.currentId);
+      if(!current||current.id!==slot.id||isSaleBusy())return;
+      STATE.shopBusy=true;
+      try{
+        const updated=clone(current),result=SHOP.sell(updated.data,type,quantity,price);
+        updated.updatedAt=nowISO();updated.data.lastSavedAt=updated.updatedAt;
+        await saveSlot(updated);AUDIO.playEffect('ui');renderGame();
+        showToast(`🥩 Vente réussie : +${result.price} steaks.`);
+      }catch(err){console.error('Boutique (vente) :',err);showToast('⚠ Vente impossible : '+err.message);}
+      finally{STATE.shopBusy=false;const latest=STATE.slots.get(STATE.currentId);if(latest&&STATE.activeTab==='boutique')renderShop(latest);}
+    });
+    $('confirmAccept').textContent=`Vendre · ${price} steaks`;
   }
   async function usePotion(type,heroId){
     const slot=STATE.slots.get(STATE.currentId);
@@ -2574,6 +2613,8 @@
     $('shopOffers').addEventListener('click',event=>{
       const button=event.target.closest('[data-shop-buy]');
       if(button)void purchasePotion(button.dataset.shopBuy,button.dataset.foodType);
+      const resale=event.target.closest('[data-shop-sell]');
+      if(resale&&!resale.disabled)requestSellPotion(resale.dataset.shopSell);
     });
     $('shopReturn').addEventListener('click',requestQuitTower);
     $('hospitalPatients').addEventListener('click',event=>{

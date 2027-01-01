@@ -386,3 +386,28 @@ test('Paloma and Quintina show live passive skill damage bonus, actual used bonu
   assert.match(await badge.innerText(),/Ravenous Hunger/);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('potion resale uses only steaks, displays stock and batch price, cancels and persists',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Potions source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Potions test';fixture.data.food={small:12,large:4};fixture.data.potions={petite:5,grande:3,supreme:0};fixture.data.renaissances=8;
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Potions test'}).locator('.save-controls button').first().click();await p.locator('#tabBoutique').click();
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Potions test (import)');
+  const btn=p.locator('[data-shop-sell=petite]'),qty=p.locator('[data-shop-quantity=petite]');
+  assert.match(await btn.innerText(),/7 steaks/);
+  assert.equal(await p.locator('[data-shop-sell=supreme]').isDisabled(),true);
+  await qty.fill('3');assert.match(await btn.innerText(),/21 steaks/);
+  await qty.fill('6');assert.equal(await btn.isDisabled(),true);
+  await qty.fill('3');await btn.click();assert.match(await p.locator('#confirmMessage').innerText(),/21 steaks/);
+  await p.locator('#confirmCancel').click();assert.equal((await read()).data.potions.petite,5);
+  await btn.click();await p.locator('#confirmAccept').click();await p.waitForFunction(()=>document.querySelector('[data-shop-stock=petite]')?.textContent.includes('2'));
+  let slot=await read();assert.deepEqual(slot.data.food,{small:33,large:4});assert.equal(slot.data.potions.petite,2);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+  await p.setViewportSize({width:1280,height:900});await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');
+  assert.match(await p.locator('[data-shop-sell=grande]').innerText(),/Sell.*12 steaks/);
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Potions test'}).locator('.save-controls button').first().click();
+  assert.deepEqual((await read()).data.food,{small:33,large:4});assert.equal((await read()).data.potions.petite,2);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});

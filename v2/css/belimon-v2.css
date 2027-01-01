@@ -86,3 +86,11 @@
 
 /* Bonus de dégâts intrinsèque aux PV : distinct des effets temporaires. */
 .combat-effect-line .effect-chip.is-passive-power{border-color:#5ba88a;background:#193e37;color:#b9f1d8}
+
+/* V2 potion resale: a separate section beneath the purchase options. */
+.shop-sale-controls{display:flex;flex-direction:column;gap:8px;border-top:1px solid #625974;padding-top:10px;margin-top:3px}
+.shop-sale-controls .shop-stock{font-weight:800;color:#ffe4b0}
+.shop-sale-controls .shop-sale-price{color:#d8cab5}
+.shop-sale-quantity{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#e9d9ed}
+.shop-sale-input{width:85px;min-width:0;background:#171a2b;border:1px solid #72627e;color:#faf6fe;border-radius:8px;padding:8px;font:inherit}
+.shop-sale-controls .btn{font-size:12px;white-space:normal;padding:9px 6px}
