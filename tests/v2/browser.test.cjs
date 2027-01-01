@@ -761,3 +761,21 @@ test('Johanna approved idle is playable on PC and phone and preserves its still 
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('Iris approved idle is playable on PC and phone and preserves its still portrait',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:960,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Iris source','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Iris idle';
+  Object.assign(fixture.data.waifus[0],{classId:'nemesis',stats:{force:12,rapidite:6,constitution:18},maxHp:96,hp:96});
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',classId:'tamara',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60,towerStatBonus:0}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Iris idle'}).locator('.save-controls button').first().click();
+  const active=p.locator('#activePortrait'),video=p.locator('#activePortraitIdle');await active.scrollIntoViewIfNeeded();
+  await video.waitFor({state:'visible',timeout:10000});assert.match(await video.getAttribute('src'),/nemesis-idle\.mp4/);assert.match(await active.getAttribute('src'),/nemesis\.png/);
+  await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
+  await p.setViewportSize({width:390,height:844});await active.scrollIntoViewIfNeeded();await video.waitFor({state:'visible',timeout:10000});
+  assert.equal(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline),true);
+  await p.emulateMedia({reducedMotion:'reduce'});await video.waitFor({state:'hidden'});assert.equal(await video.evaluate(v=>v.paused),true);assert.ok(await active.isVisible());
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
