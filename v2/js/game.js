@@ -18,9 +18,11 @@
   const AUDIO = window.BellymonAudio;
   const MOTION = window.BellymonMotion;
   const HOSPITAL = window.BellymonHospital;
+  const SALE = window.BellymonWaifuSale;
   const SHOP = window.BellymonShop;
   const SHORTCUTS = window.BellymonShortcuts;
   if(!COMBAT||!RELAY)throw Error('Le moteur de combat est introuvable.');
+  if(!SALE)throw Error('Le module de vente de waifus est introuvable.');
   if(!REWARDS)throw Error('Le module de butin V5 est introuvable.');
   if(!RENAISSANCE)throw Error('Le module Renaissance est introuvable.');
   if(!CAPTURE)throw Error('Le module de capture V6 est introuvable.');
@@ -89,7 +91,7 @@
   const nowISO = () => new Date().toISOString();
   const safeText = s => String(s ?? '').replace(/\s+/g,' ').trim();
   const round = v => Math.round(v);
-  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', commandMenu:'main', commandMenuKey:null, selectedHeroId:null, returnFocus:null, confirmAction:null, toastTimer:null,
+  const STATE = { storage: null, slots: new Map(), currentId: null, screen:'home', guideReturnScreen:'home', chosenClass:'epeiste', activeTab:'tour', commandMenu:'main', commandMenuKey:null, selectedHeroId:null, saleMode:false,saleSelection:new Set(), returnFocus:null, confirmAction:null, toastTimer:null,
     actionBusy:false, shopBusy:false, enemyThinking:false, announcementTimer:null, announcementCallback:null, turnClock:null, liveTickBusy:false, liveTicker:null, healBusy:false, healTicker:null, selectedFoodType:'small',  feedBusy:false, autoNextAt:0, autoTowerNextAt:0, autoTowerBusy:false, autoRewardSeenAt:0, autoStallNotified:false, lastTurnIndicatorKey:null, lastCollectionSignature:null, lastBonusesSignature:null };
 
   function showToast(message){
@@ -545,6 +547,7 @@
   function showScreen(name){
     $('fighterOverlay').hidden=true;
     STATE.screen=name;
+    if(name!=='play')resetSaleSelection();
     document.body.dataset.belimonScreen=name;
     if(name!=='play')$('relayOverlay').hidden=true;
     for(const key of ['home','menu','create','play','guide'])$(key+'Screen').hidden=key!==name;
@@ -600,6 +603,7 @@
   function openTab(name){
     if (!['tour','waifus','bonus','boutique','hopital','renaissance'].includes(name)) return;
     if(name!=='tour')$('fighterOverlay').hidden=true;
+    if(name!=='waifus'&&STATE.saleMode)resetSaleSelection();
     STATE.activeTab=name;
     for (const key of ['tour','waifus','bonus','boutique','hopital','renaissance']) {
       const panel=$('pane'+key[0].toUpperCase()+key.slice(1));
@@ -609,6 +613,7 @@
       tab.setAttribute('aria-selected',String(key===name));
       tab.tabIndex=key===name?0:-1;
     }
+    if(name==='waifus')paintSaleSelection(STATE.slots.get(STATE.currentId));
     if(name==='hopital')renderHospital(STATE.slots.get(STATE.currentId));
     if(name==='boutique')renderShop(STATE.slots.get(STATE.currentId));
     if(name==='renaissance')renderRenaissance(STATE.slots.get(STATE.currentId));
@@ -640,9 +645,63 @@
         if(hero.injuredUntil>0){label.dataset.injuryUntil=String(hero.injuredUntil);label.textContent=`🤕 ${injurySeconds(hero)} s`;}
         card.append(label);card.classList.add('is-injured');
       }
-      card.addEventListener('click',()=>openHeroDetail(hero.id));
+      const chip=mkEl('span','owned-sale-chip');chip.hidden=true;card.append(chip);
+      card.addEventListener('click',()=>STATE.saleMode?toggleWaifuForSale(hero.id):openHeroDetail(hero.id));
       owned.append(card);
     }
+    paintSaleSelection(slot);
+  }
+  function isSaleBusy(){return STATE.actionBusy||STATE.feedBusy||STATE.shopBusy||STATE.autoTowerBusy||STATE.enemyThinking;}
+  function resetSaleSelection(){
+    STATE.saleMode=false;STATE.saleSelection.clear();
+  }
+  function paintSaleSelection(slot){
+    const toggle=$('saleModeBtn'),controls=$('saleBatchControls'),button=$('saleBatchBtn'),help=$('saleSelectionHint'),owned=$('ownedGrid');
+    const data=slot?.data,canChoose=!!data&&data.waifus.length>1&&!SHOP.inCombat(data);
+    if(!canChoose)resetSaleSelection();
+    const byId=new Map((data?.waifus||[]).map(hero=>[hero.id,hero]));
+    for(const id of STATE.saleSelection)if(!byId.has(id))STATE.saleSelection.delete(id);
+    toggle.disabled=!canChoose||isSaleBusy();
+    toggle.title=!canChoose?(data?.waifus.length<2?'Tu dois conserver au moins une waifu.':'Vente indisponible pendant un combat.'):'Sélectionner plusieurs waifus à vendre';
+    toggle.textContent=STATE.saleMode?'✕ Annuler':'☑ Sélectionner';
+    toggle.setAttribute('aria-pressed',String(STATE.saleMode));
+    owned.classList.toggle('is-sale-mode',STATE.saleMode);controls.hidden=!STATE.saleMode;
+    toggle.parentElement.classList.toggle('is-selecting',STATE.saleMode);
+    $('collectionHelp').textContent=STATE.saleMode?'Touchez les cartes à vendre pour les sélectionner.':'Touchez une carte pour voir sa fiche et son illustration.';
+    if(STATE.saleMode&&data){
+      const ids=[...STATE.saleSelection],offer=SALE.plan(data,ids);
+      $('saleSelectionCount').textContent=ids.length===1?'1 waifu sélectionnée':`${ids.length} waifus sélectionnées`;
+      button.textContent=`🥩 Vendre · ${offer.price} steaks`;
+      button.disabled=!offer.allowed||isSaleBusy();
+      help.textContent=offer.allowed?'Prix fixe : 5 steaks par niveau.':offer.reason;
+      help.hidden=false;
+    }else{button.disabled=true;help.hidden=true;}
+    for(const card of owned.querySelectorAll('[data-hero-id]')){
+      const hero=byId.get(card.dataset.heroId);if(!hero)continue;
+      const chosen=STATE.saleMode&&STATE.saleSelection.has(hero.id),chip=card.querySelector('.owned-sale-chip');
+      const cls=classMap.get(hero.classId);
+      card.classList.toggle('is-sale-selected',chosen);
+      if(STATE.saleMode)card.setAttribute('aria-pressed',String(chosen));else card.removeAttribute('aria-pressed');
+      card.setAttribute('aria-label',`${heroName(hero)}, ${cls.role}, niveau ${hero.level}${hero.id===data.activeWaifuId?', combattante active':''}. ${STATE.saleMode?'Sélectionner pour la vente':'Voir sa fiche'}`);
+      chip.hidden=!STATE.saleMode;
+      if(STATE.saleMode)chip.textContent=`${chosen?'✓':'☐'} ${SALE.price(hero.level)} steaks`;
+    }
+  }
+  function toggleSaleMode(){
+    const slot=STATE.slots.get(STATE.currentId);
+    if(!slot||isSaleBusy()||$('saleModeBtn').disabled)return;
+    if(STATE.saleMode)resetSaleSelection();else STATE.saleMode=true;
+    paintSaleSelection(slot);
+  }
+  function toggleWaifuForSale(id){
+    const slot=STATE.slots.get(STATE.currentId);if(!slot||!STATE.saleMode||isSaleBusy())return;
+    if(STATE.saleSelection.has(id))STATE.saleSelection.delete(id);
+    else {
+      const offer=SALE.plan(slot.data,id);
+      if(!offer.allowed){showToast(offer.reason);return;}
+      STATE.saleSelection.add(id);
+    }
+    paintSaleSelection(slot);
   }
   function paintHospitalTimers(){
     for(const node of document.querySelectorAll('[data-hospital-ready]')){
@@ -2152,12 +2211,17 @@
     const pendingInjury=hero.injuredUntil>0;
     $('detailSelect').disabled=inFight || pendingInjury || hero.hp<=0 || hero.id===slot.data.activeWaifuId;
     $('detailSelect').textContent=inFight?'🔒 Combat en cours':pendingInjury?`🏥 ${injurySeconds(hero)} s de soins`:hero.hp<=0?'💀 KO — Hôpital':hero.id===slot.data.activeWaifuId?'✓ Déjà active':'✓ Sélectionner';
-    $('detailDelete').disabled=slot.data.waifus.length<2 || ['fighting','awaiting_switch'].includes(slot.data.tower.event?.state) || (slot.data.tower.event?.state==='captured' && slot.data.tower.event.capturedWaifuId===hero.id) || STATE.actionBusy;
-    $('detailDelete').title=slot.data.waifus.length<2?'Impossible de supprimer ta dernière waifu':$('detailDelete').disabled?'Indisponible pendant cet événement':'Supprimer définitivement cette waifu';
+    paintDetailSale(slot,hero);
     const target=EVOLUTION.xpToNext(hero.level);
     $('detailEvolutionText').textContent=target?`${hero.xp} / ${target}`:'NIVEAU MAXIMUM';
     $('detailEvolutionFill').style.width=target?`${Math.min(100,Math.round(hero.xp/target*100))}%`:'100%';
     updateFeedingForm(slot,hero);
+  }
+  function paintDetailSale(slot,hero){
+    const sale=SALE.plan(slot.data,hero.id);
+    $('detailSell').disabled=!sale.allowed||isSaleBusy();
+    $('detailSell').textContent=`🥩 Vendre · ${SALE.price(hero.level)} steaks`;
+    $('detailSell').title=sale.allowed?'Vendre définitivement cette waifu':sale.reason;
   }
   function updateFeedingForm(slot,hero){
     const food=slot.data.food, selected=STATE.selectedFoodType;
@@ -2214,7 +2278,7 @@
   function refreshFeedForm(){
     const slot=STATE.slots.get(STATE.currentId);
     const hero=slot?.data.waifus.find(w=>w.id===STATE.selectedHeroId);
-    if(hero && !$('waifuDetailOverlay').hidden)updateFeedingForm(slot,hero);
+    if(hero && !$('waifuDetailOverlay').hidden){updateFeedingForm(slot,hero);paintDetailSale(slot,hero);}
   }
   function chooseFood(type){
     if(!['small','large',...SHOP.TYPES].includes(type))return;
@@ -2353,39 +2417,29 @@
     }catch(err){console.error('Renommage :',err);showToast('⚠ Renommage non enregistré : '+err.message);}
     finally{$('renameHeroSave').disabled=false;}
   }
-  function requestDeleteHero(){
+  function requestSellHeroes(ids){
     const slot=STATE.slots.get(STATE.currentId);
-    const chosen=STATE.selectedHeroId;
-    const hero=slot?.data.waifus.find(h=>h.id===chosen);
-    if(!hero || STATE.actionBusy || STATE.feedBusy)return;
-    const ev=slot.data.tower.event;
-    if(slot.data.waifus.length===1){showToast('Impossible de supprimer ta dernière waifu.');return;}
-    if(['fighting','awaiting_switch'].includes(ev?.state)){
-      showToast('Impossible de supprimer une waifu pendant un combat.');return;
-    }
-    if(ev?.state==='captured' && ev.capturedWaifuId===chosen){
-      showToast('Confirme d’abord la capture avant de supprimer cette waifu.');return;
-    }
-    openConfirm('Supprimer cette waifu ?',`« ${heroName(hero)} » (niveau ${hero.level}) sera définitivement supprimée de ta collection. Cette action est irréversible.`,async()=>{
-      const live=STATE.slots.get(STATE.currentId);
-      if(!live || live.id!==slot.id || live.data.waifus.length<2 || !live.data.waifus.some(h=>h.id===chosen))return;
-      if(['fighting','awaiting_switch'].includes(live.data.tower.event?.state))return;
-      const updated=clone(live);
-      HOSPITAL.remove(updated.data,chosen);
-      updated.data.waifus=updated.data.waifus.filter(h=>h.id!==chosen);
-      // Si la combattante active est supprimée, on désigne une survivante
-      // disponible, de niveau le plus élevé. Aucune waifu n'est inventée.
-      if(updated.data.activeWaifuId===chosen){
-        const sorted=leveledHeroes(updated.data.waifus);
-        updated.data.activeWaifuId=(sorted.find(h=>heroAvailable(h,updated.data.tower))||sorted[0]).id;
+    if(!slot||isSaleBusy())return;
+    const offer=SALE.plan(slot.data,ids);
+    if(!offer.allowed){showToast(offer.reason);return;}
+    const names=offer.ids.map(id=>heroName(slot.data.waifus.find(h=>h.id===id)));
+    const single=offer.ids.length===1;
+    const title=single?'Vendre cette waifu ?':'Vendre les waifus sélectionnées ?';
+    const message=single?`« ${names[0]} » sera définitivement retirée de ta collection. Tu recevras ${offer.price} steaks. Cette action est irréversible.`
+      :`${offer.ids.length} waifus sélectionnées seront définitivement retirées de ta collection. Tu recevras ${offer.price} steaks. Cette action est irréversible.`;
+    openConfirm(title,message,async()=>{
+      const current=STATE.slots.get(STATE.currentId);
+      if(!current||current.id!==slot.id||isSaleBusy())return;
+      const liveOffer=SALE.plan(current.data,offer.ids);
+      if(!liveOffer.allowed){showToast(liveOffer.reason);return;}
+      if(liveOffer.price!==offer.price){showToast('Le prix de vente a changé. Vérifie la sélection.');return;}
+      const ok=await commitBattle(data=>SALE.apply(data,offer.ids,offer.price));
+      if(ok){
+        resetSaleSelection();closeHeroDetail(false);renderGame();
+        $('tabWaifus').focus();showToast(`🥩 Vente réussie : +${offer.price} steaks.`);
       }
-      updated.updatedAt=nowISO();updated.data.lastSavedAt=updated.updatedAt;
-      try{
-        await saveSlot(updated);
-        closeHeroDetail(false);renderGame();showToast('🗑️ Waifu supprimée de la collection.');
-      }catch(err){console.error('Suppression de waifu :',err);showToast('⚠ Suppression impossible : '+err.message);}
     });
-    $('confirmAccept').textContent='Supprimer la waifu';
+    $('confirmAccept').textContent=`Vendre · ${offer.price} steaks`;
   }
   function loadGame(id){
     if(!STATE.slots.has(id)){showToast('Partie introuvable.');renderSaveList();return;}
@@ -2397,6 +2451,7 @@
 
     if(!$('waifuDetailOverlay').hidden)closeHeroDetail(false);
     STATE.commandMenu='main';STATE.commandMenuKey=null;
+    resetSaleSelection();
     STATE.currentId=id;STATE.activeTab='tour';STATE.selectedShopHeroId=null;showScreen('play');renderGame();
     // Reprise d’une ancienne sauvegarde avec coffre encore fermé : même enchaînement automatique.
     if(slot.data.tower.event?.state==='pending' && ['chest','trap'].includes(slot.data.tower.event.type))announceChestThenOpen();
@@ -2553,7 +2608,9 @@
     $('detailView').addEventListener('click',viewLargeHero);
     $('detailSelect').addEventListener('click',selectHero);
     $('detailRename').addEventListener('click',openRenameHero);
-    $('detailDelete').addEventListener('click',requestDeleteHero);
+    $('detailSell').addEventListener('click',()=>requestSellHeroes([STATE.selectedHeroId]));
+    $('saleModeBtn').addEventListener('click',toggleSaleMode);
+    $('saleBatchBtn').addEventListener('click',()=>requestSellHeroes([...STATE.saleSelection]));
     $('renameHeroForm').addEventListener('submit',commitRenameHero);
     $('renameHeroCancel').addEventListener('click',closeRenameHero);
     $('renameHeroOverlay').addEventListener('click',e=>{if(e.target===$('renameHeroOverlay'))closeRenameHero();});

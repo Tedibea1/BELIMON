@@ -68,3 +68,18 @@
 @media(max-width:1120px){#desktopTurnReports{display:none!important}}
 #resultTurnReport{margin-bottom:14px}
 @media(max-width:720px){.turn-report{margin-top:11px;gap:8px}.turn-card{padding:10px 11px}.turn-lines{font-size:13px}.turn-action{font-size:14px}.turn-card-header h4,.turn-card-header .actor-name{font-size:12px}}
+
+/* Vente de personnages : mode sélection dans la collection + bouton sur la fiche. */
+.collection-sale-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;border:1px solid #364860;border-radius:12px;background:#141f31}
+.collection-sale-toolbar.is-selecting{position:sticky;top:8px;z-index:5;box-shadow:0 6px 16px #09111ec2}
+.collection-sale-toolbar [hidden],.owned-sale-chip[hidden]{display:none!important}
+.sale-batch-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+.sale-selection-count{font-size:12px;color:#cbd6e8}
+#saleSelectionHint{margin:0;flex-basis:100%}
+#saleModeBtn[aria-pressed="true"]{border-color:#80cee2;color:#b8f1ff}
+#ownedGrid.is-sale-mode .owned-card{position:relative}
+#ownedGrid.is-sale-mode .owned-card.is-sale-selected{border-color:#6ed4df;box-shadow:inset 0 0 0 2px #6ed4df;background:linear-gradient(160deg,#203f4b,#152633)}
+.owned-sale-chip{display:block;border:1px solid #53697e;border-radius:8px;background:#111b2c;color:#f3ddae;margin-top:8px;padding:7px 4px;font-size:12px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.is-sale-selected .owned-sale-chip{border-color:#6ed4df;background:#173643;color:#bdf5f6}
+#detailSell{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:500px){.collection-sale-toolbar{padding:8px}.sale-batch-controls{justify-content:space-between;flex-basis:100%}.collection-sale-toolbar .btn{font-size:12px;padding:9px 10px}.owned-sale-chip{font-size:11px}}

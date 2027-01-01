@@ -44,6 +44,7 @@
   <script defer src="js/traps.js"></script>
   <script defer src="js/combat.js?v=foodskills1"></script>
   <script defer src="js/hospital.js"></script>
+  <script defer src="js/waifu-sale.js"></script>
   <script defer src="js/shop.js"></script>
   <script defer src="js/rewards.js?v=renaissance1"></script>
   <script defer src="js/capture.js"></script>
@@ -244,8 +245,16 @@
 
             <section id="paneWaifus" class="game-tab-pane collection-pane" role="tabpanel" aria-labelledby="tabWaifus" hidden>
               <div class="tab-panel-heading"><div><span class="overline">TA COLLECTION</span><h3>Mes waifus</h3><small class="collection-sort-note">Combattante active en premier · autres par niveau décroissant</small></div><span class="pill" id="collectionCount">1 WAIFU</span></div>
+              <div class="collection-sale-toolbar" aria-label="Vente des waifus">
+                <button id="saleModeBtn" class="btn subdued" type="button" aria-pressed="false">☑ Sélectionner</button>
+                <div id="saleBatchControls" class="sale-batch-controls" hidden>
+                  <span id="saleSelectionCount" class="sale-selection-count">0 waifu sélectionnée</span>
+                  <button id="saleBatchBtn" class="btn primary" type="button" disabled>🥩 Vendre · 0 steaks</button>
+                </div>
+                <p id="saleSelectionHint" class="compact-footnote" role="status" hidden></p>
+              </div>
               <div id="ownedGrid" class="owned-grid" aria-label="Waifus possédées"></div>
-              <p class="compact-footnote">Touchez une carte pour voir sa fiche et son illustration.</p>
+              <p id="collectionHelp" class="compact-footnote">Touchez une carte pour voir sa fiche et son illustration.</p>
             </section>
 
             <section id="paneBonus" class="game-tab-pane bonuses-pane" role="tabpanel" aria-labelledby="tabBonus" hidden>
@@ -407,7 +416,7 @@
         </div>
       </div>
       <div class="evolution-progress"><div class="evolution-progress-label"><span>✨ Expérience</span><strong id="detailEvolutionText">0 / 100</strong></div><div class="meter evolution-meter"><span id="detailEvolutionFill" class="meter-fill evolution-fill"></span></div></div>
-      <div class="detail-actions"><button type="button" class="btn primary" id="detailView">👁 Voir en grand</button><button type="button" class="btn subdued" id="detailSelect">✓ Sélectionner</button><button type="button" class="btn subdued" id="detailRename">✏️ Renommer</button><button type="button" class="btn danger" id="detailDelete">🗑️ Supprimer</button></div>
+      <div class="detail-actions"><button type="button" class="btn primary" id="detailView">👁 Voir en grand</button><button type="button" class="btn subdued" id="detailSelect">✓ Sélectionner</button><button type="button" class="btn subdued" id="detailRename">✏️ Renommer</button><button type="button" class="btn danger" id="detailSell">🥩 Vendre · 5 steaks</button></div>
     </section>
   </div>
   <div id="renameHeroOverlay" class="modal-overlay" hidden>

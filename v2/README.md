@@ -15,6 +15,11 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - PV, EN, bonus et malus restent propres à chaque combattante. Les durées en tours et les effets par seconde (Digestion lente, Indigestion, Restauration) continuent pour les combattantes en réserve pendant le combat actif. Pause et rechargement n'écoulent pas de temps hors écran ; les pièges de tour et les effets de l'adversaire sont inchangés.
 - Les effets de Voracité restent liés à leurs propriétaires lors d'un relais ; une dissipation retire le transfert correspondant. AUTO conserve son comportement sans relais volontaire.
 
+## Vente des waifus
+- Dans Waifus, « Sélectionner » permet de cocher plusieurs cartes et de voir leur prix total en steaks ; la vente individuelle est disponible dans la fiche. Une confirmation est obligatoire.
+- Prix fixe : 5 steaks par niveau, sans multiplicateur de Renaissance. Une waifu vendue est définitivement retirée ; ses éventuels soins en cours sont annulés. Les bonus et potions restent intacts.
+- La dernière waifu ne peut pas être vendue, aucune vente pendant le combat et un personnage fraîchement capturé doit attendre la fin de son événement. En cas de vente de la combattante active, la meilleure disponible restante est sélectionnée.
+
 ## Comptes rendus des tours
 - Sur téléphone et petit écran, deux panneaux sous les commandes affichent séparément les actions réelles de la joueuse et de l’adversaire au dernier tour résolu.
 - Sur ordinateur, le journal de droite regroupe les trois derniers tours (le plus récent en haut), chacun avec les deux panneaux. Attaque, défense, soin, malus, esquive, capture et relais sont décrits à partir des résultats du moteur ; aucun recalcul de combat.

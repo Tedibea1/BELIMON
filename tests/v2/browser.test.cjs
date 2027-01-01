@@ -294,3 +294,63 @@ test('defeat modal keeps the last two action reports even after the tower resets
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('individual and multiple waifu sales show exact fixed prices, require confirmation and save atomically',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Vente source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Vente test';fixture.data.food={small:12,large:4};fixture.data.bonuses={force:3,rapidite:1,constitution:2};fixture.data.renaissances=5;
+  const hero=fixture.data.waifus[0];hero.id='a';hero.nickname='Anaïs';fixture.data.activeWaifuId='a';
+  const characters=await p.evaluate(()=>[['b','epeiste',10],['c','occultiste',20],['d','bagarreuse',5]].map(([id,classId,level])=>{
+    const {stats,maxHp}=window.BellymonEvolution.characterStats(classId,level);
+    return {id,classId,level,xp:0,stats,maxHp,hp:maxHp,energy:100,injuredUntil:0};
+  }));
+  characters.find(h=>h.id==='d').xp=499;fixture.data.waifus.push(...characters);
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Vente test'}).locator('.save-controls button').first().click();await p.locator('#tabWaifus').click();
+  const read=async()=> (await saves(p,db2)).find(x=>x.label==='Vente test (import)');
+  const card=id=>p.locator(`#ownedGrid [data-hero-id="${id}"]`);
+  await card('d').click();await p.locator('#waifuDetailOverlay').waitFor({state:'visible'});
+  assert.match(await p.locator('#detailSell').innerText(),/25 steaks/);
+  await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailMeta')?.textContent.includes('Niveau 6'));
+  assert.match(await p.locator('#detailSell').innerText(),/30 steaks/);assert.equal(await p.locator('#detailSell').isEnabled(),true);
+  await p.locator('#detailSell').click();assert.match(await p.locator('#confirmMessage').innerText(),/30 steaks/);
+  await p.locator('#confirmCancel').click();assert.equal((await read()).data.food.small,11);assert.equal((await read()).data.waifus.length,4);
+  await p.locator('#detailSell').click();await p.locator('#confirmAccept').click();await p.locator('#waifuDetailOverlay').waitFor({state:'hidden'});
+  let slot=await read();assert.equal(slot.data.food.small,41);assert.equal(slot.data.waifus.length,3);assert.equal(await card('d').count(),0);
+  await p.locator('#saleModeBtn').click();assert.equal(await p.locator('#saleModeBtn').getAttribute('aria-pressed'),'true');
+  await card('a').click();await card('b').click();assert.match(await p.locator('#saleBatchBtn').innerText(),/55 steaks/);assert.equal(await card('a').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('#waifuDetailOverlay').isVisible(),false);
+  await card('c').click();assert.equal(await p.locator('#saleBatchBtn').isDisabled(),true);assert.match(await p.locator('#saleSelectionHint').innerText(),/conserver au moins une/);
+  await card('c').click();assert.equal(await p.locator('#saleBatchBtn').isEnabled(),true);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+  await p.setViewportSize({width:1280,height:950});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),1280);
+  await p.locator('#saleBatchBtn').click();assert.match(await p.locator('#confirmMessage').innerText(),/2 waifus.*55 steaks/);
+  await p.locator('#confirmCancel').click();assert.equal((await read()).data.waifus.length,3);
+  assert.equal(await card('a').getAttribute('aria-pressed'),'true');
+  await p.locator('#saleBatchBtn').click();await p.locator('#confirmAccept').click();
+  await p.waitForFunction(()=>document.querySelectorAll('#ownedGrid [data-hero-id]').length===1);
+  slot=await read();assert.equal(slot.data.food.small,96);assert.equal(slot.data.food.large,4);assert.deepEqual(slot.data.waifus.map(x=>x.id),['c']);assert.equal(slot.data.activeWaifuId,'c');assert.equal(slot.data.renaissances,5);assert.deepEqual(slot.data.bonuses,fixture.data.bonuses);
+  assert.equal(await p.locator('#saleModeBtn').isDisabled(),true);await card('c').click();assert.equal(await p.locator('#detailSell').isDisabled(),true);await p.locator('#detailClose').click();
+  await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Vente test'}).locator('.save-controls button').first().click();
+  assert.equal((await read()).data.food.small,96);assert.deepEqual((await read()).data.waifus.map(x=>x.id),['c']);
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('both sale entry points are blocked during battle and English labels show the exact price',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:1280,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/','en');await create(p,'Sale fight source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Sale fight';
+  const h=fixture.data.waifus[0];fixture.data.waifus.push({...h,id:'b'});
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'fighting',enemy:{...h,id:'enemy',towerStatBonus:0}};
+  fixture.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:[h.id],knockedOutIds:[],effects:{player:{},enemy:{}}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Sale fight'}).locator('.save-controls button').first().click();
+  await p.locator('#tabWaifus').click();assert.equal(await p.locator('#saleModeBtn').isDisabled(),true);
+  await p.locator('#ownedGrid [data-hero-id=b]').click();assert.equal(await p.locator('#detailSell').isDisabled(),true);assert.match(await p.locator('#detailSell').innerText(),/Sell · 5 steaks/);
+  assert.equal(await p.locator('#detailSell').getAttribute('title'),'Sales are unavailable during battle.');
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
