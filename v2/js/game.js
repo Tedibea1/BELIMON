@@ -919,6 +919,7 @@
     $('eventIconLabel').textContent=label;
     $('eventIconContent').hidden=false;
     $('eventEnemyPortrait').hidden=true;
+    window.BellymonIdle?.set('eventEnemyPortrait',null);
     $('eventFrame').classList.add('event-placeholder');
   }
   function setDesktopJournal(title,description){
@@ -1213,6 +1214,7 @@
       $('eventEnemyPortrait').hidden=false;
       if($('eventEnemyPortrait').getAttribute('src')!==heroPortrait(enemy))$('eventEnemyPortrait').src=heroPortrait(enemy);
       $('eventEnemyPortrait').alt=`Adversaire : ${cls.name}, niveau ${enemy.level}`;
+      window.BellymonIdle?.set('eventEnemyPortrait',enemy.classId,enemy.hp>0);
       $('eventFrame').classList.remove('event-placeholder');
       $('eventFrame').setAttribute('aria-label','Waifu adverse');
       $('eventWaiting').hidden=true;
@@ -2235,6 +2237,7 @@
     $('heroRank').textContent=`Niv. ${hero.level}`;
     if($('activePortrait').getAttribute('src')!==heroPortrait(hero))$('activePortrait').src=heroPortrait(hero);
     $('activePortrait').alt=`${heroName(hero)}, ${cls.role}, niveau ${hero.level}`;
+    window.BellymonIdle?.set('activePortrait',hero.classId,hero.hp>0);
     $('hpText').textContent=`${hero.hp} / ${hero.maxHp}`;
     $('hpFill').style.width=`${Math.max(0,Math.min(100,100*hero.hp/Math.max(1,hero.maxHp)))}%`;
     $('energyText').textContent=`${hero.energy} / 100`;
@@ -2278,6 +2281,7 @@
     $('detailMeta').textContent=`${cls.name} · Niveau ${hero.level} · ${cls.role}`;
     $('detailPortrait').src=heroPortrait(hero);
     $('detailPortrait').alt=`${heroName(hero)}, niveau ${hero.level}`;
+    window.BellymonIdle?.set('detailPortrait',hero.classId,hero.hp>0);
     $('detailHealth').replaceChildren(makeHpBar(hero,'detail-life'));
     const breakdown=BONUSES.breakdown(hero.stats,slot.data.bonuses);
     const trapPenalties=TRAPS.penalties(slot.data.tower.activeTraps,slot.data.tower.floor);
@@ -2449,6 +2453,7 @@
 
     closeRenameHero();
     $('waifuDetailOverlay').hidden=true;
+    window.BellymonIdle?.set('detailPortrait',null);
     STATE.selectedHeroId=null;
     if(restoreFocus && STATE.returnFocus?.isConnected)STATE.returnFocus.focus();
   }
@@ -2457,12 +2462,15 @@
     const img=$('detailPortrait');
     $('largePortrait').src=img.src;
     $('largePortrait').alt=img.alt;
+    const hero=STATE.slots.get(STATE.currentId)?.data.waifus.find(h=>h.id===STATE.selectedHeroId);
+    window.BellymonIdle?.set('largePortrait',hero?.classId,hero?.hp>0);
     $('portraitOverlay').hidden=false;
     $('portraitClose').focus();
   }
   function closeLargeHero(){
     $('portraitOverlay').hidden=true;
     $('largePortrait').removeAttribute('src');
+    window.BellymonIdle?.set('largePortrait',null);
     if(!$('waifuDetailOverlay').hidden)$('detailView').focus();
   }
   async function selectHero(){

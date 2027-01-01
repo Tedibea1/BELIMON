@@ -124,3 +124,14 @@
 @media(max-width:480px) {
   .home-card { gap:12px; }
 }
+
+/* Silent, lazy idle video covers only the original full-size portrait. */
+.portrait-frame,.idle-detail-frame,.idle-zoom-frame{position:relative}
+.idle-detail-frame{overflow:hidden;border-radius:11px}
+.idle-zoom-frame{width:min(100%,1086px,calc((100vh - 69px)*.75));aspect-ratio:3/4;max-height:100%;overflow:hidden;border-radius:12px}
+.idle-zoom-frame #largePortrait{width:100%;height:100%;display:block}
+.portrait-idle{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;border-radius:inherit}
+.v16-food-bounce + .portrait-idle{animation:v16-food-bounce .72s ease!important}
+.v16-attack-swish + .portrait-idle{animation:v16-attack-swish .46s ease!important}
+body.belimon-auto-x2 .v16-attack-swish + .portrait-idle{animation-duration:.24s!important}
+body.belimon-auto-x4 .v16-attack-swish + .portrait-idle{animation-duration:.12s!important}

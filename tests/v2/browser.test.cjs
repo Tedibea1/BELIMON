@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..');const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'};
+const root=path.resolve(__dirname,'../..');const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.mp4':'video/mp4'};
 async function server(){const s=http.createServer((req,res)=>{try{let rel=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);if(rel.endsWith('/'))rel+='index.html';const f=path.resolve(root,'.'+rel);if(!f.startsWith(root+path.sep))throw Error('outside');res.setHeader('content-type',mime[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));}catch(e){res.writeHead(404);res.end();}});await new Promise(r=>s.listen(0,'127.0.0.1',r));return {s,url:'http://127.0.0.1:'+s.address().port};}
 const saves=(p,db)=>p.evaluate(db=>new Promise((resolve,reject)=>{let q=indexedDB.open(db,1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{let d=q.result;let r=d.transaction('slots','readonly').objectStore('slots').getAll();r.onsuccess=()=>{d.close();resolve(r.result)};r.onerror=()=>reject(r.error)}}),db);
 async function boot(p,url,lang='fr'){await p.goto(url);await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);if(await p.locator('#belimonLanguageGate').isVisible()){await p.locator(`#belimonLanguageGate [data-belimon-lang=${lang}]`).click();await p.waitForFunction(l=>document.documentElement.lang===l,lang);if(await p.locator('#belimonVersionGate').isVisible()){const target=url.includes('/v2/')?'2':'1';await p.locator(`[data-belimon-edition="${target}"]`).click();await p.locator('#homeScreen').waitFor({state:'visible'});}}}
@@ -492,6 +492,35 @@ test('Maison: replaces both cards only at floor-one rest; navigation and command
   await p.locator('#menuBtn').click();await openSaves(p);const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Higher floor';fixture.data.tower.floor=2;fixture.data.tower.record=2;
   await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Higher floor'}).locator('.save-controls button').first().click();
   assert.ok(await player.isVisible());assert.ok(await enemy.isVisible());assert.equal(await home.isVisible(),false);assert.equal(await p.locator('#shortcutActions').isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('Tamara idle: plays only on visible large portraits, preserves poster, pauses on tabs, reduced motion and unavailable media',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:960,height:1000}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/');await create(p,'Idle source','epeiste');await p.locator('#menuBtn').click();await openSaves(p);
+  const fixture=structuredClone((await saves(p,db2))[0]);fixture.label='Tamara idle';
+  Object.assign(fixture.data.waifus[0],{classId:'tamara',stats:{force:18,rapidite:6,constitution:12},maxHp:60,hp:60});
+  fixture.data.tower.room='event';fixture.data.tower.event={type:'combat',state:'pending',enemy:{...fixture.data.waifus[0],id:'opponent',towerStatBonus:0}};
+  await seed(p,fixture);await p.locator('.save-card').filter({hasText:'Tamara idle'}).locator('.save-controls button').first().click();
+  const active=p.locator('#activePortrait');await active.scrollIntoViewIfNeeded();
+  const video=p.locator('#activePortraitIdle'),enemy=p.locator('#eventEnemyPortraitIdle');
+  await video.waitFor({state:'visible',timeout:10000});await enemy.waitFor({state:'visible',timeout:10000});
+  assert.match(await video.getAttribute('src'),/tamara-idle\.mp4/);assert.match(await active.getAttribute('src'),/tamara\.png/);
+  assert.ok(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline&&!v.paused&&!v.controls));
+  await p.waitForFunction(()=>document.querySelector('#activePortraitIdle')?.currentTime>.25);
+  assert.ok(await video.evaluate(v=>{const a=v.getBoundingClientRect(),b=v.previousElementSibling.getBoundingClientRect();return Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<2;}));
+  await p.locator('#tabWaifus').click();await video.waitFor({state:'hidden'});assert.equal(await video.evaluate(v=>v.paused),true);
+  assert.equal(await p.locator('#ownedGrid video').count(),0);
+  await p.locator('.owned-card').first().click();const detail=p.locator('#detailPortraitIdle');await detail.waitFor({state:'visible',timeout:10000});await p.locator('#detailView').click();
+  const large=p.locator('#largePortraitIdle');await large.waitFor({state:'visible',timeout:10000});assert.equal(await detail.evaluate(v=>v.paused),true);
+  await p.locator('#portraitClose').click();await detail.waitFor({state:'visible',timeout:10000});
+  await p.emulateMedia({reducedMotion:'reduce'});await detail.waitFor({state:'hidden'});assert.equal(await detail.evaluate(v=>v.paused),true);assert.ok(await p.locator('#detailPortrait').isVisible());
+  await p.emulateMedia({reducedMotion:'no-preference'});await detail.waitFor({state:'visible',timeout:10000});
+  await p.locator('#detailClose').click();await p.locator('#tabTour').click();await p.setViewportSize({width:390,height:844});await active.scrollIntoViewIfNeeded();await video.waitFor({state:'visible',timeout:10000});
+  // A native media error must leave the original illustration visible.
+  await video.evaluate(v=>v.dispatchEvent(new Event('error')));await video.waitFor({state:'hidden'});assert.ok(await active.isVisible());assert.equal(await video.evaluate(v=>v.paused),true);
   assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });

@@ -55,6 +55,7 @@
   <script defer src="js/shortcuts.js"></script>
   <script defer src="js/v16-motion.js"></script>
   <script defer src="js/cast.js?v=cast3"></script>
+  <script defer src="js/idle.js"></script>
   <script defer src="js/relay.js?v=relay1"></script>
   <script defer src="js/renaissance.js?v=renaissance1"></script>
   <script defer src="js/game.js?v=renaissance1"></script>
@@ -412,7 +413,7 @@
       <div class="modal-topline"><div><span class="overline">FICHE DE WAIFU</span><h2 id="detailTitle">Épéiste</h2></div><button type="button" class="close-cross" id="detailClose" aria-label="Fermer la fiche">×</button></div>
       <p id="detailMeta" class="detail-meta">Niveau 1</p>
       <div class="hero-detail-columns">
-        <div class="hero-detail-left"><img id="detailPortrait" alt="Illustration de la waifu"><div id="detailHealth" class="detail-health"></div><div class="stats-mini"><span>💪 Force <b id="detailForce">0</b></span><span>⚡ Rapidité <b id="detailSpeed">0</b></span><span>🛡️ Constitution <b id="detailConst">0</b></span></div><p class="detail-account-bonuses" id="detailAccountBonuses" hidden></p><p class="detail-trap-note" id="detailTrapNote" hidden></p></div>
+        <div class="hero-detail-left"><div class="idle-detail-frame"><img id="detailPortrait" alt="Illustration de la waifu"></div><div id="detailHealth" class="detail-health"></div><div class="stats-mini"><span>💪 Force <b id="detailForce">0</b></span><span>⚡ Rapidité <b id="detailSpeed">0</b></span><span>🛡️ Constitution <b id="detailConst">0</b></span></div><p class="detail-account-bonuses" id="detailAccountBonuses" hidden></p><p class="detail-trap-note" id="detailTrapNote" hidden></p></div>
         <div class="hero-detail-right">
           <div class="detail-subtitle">🍽️ NOURRITURE & 🧪 POTIONS</div>
           <div class="food-stack" role="group" aria-label="Choisir un consommable">
@@ -445,7 +446,7 @@
   </div>
   <div id="portraitOverlay" class="portrait-overlay" hidden role="dialog" aria-modal="true" aria-label="Illustration agrandie">
     <button type="button" id="portraitClose" class="portrait-close" aria-label="Fermer l'image">×</button>
-    <img id="largePortrait" src="" alt="Illustration de la waifu en grand">
+    <div class="idle-zoom-frame"><img id="largePortrait" src="" alt="Illustration de la waifu en grand"></div>
   </div>
   <div id="audioOverlay" class="modal-overlay" hidden>
     <section class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="audioTitle">

@@ -14,7 +14,7 @@ function fixture(t){
  fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
  fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
- for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','../assets/audio/exploration.mp3']){
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','../assets/audio/exploration.mp3']){
   const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
  }
  return dir;
@@ -38,6 +38,7 @@ test('deployment automatically versions all script/style links, portraits and au
  assert.equal(ctx.window.BelimonRelease.id,release);
  const versions=ctx.window.BelimonRelease.assets;
  assert.match(versions['assets/characters/griffeuse.png'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/tamara-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
  const portrait=versions['assets/characters/griffeuse.png'];
  const bethy=versions['assets/characters/epeiste.png'];
@@ -78,5 +79,15 @@ test('update check redirects only stale online startup and preserves locale, edi
   if(expected){
    const next=new URL(redirects[0]);assert.equal(next.searchParams.get('release'),target);assert.equal(next.searchParams.get('edition'),'2');assert.equal(next.searchParams.get('locale'),'fr');
   }
+ }
+});
+
+test('only approved idle assets resolve and deployed video URL uses the release digest',()=>{
+ for(const releaseData of [undefined,{assets:{'assets/characters/tamara-idle.mp4':'0123456789abcdef'}}]){
+  const ctx=vm.createContext({window:{BelimonRelease:releaseData}});
+  vm.runInContext(fs.readFileSync(path.join(root,'v2/js/cast.js'),'utf8'),ctx);
+  assert.equal(ctx.window.BellymonCast.idleFor('tamara'),'assets/characters/tamara-idle.mp4'+(releaseData?'?v=0123456789abcdef':''));
+  assert.equal(ctx.window.BellymonCast.idleFor('sabrina'),null);
+  assert.equal(ctx.window.BellymonCast.idleFor('constructor'),null);
  }
 });
