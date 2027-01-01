@@ -15,7 +15,7 @@
     const version=window.BelimonRelease?.assets?.[path];
     return version?`${path}?v=${version}`:path;
   };
-  const idleClips=Object.freeze({tamara:'assets/characters/tamara-idle.mp4',sabrina:'assets/characters/sabrina-idle.mp4'});
+  const idleClips=Object.freeze({tamara:'assets/characters/tamara-idle.mp4',sabrina:'assets/characters/sabrina-idle.mp4',rina:'assets/characters/rina-idle.mp4'});
   const idleFor=id=>{
     const path=Object.hasOwn(idleClips,id)?idleClips[id]:null;
     const version=path&&window.BelimonRelease?.assets?.[path];
