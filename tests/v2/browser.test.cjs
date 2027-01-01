@@ -173,7 +173,7 @@ test('combat submenus replace buttons, persist across turns and keep AUTO access
   await p.locator('#commandReturnBtn').click();assert.ok(await p.locator('#combatAutoButton').isVisible());await p.locator('#combatAutoButton').click();await p.waitForFunction(()=>document.querySelector('#combatAutoButton')?.getAttribute('aria-pressed')==='true');assert.equal(await buttons(),3);assert.ok(await p.locator('#commandCombatBtn').isDisabled());assert.ok(await p.locator('#commandMiscBtn').isDisabled());await p.locator('#combatAutoButton').click();await p.waitForFunction(()=>document.querySelector('#combatAutoButton')?.getAttribute('aria-pressed')==='false');assert.ok(await p.locator('#commandCombatBtn').isEnabled());assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
-test('Renaissance: old save, cancel, atomic reset, step thresholds, bilingual mobile UI and multiplied chest', {timeout:90000}, async()=>{
+test('Renaissance: old save, cancel, atomic reset, step thresholds, bilingual mobile UI and unmultiplied potion chest', {timeout:90000}, async()=>{
  const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{Math.random=()=>.7;});
   await boot(p,url+'/v2/','en');await create(p,'Renaissance source','griffeuse');await p.locator('#menuBtn').click();await openSaves(p);
@@ -193,7 +193,7 @@ test('Renaissance: old save, cancel, atomic reset, step thresholds, bilingual mo
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);await p.locator('.save-card').filter({hasText:'Prestige old'}).locator('.save-controls button').first().click();await p.locator('#tabRenaissance').click();assert.equal(await p.locator('#renaissanceCurrent').innerText(),'×2');assert.equal(await p.locator('#renaissanceRequired').innerText(),'40');await p.locator('.masthead-controls [data-belimon-lang=fr]').click();await p.waitForFunction(()=>document.documentElement.lang==='fr');assert.match(await p.locator('#paneRenaissance').innerText(),/Gains actuels/);
   await p.locator('#tabTour').click();assert.ok(await p.locator('#homeCard').isVisible());await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden',timeout:12000});
   if(await p.locator('#openChestBtn').isVisible())await p.locator('#openChestBtn').click();
-  await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});slot=await read();assert.equal(slot.data.tower.event.reward.food.large,4);assert.equal(slot.data.food.large,4);assert.deepEqual(errors,[]);
+  await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});slot=await read();assert.equal(slot.data.tower.event.reward.potion,2);assert.equal(slot.data.potions.petite,7);assert.equal(slot.data.food.large,0);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
 test('Renaissance multipliers are credited once in actual combat and survive reward reload',{timeout:90000},async()=>{
@@ -921,5 +921,72 @@ test('Anaïs approved idle is playable on PC and phone and preserves its still p
   assert.equal(await video.evaluate(v=>v.muted&&v.loop&&v.playsInline),true);
   await p.emulateMedia({reducedMotion:'reduce'});await video.waitFor({state:'hidden'});assert.equal(await video.evaluate(v=>v.paused),true);assert.ok(await active.isVisible());
   assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+
+test('chest loot: mobile and PC, exact exclusive reels, old inventory and reward, saved once, FR/EN, unchanged trap',{timeout:180000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  for(const mobile of [true,false]){
+   const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+   const lang=mobile?'fr':'en';
+   await boot(p,url+'/v2/',lang);await create(p,'Chest source','griffeuse');await p.locator('#openGuideBtn').click();assert.match(await p.locator('#guideScreen').innerText(),mobile?/Coffre non piégé : 60 %/:/Non-trapped chest: 60%/);await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await openSaves(p);
+   const base=(await saves(p,db2))[0];
+   const cases=[
+    {label:'Potion loot',draws:[.6,.5,.9,.1,.4],reward:{food:{small:0,large:0},bonus:'rapidite',potion:2},quantity:'🧪 ×2',caption:mobile?'Petite potion':'Minor potion',bonus:true},
+    {label:'Gigot loot',draws:[.6,.49,.9,.25],reward:{food:{small:0,large:6},bonus:null},quantity:'🍖 ×6',caption:mobile?'Gigot':'Meat leg'},
+    {label:'Steak loot',draws:[.59999,.99,.25],reward:{food:{small:12,large:0},bonus:null},quantity:'🥩 ×12',caption:'Steak'},
+    {label:'Legacy loot',reward:{food:{small:4,large:0},bonus:null},quantity:'🥩 ×4',caption:'Steak',legacy:true},
+    {label:'Trap chest',trap:true,draws:[.1]}
+   ];
+   for(const c of mobile?cases:cases.slice(0,2)){
+    const fixture=structuredClone(base);fixture.label=c.label;fixture.data.renaissances=2;delete fixture.data.potions;
+    fixture.data.tower.room='event';fixture.data.tower.event=c.legacy?{type:'chest',state:'opened',reward:c.reward,rewardAcknowledged:false}:{type:c.trap?'trap':'chest',state:'pending'};
+    if(c.legacy)fixture.data.food.small=4; // already credited in the old save
+    await seed(p,fixture);
+    if(c.reward?.potion){
+     // Simulate an actual old on-disk save, rather than the import path
+     // which already initializes an empty potion inventory.
+     const old=(await saves(p,db2)).find(x=>x.label===c.label+' (import)');delete old.data.potions;
+     await p.evaluate(({old,db2})=>new Promise((resolve,reject)=>{
+      localStorage.setItem('belimon_v2_slot_'+old.id,JSON.stringify(old));
+      const q=indexedDB.open(db2,1);q.onerror=()=>reject(q.error);q.onsuccess=()=>{const d=q.result;const tx=d.transaction('slots','readwrite');tx.objectStore('slots').put(old);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error);};
+     }),{old,db2});
+     await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
+     assert.equal((await saves(p,db2)).find(x=>x.label===c.label+' (import)').data.potions,undefined);
+    }
+    await p.evaluate(draws=>{let i=0;const real=Math.random;Math.random=()=>new Error().stack.includes('chestReward')||new Error().stack.includes('select (')?(draws[i++]??.99):real();},c.draws||[]);
+    await p.locator('.save-card').filter({hasText:c.label}).locator('.save-controls button').first().click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:20000});
+    const read=async()=> (await saves(p,db2)).find(x=>x.label===c.label+' (import)');
+    const initial=await read();assert.equal(initial.data.tower.event.state,'opened');
+    if(c.trap){
+     assert.ok(initial.data.tower.event.trapType);assert.equal(initial.data.tower.event.reward,undefined);assert.deepEqual(initial.data.food,base.data.food);assert.deepEqual(initial.data.potions,{petite:0,grande:0,supreme:0});
+    }else{
+     assert.deepEqual(initial.data.tower.event.reward,c.reward);
+     if(c.reward.potion){assert.deepEqual(initial.data.potions,{petite:2,grande:0,supreme:0});assert.equal(initial.data.bonuses.rapidite,base.data.bonuses.rapidite+1);}
+     else assert.deepEqual(initial.data.potions,{petite:0,grande:0,supreme:0});
+     assert.deepEqual(initial.data.food,c.reward.food);
+     if(mobile||!c.reward.potion)await p.locator('#v16RevealSkip').evaluate(el=>{if(!el.hidden)el.click()});
+     await p.locator('#eventResultClose').waitFor({state:'visible'});
+     await p.waitForFunction(()=>!document.querySelector('#eventResultClose').disabled);
+     const reel=p.locator('#v16Showcase .v16-reel-col');assert.equal(await reel.count(),c.bonus?2:1);
+     assert.equal(await reel.first().locator('.v16-reel-value').last().innerText(),c.quantity);
+     assert.equal(await p.locator('#v16Showcase .v16-slot-caption').innerText(),c.caption);
+     assert.equal(await p.locator('#resultLootItems').isVisible(),false);
+     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     if(c.reward.potion){assert.match(initial.data.tower.history[0],/🧪 Petite potion ×2/);assert.match(await p.locator('#logTop').textContent(),mobile?/🧪 Petite potion ×2/:/🧪 Minor potion ×2/);assert.match(await reel.first().getAttribute('aria-label'),mobile?/Petite potion, 2/:/Minor potion, 2/);}
+    }
+    // Reload before acknowledgement; replaying the result never grants it again.
+    await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
+    await p.locator('.save-card').filter({hasText:c.label}).locator('.save-controls button').first().click();
+    await p.locator('#eventResultOverlay').waitFor({state:'visible'});
+    await p.locator('#v16RevealSkip').evaluate(el=>{if(!el.hidden)el.click()});
+    await p.waitForFunction(()=>!document.querySelector('#eventResultClose').disabled);await p.locator('#eventResultClose').click();await p.locator('#eventResultOverlay').waitFor({state:'hidden'});
+    const after=await read();assert.deepEqual(after.data.food,initial.data.food);assert.deepEqual(after.data.potions,initial.data.potions);assert.deepEqual(after.data.bonuses,initial.data.bonuses);
+    assert.ok(c.trap?after.data.tower.event.trapAcknowledged:after.data.tower.event.rewardAcknowledged);
+    await p.locator('#menuBtn').click();await openSaves(p);
+   }
+   assert.deepEqual(errors,[]);await p.close();
+  }
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });

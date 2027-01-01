@@ -1,5 +1,5 @@
 /* BELLYMON V5 — butins deterministes et attribution atomique avec la sauvegarde.
-   Module pur: aucune dependance DOM / temps / navigateur.
+   Module pur : aucune dépendance DOM / temps ; utilise le schéma de potions de shop.js.
    Le bonus de collection est de +1 niveau (= +2 statistiques) pour toutes les waifus.
 */
 (() => {
@@ -17,18 +17,23 @@
     return {food:scaleFood({small:2*level,large:0},multiplier),bonus:null};
   }
   function chestReward(random=Math.random,multiplier=1){
-    // Tirage 1: type de nourriture (60% petits, 40% gros).
-    const small=random()<.60;
-    const food=small?{small:2+Math.floor(random()*3),large:0}:
-                     {small:0,large:1+Math.floor(random()*2)};
-    // Tirage independant: 25% de chance de bonus permanent.
+    // 60 % steaks ; sinon un second tirage partage le butin rare à parts égales.
+    let food={small:0,large:0},potion=0;
+    if(random()<.60)food.small=2+Math.floor(random()*3);
+    else if(random()<.50)food.large=1+Math.floor(random()*2);
+    else potion=1+Math.floor(random()*2);
+    // Tirage indépendant : 25 % de chance de bonus permanent.
     const bonus=random()<.25?BONUS_KEYS[Math.floor(random()*3)]:null;
-    return {food:scaleFood(food,multiplier),bonus};
+    const reward={food:scaleFood(food,multiplier),bonus};
+    // Le format des anciens butins de nourriture reste inchangé.
+    if(potion)reward.potion=potion;
+    return reward;
   }
   function isReward(reward){
     return !!(reward&&typeof reward==='object'&&!Array.isArray(reward)&&
       reward.food&&typeof reward.food==='object'&&
       validAmount(reward.food.small)&&validAmount(reward.food.large)&&
+      (reward.potion===undefined||([1,2].includes(reward.potion)&&reward.food.small===0&&reward.food.large===0))&&
       (reward.bonus===null||BONUS_KEYS.includes(reward.bonus)));
   }
   function grant(data,reward){
@@ -40,9 +45,18 @@
       if(!Number.isSafeInteger(oldFood[kind]+reward.food[kind]))throw Error('Limite de nombre depassee');
     }
     if(reward.bonus && (!validAmount(data.bonuses[reward.bonus]) || !Number.isSafeInteger(data.bonuses[reward.bonus]+1)))throw Error('Limite de bonus depassee');
+    // Valider l'intégralité du butin avant toute mutation, y compris les
+    // anciennes sauvegardes qui n'ont pas encore d'inventaire de potions.
+    let inventory;
+    if(reward.potion){
+      const shop=window.BellymonShop;
+      inventory=data.potions===undefined?shop.empty():data.potions;
+      if(!shop.validInventory(inventory)||!Number.isSafeInteger(inventory.petite+reward.potion))throw Error('Inventaire de potions invalide ou plein');
+    }
     oldFood.small+=reward.food.small;
     oldFood.large+=reward.food.large;
     if(reward.bonus)data.bonuses[reward.bonus]+=1;
+    if(inventory){inventory.petite+=reward.potion;data.potions=inventory;}
   }
   window.BellymonRewards=Object.freeze({BONUS_KEYS,combatReward,chestReward,isReward,grant});
 })();

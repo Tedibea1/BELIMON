@@ -103,8 +103,8 @@
     {id:'all',icon:'☠️',short:'MALÉDICTION',text:'Toutes les stats −10 %'}
   ];
   // Le jeu a déjà tiré le butin. Chaque rouleau représente UNE récompense
-  // effectivement obtenue : nourriture (icône + quantité) et bonus éventuel.
-  const foodSymbols=['🥩 ×2','🥩 ×3','🥩 ×4','🍖 ×1','🍖 ×2'];
+  // effectivement obtenue : nourriture ou petite potion (icône + quantité) et bonus éventuel.
+  const lootSymbols=['🥩 ×2','🥩 ×3','🥩 ×4','🍖 ×1','🍖 ×2','🧪 ×1','🧪 ×2'];
   const bonusSymbols=['💪 +1','⚡ +1','🛡️ +1'];
   const bonusNames={force:'Force',rapidite:'Rapidité',constitution:'Constitution'};
   function buildReel(choices, value, index, accessibleLabel) {
@@ -139,10 +139,13 @@
     const reels=document.createElement('div');reels.className='v16-reels';
     const food=reward?.food||{};
     const small=Number(food.small)||0,large=Number(food.large)||0;
-    const foodValue=small>0?`🥩 ×${small}`:`🍖 ×${large}`;
-    const foodLabel=small>0?`Steak, ${small}`:`Gigot, ${large}`;
-    const primary=buildReel(foodSymbols,foodValue,0,foodLabel);
-    reels.append(primary.col);box.append(reels);container.replaceChildren(box);
+    const potion=Number(reward?.potion)||0;
+    const value=potion>0?`🧪 ×${potion}`:small>0?`🥩 ×${small}`:`🍖 ×${large}`;
+    const label=potion>0?`Petite potion`:small>0?'Steak':'Gigot';
+    const quantity=potion||small||large;
+    const primary=buildReel(lootSymbols,value,0,`${label}, ${quantity}`);
+    const caption=document.createElement('p');caption.className='v16-slot-caption';caption.textContent=label;caption.hidden=true;
+    reels.append(primary.col);box.append(reels,caption);container.replaceChildren(box);
 
     // Le deuxième rouleau n'existe pas visuellement tant que le premier
     // n'a pas terminé : c'est la surprise lorsque le coffre contient un bonus.
@@ -163,7 +166,7 @@
         if(token===resultToken&&resultBusy)addBonus();
       },Math.round(duration*.55));
     }
-    const snap=()=>{endReel(primary);addBonus(true);if(extra)endReel(extra);};
+    const snap=()=>{endReel(primary);addBonus(true);if(extra)endReel(extra);caption.hidden=false;};
     if(!animate)snap();
     return {snap};
   }

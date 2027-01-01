@@ -9,6 +9,10 @@ Prototype de la refonte du moteur, isolé de BELIMON V1. Ouvrir `index.html` à 
 - Critique `floor(RAP/2)` plafonné à 40 %, esquive plafonnée à 30 %. Règles des douze compétences historiques conservées.
 - Axes d'équilibrage futurs possibles : proportions de précision comparative des attaques lourdes, coûts de boutique/raccourci et durées de soin avec les statistiques de haut niveau. Ces mécaniques historiques n'ont pas été réécrites.
 
+## Coffres
+- Un coffre non piégé contient un seul type de butin : 60 % de chances de recevoir 2 à 4 steaks ; sinon, un tirage rare à parts égales donne 1 à 2 gigots (20 % au total) ou 1 à 2 petites potions (20 % au total). La Renaissance multiplie uniquement la nourriture.
+- Indépendamment du butin principal, 25 % de chances d’obtenir un bonus permanent (+1 niveau de bonus). Les pièges restent inchangés. Le butin est crédité et sauvegardé à l’ouverture ; la roulette n'effectue aucun nouveau tirage.
+
 ## Relais volontaire
 - Au combat manuel, « Changer de waifu » rappelle la titulaire vivante et fait entrer une remplaçante avant l'action adverse. Le relais ne consomme ni tour ni énergie ; la nouvelle combattante peut choisir immédiatement l'unique action du tour. Les changements sont illimités dans le même tour, sans redémarrage du chrono de 15 secondes ni de la décision adverse. Le chrono et les effets continuent pendant le choix ; à l'échéance, le sélecteur se ferme et l'action est sautée.
 - Trois combattantes distinctes maximum par duel. Une combattante déjà engagée, non KO et disponible, peut revenir même lorsque le quota est atteint. Après un KO, le relais obligatoire ne consomme aucun tour supplémentaire.

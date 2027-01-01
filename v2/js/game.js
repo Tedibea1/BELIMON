@@ -125,7 +125,7 @@
       if(typeof event!=='object'||Array.isArray(event)||!['combat','chest','trap'].includes(event.type)||
         !(event.type==='combat'?['pending','fighting','awaiting_switch','won','captured'].includes(event.state):['pending','opened'].includes(event.state))) return false;
       // V5 : butin éventuellement absent dans une sauvegarde V1–V4.
-      if(event.reward!==undefined && !REWARDS.isReward(event.reward))return false;
+      if(event.reward!==undefined && (!REWARDS.isReward(event.reward)||(event.reward.potion!==undefined&&event.type!=='chest')))return false;
       if(event.rewardAcknowledged!==undefined && typeof event.rewardAcknowledged!=='boolean')return false;
       if(event.reward!==undefined && !(event.type==='combat'?event.state==='won':event.state==='opened'))return false;
       if(event.trapType!==undefined && (event.type!=='trap' || event.state!=='opened' || !Object.hasOwn(TRAPS.TYPES,event.trapType) ||
@@ -1310,6 +1310,7 @@
     const parts=[];
     if(reward.food.small)parts.push(`🥩 Steak ×${reward.food.small}`);
     if(reward.food.large)parts.push(`🍖 Gigot ×${reward.food.large}`);
+    if(reward.potion)parts.push(`🧪 Petite potion ×${reward.potion}`);
     if(reward.bonus)parts.push(`${BONUS_ICONS[reward.bonus]} ${BONUS_NAMES[reward.bonus]} +1 niveau (+2)`);
     return parts.join(' · ') || 'Aucun objet';
   }
@@ -1318,6 +1319,7 @@
     const items=[];
     if(reward.food.small)items.push({icon:'🥩',name:'Steak',value:`×${reward.food.small}`});
     if(reward.food.large)items.push({icon:'🍖',name:'Gigot',value:`×${reward.food.large}`});
+    if(reward.potion)items.push({icon:'🧪',name:'Petite potion',value:`×${reward.potion}`});
     if(reward.bonus){
       const slot=STATE.slots.get(STATE.currentId);
       const currentLevel=slot?.data.bonuses?.[reward.bonus];

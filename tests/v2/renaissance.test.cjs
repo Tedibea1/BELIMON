@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 global.window={};
 require('../../v2/js/evolution.js');
+require('../../v2/js/shop.js');
 require('../../v2/js/rewards.js');
 const E=window.BellymonEvolution, R=window.BellymonRewards;
 function fixture(){
@@ -33,10 +34,32 @@ test('successful reset preserves identities, potions, bonus, profile; clears foo
 test('multiplied combat and chest food is recorded directly, only one bonus point awarded',()=>{
  assert.deepEqual(R.combatReward(10,2),{food:{small:40,large:0},bonus:null});
  assert.deepEqual(R.chestReward(()=>.1,3),{food:{small:6,large:0},bonus:'force'});
- const draws=[.9,.9,.1,.4];const r=R.chestReward(()=>draws.shift(),3);
+ const draws=[.9,.49,.9,.1,.4];const r=R.chestReward(()=>draws.shift(),3);
  assert.deepEqual(r,{food:{small:0,large:6},bonus:'rapidite'});
  const d=fixture();R.grant(d,r);assert.equal(d.food.large,48);assert.equal(d.bonuses.rapidite,8);
  assert.deepEqual(R.combatReward(1),{food:{small:2,large:0},bonus:null});
  assert.throws(()=>R.combatReward(10,0));assert.throws(()=>R.chestReward(()=>.1,1.5));
 });
 require('../../v2/js/renaissance.js');
+
+test('chest exclusive loot branches, independent bonus and no potion multiplier',()=>{
+ const draw=(values,m=1)=>{let calls=0;const r=R.chestReward(()=>{assert.ok(calls<values.length,'unexpected draw');return values[calls++];},m);assert.equal(calls,values.length);return r;};
+ assert.deepEqual(draw([.599999,0,.25]),{food:{small:2,large:0},bonus:null});
+ assert.deepEqual(draw([0,.999999,.249999,.999999],2),{food:{small:8,large:0},bonus:'constitution'});
+ assert.deepEqual(draw([.6,.499999,0,.25],3),{food:{small:0,large:3},bonus:null});
+ assert.deepEqual(draw([.999999,0,.999999,.249999,.4],3),{food:{small:0,large:6},bonus:'rapidite'});
+ assert.deepEqual(draw([.6,.5,0,.25],9),{food:{small:0,large:0},bonus:null,potion:1});
+ assert.deepEqual(draw([.999999,.999999,.999999,.249999,0],9),{food:{small:0,large:0},bonus:'force',potion:2});
+});
+test('potion reward grants exactly once per invocation, accepts legacy shapes and missing potion inventory, rejects malformed or overflowing grants before mutation',()=>{
+ const r={food:{small:0,large:0},bonus:'force',potion:2};
+ const d=fixture();delete d.potions;
+ assert.ok(R.isReward(r)); R.grant(d,r);
+ assert.deepEqual(d.potions,{petite:2,grande:0,supreme:0});assert.deepEqual(d.food,{small:123,large:42});assert.equal(d.bonuses.force,5);
+ const old={food:{small:4,large:0},bonus:null};assert.ok(R.isReward(old));R.grant(d,old);assert.equal(d.food.small,127);assert.equal(d.potions.petite,2);
+ for(const invalid of [{...r,potion:0},{...r,potion:3},{...r,potion:1.5},{...r,potion:null},{...r,food:{small:1,large:0}}]){
+  assert.equal(R.isReward(invalid),false);const before=structuredClone(d);assert.throws(()=>R.grant(d,invalid));assert.deepEqual(d,before);
+ }
+ d.potions.petite=Number.MAX_SAFE_INTEGER;let before=structuredClone(d);assert.throws(()=>R.grant(d,r));assert.deepEqual(d,before);
+ delete d.potions;d.bonuses.force=Number.MAX_SAFE_INTEGER;before=structuredClone(d);assert.throws(()=>R.grant(d,r));assert.deepEqual(d,before);
+});
