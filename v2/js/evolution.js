@@ -79,7 +79,8 @@
     if(plan.evolves){
       const {stats,maxHp}=characterStats(hero.classId,plan.levelAfter);
       resultHero.stats=stats;resultHero.maxHp=maxHp;
-      resultHero.hp=hero.hp>0?Math.max(1,Math.min(maxHp,Math.round(hero.hp/Math.max(1,hero.maxHp)*maxHp))):0;
+      // Une montée de niveau soigne complètement, sans réanimer une waifu KO.
+      resultHero.hp=hero.hp>0?maxHp:0;
     }
     return {hero:resultHero,food:{...food,[type]:food[type]-plan.consumed},plan};
   }

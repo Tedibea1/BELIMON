@@ -22,7 +22,7 @@ test('V1 and V2 independent saves, level-up, portrait, English UI, guide and rel
  assert.equal(await p.locator('.portrait-frame').first().evaluate(e=>getComputedStyle(e).aspectRatio),'3 / 4');assert.ok(await p.locator('#homeCard').isVisible());
  await p.locator('#menuBtn').click();await openSaves(p);const f=JSON.parse(JSON.stringify(v2));f.id='test-level-up';f.label='Progression Test';f.data.food.small=22;f.data.waifus[0].hp=33;await seed(p,f);assert.equal((await saves(p,db2)).length,2);
  const card=p.locator('.save-card').filter({hasText:'Progression Test'});await card.locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});await p.locator('#tabWaifus').click();await p.locator('.owned-card').first().click();await p.locator('#waifuDetailOverlay').waitFor({state:'visible'});await p.locator('#feedQuantity').fill('22');await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailMeta')?.textContent.includes('Niveau 2'));
- const after=(await saves(p,db2)).find(x=>x.label==='Progression Test (import)');hero=after.data.waifus[0];assert.equal(hero.level,2);assert.equal(hero.xp,0);assert.equal(hero.hp,44);assert.equal(hero.maxHp,88);assert.equal(after.data.food.small,18);assert.equal(await p.locator('#detailPortrait').getAttribute('src'),portrait);assert.equal(await p.locator('#detailEvolutionText').innerText(),'0 / 50');assert.equal(await p.locator('#morphOverlay').count(),0);
+ const after=(await saves(p,db2)).find(x=>x.label==='Progression Test (import)');hero=after.data.waifus[0];assert.equal(hero.level,2);assert.equal(hero.xp,0);assert.equal(hero.hp,88);assert.equal(hero.maxHp,88);assert.equal(after.data.food.small,18);assert.equal(await p.locator('#detailPortrait').getAttribute('src'),portrait);assert.equal(await p.locator('#detailEvolutionText').innerText(),'0 / 50');assert.equal(await p.locator('#morphOverlay').count(),0);
  await p.locator('#detailClose').click();await p.locator('.masthead-controls [data-belimon-lang=en]').click();await p.waitForFunction(()=>document.documentElement.lang==='en');await p.locator('.owned-card').first().click();assert.match(await p.locator('#detailMeta').innerText(),/Level 2/);await p.locator('#detailClose').click();await p.locator('#openGuideBtn').click();assert.equal(await p.locator('.guide-archetype-card').count(),6);assert.equal(await p.locator('[data-guide-tab=morphologies]').count(),0);await p.locator('[data-guide-tab=competences]').click();assert.equal(await p.locator('.guide-skill-card').count(),20);await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);assert.match(await p.locator('#saveList').innerText(),/Progression Test/);assert.deepEqual((await saves(p,db1))[0],old);assert.equal((await saves(p,db2)).find(x=>x.label==='Progression Test (import)').data.waifus[0].level,2);assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
 }finally{await b.close();await new Promise(r=>s.close(r));}});
 test('real level-100 fighter wins floor 10, 20 steaks credited once; capture strips post-100 bonus',{timeout:90000},async()=>{const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
@@ -338,7 +338,8 @@ test('early XP curve: old excess XP stays intact in combat and can claim levels 
   const fighting=structuredClone(old);fighting.label='Legacy XP fight';
   fighting.data.tower.room='event';fighting.data.tower.event={type:'combat',state:'fighting',enemy:{id:'xp-enemy',classId:'epeiste',level:1,stats:{force:18,rapidite:6,constitution:12},maxHp:72,hp:72,energy:100,towerStatBonus:0}};
   fighting.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:[h.id],knockedOutIds:[],effects:{player:{},enemy:{}}};
-  await seed(p,old);await seed(p,fighting);
+  const ko=structuredClone(old);ko.label='Legacy XP KO';ko.data.waifus[0].hp=0;
+  await seed(p,old);await seed(p,fighting);await seed(p,ko);
   const read=async(label)=>(await saves(p,db2)).find(x=>x.label===label+' (import)');
   const check=(slot,level,xp,hp,maxHp,energy)=>{const a=slot.data.waifus[0];assert.equal(a.level,level);assert.equal(a.xp,xp);assert.equal(a.hp,hp);assert.equal(a.maxHp,maxHp);assert.equal(a.energy,energy);assert.deepEqual(slot.data.food,{small:0,large:0});};
   // Legacy fighting saves are not invalidated and no level/stats change happens on loading.
@@ -356,14 +357,17 @@ test('early XP curve: old excess XP stays intact in combat and can claim levels 
   assert.match(await p.locator('#feedConfirm').innerText(),/Level up/i);
   assert.equal(await p.locator('#feedQuantityControls').isVisible(),false);
   await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailEvolutionText')?.textContent==='75 / 50');
-  check(await read('Legacy XP idle'),2,75,44,88,70);
+  check(await read('Legacy XP idle'),2,75,88,88,70);
   await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailEvolutionText')?.textContent==='25 / 85');
-  check(await read('Legacy XP idle'),3,25,55,110,70);
+  check(await read('Legacy XP idle'),3,25,110,110,70);
   assert.equal(await p.locator('#feedConfirm').isDisabled(),true);
   await p.locator('#detailClose').click();await p.locator('#openGuideBtn').click();assert.match(await p.locator('.guide-intro').innerText(),/20 XP.*2,000 XP/i);
   await p.locator('#guideBackBtn').click();await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
-  check(await read('Legacy XP idle'),3,25,55,110,70);
-  check(await read('Legacy XP fight'),1,95,33,66,70);assert.deepEqual(errors,[]);
+  check(await read('Legacy XP idle'),3,25,110,110,70);
+  check(await read('Legacy XP fight'),1,95,33,66,70);
+  await p.locator('.save-card').filter({hasText:'Legacy XP KO'}).locator('.save-controls button').first().click();await p.locator('#tabWaifus').click();await p.locator('.owned-card').first().click();
+  await p.locator('#feedConfirm').click();await p.waitForFunction(()=>document.querySelector('#detailEvolutionText')?.textContent==='75 / 50');
+  check(await read('Legacy XP KO'),2,75,0,88,70);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
 

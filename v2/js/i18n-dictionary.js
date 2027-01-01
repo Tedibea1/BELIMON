@@ -1067,6 +1067,7 @@ window.BelimonTranslations = Object.freeze({
   "Points d’expérience invalides.": "Invalid experience points.",
   "✨ Monter de niveau": "✨ Level up",
   "Niveau 〚0〛 disponible grâce à ton XP acquise. Aucun aliment nécessaire. 〚1〛 XP reportée.": "Level 〚0〛 available from your earned XP. No food needed. 〚1〛 XP carried over.",
+  "À chaque montée de niveau, une waifu consciente récupère 100 % de ses PV. Une waifu KO reste KO et doit être soignée à l’hôpital. L’énergie ne change pas.": "Each level-up restores a conscious waifu to full HP. A KO’d waifu remains KO’d and must be treated at the hospital. Energy is unchanged.",
   "Pour passer au niveau suivant : 20 XP au niveau 1, jusqu’à 2 000 XP au niveau 20, puis niveau × 100 XP (niveau maximum : 100). Un steak donne 5 XP et un gigot 25 XP.": "To reach the next level: 20 XP at level 1, rising to 2,000 XP at level 20, then level × 100 XP (max level: 100). A steak gives 5 XP and a roast leg gives 25 XP.",
 
   "Coût en XP : 〚0〛 XP": "XP cost: 〚0〛 XP",
