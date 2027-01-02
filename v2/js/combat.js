@@ -33,6 +33,7 @@
     paloma:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    valentina:{name:'Festin maudit',description:'Force ×1,5 · Constitution −40 % pour les deux combattantes pendant les 3 tours suivants, même si le coup est esquivé. Détox bloque et dissipe individuellement le malus. Relançable sans cumul.'},
     ursula:{name:'Coupe-faim',description:'Force ×1,5 · retire les bonus actifs de la cible et bloque les nouveaux pendant les 3 tours suivants, y compris les bonus de PV manquants. Malus inévitable à l’esquive (sauf Détox), relançable sans cumul.'},
     tamara:{name:'Météore Burger',description:'Force ×1,7 · intoxication : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
     rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
@@ -96,16 +97,16 @@
   }
   function emptyEffect(){return {swordCons:false,curse:null,siphon:null,
     intangible:null,spectreReadyTurn:1,recoverReadyTurn:1,mirror:null,bloodCurse:null,
-    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null};}
+    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null};}
   const active=(e,turn)=>!!e&&turn>=e.startTurn&&turn<=e.expiresTurn;
   const timed=(value)=>value&&Number.isSafeInteger(value.startTurn)&&Number.isSafeInteger(value.expiresTurn)
     && value.startTurn>=1&&value.expiresTurn>=value.startTurn?{startTurn:value.startTurn,expiresTurn:value.expiresTurn}:null;
   // Identifiants d'effets indépendants de leur catégorie. Une nouvelle
   // protection peut rejoindre shield sans assimiler immunité ou intangibilité.
-  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',restoration:'buff',purification:'buff',intangible:'buff'});
+  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',restoration:'buff',purification:'buff',intangible:'buff'});
   const shieldFor=(effect,turn)=>Object.keys(EFFECT_CATEGORIES).find(id=>EFFECT_CATEGORIES[id]==='shield'&&active(effect?.[id],turn));
-  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock'].filter(id=>!!effect?.[id]);
-  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula'].includes(id);}
+  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast'].filter(id=>!!effect?.[id]);
+  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
   const buffsBlocked=(effect,turn)=>active(effect?.buffBlock,turn);
@@ -134,6 +135,7 @@
         e.bloodCurse=timed(src.bloodCurse);
         e.poison=timed(src.poison);
         e.buffBlock=timed(src.buffBlock);
+        e.cursedFeast=timed(src.cursedFeast);
         e.purification=timed(src.purification);
         e.ruptureMark=src.ruptureMark===true;
         const restoration=timed(src.restoration);
@@ -158,7 +160,7 @@
       ?clamp(effect.curse.percent,0,50)/100:0;
     const boost=!buffsBlocked(effect,turn)&&active(effect?.powerGain,turn)?effect.powerGain.amount:0;
     const drain=active(effect?.powerLoss,turn)?effect.powerLoss.amount:0;
-    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0),forceFlat:boost-drain};
+    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0)+(active(effect?.cursedFeast,turn)?0.4:0),forceFlat:boost-drain};
   }
   function canPay(energy,action){return Object.hasOwn(COST,action) && energy>=COST[action];}
   function recoveryTurnsRemaining(turn=1,effect=emptyEffect()){
@@ -301,7 +303,7 @@
       const effect=effects[side];
       if(effect.curse && turn>=effect.curse.expiresTurn)effect.curse=null;
       if(effect.siphon && turn>=effect.siphon.expiresTurn)effect.siphon=null;
-      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock']){
+      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast']){
         if(effect[kind]&&turn>=effect[kind].expiresTurn)effect[kind]=null;
       }
     }
@@ -338,7 +340,7 @@
     function clearMaluses(effect){
       const had=maluses(effect).length>0;
       effect.swordCons=false;effect.curse=null;effect.siphon=null;effect.bloodCurse=null;
-      effect.powerLoss=null;effect.ruptureMark=false;effect.poison=null;effect.buffBlock=null;
+      effect.powerLoss=null;effect.ruptureMark=false;effect.poison=null;effect.buffBlock=null;effect.cursedFeast=null;
       return had;
     }
     function precast(attacker,defender,action,own,target,owner){
@@ -411,7 +413,7 @@
         switch(attacker.classId){
           case 'quintina':case 'sabrina':case 'paloma':power=scaling.power;break;
           case 'tamara':power=1.7;break;
-          case 'ursula':power=1.5;break;
+          case 'ursula':case 'valentina':power=1.5;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
@@ -495,6 +497,19 @@
             attackerEffect.powerGain={startTurn:turn+1,expiresTurn:turn+3,amount,link};
             targetEffect.powerLoss={startTurn:turn+1,expiresTurn:turn+3,amount,link};
             report.push(`${amount} FOR transférée(s) (20 % de la Force adverse) : actif pendant les 3 prochains tours, sans cumul.`);
+            break;
+          }
+          case 'valentina':{
+            // Independent, owner-bound debuffs. No link or stacking: a relay
+            // keeps the malus on the two original owners.
+            for(const [fx,label] of [[attackerEffect,name],[targetEffect,targetName]]){
+              if(isPurified(fx,turn)){
+                report.push(`Festin maudit : Détox protège ${label}.`);
+              }else{
+                fx.cursedFeast={startTurn:active(fx.cursedFeast,turn)?fx.cursedFeast.startTurn:turn+1,expiresTurn:turn+3};
+                report.push(`Festin maudit : ${label} perd 40 % de Constitution pendant les 3 prochains tours.`);
+              }
+            }
             break;
           }
           case 'ursula':{
