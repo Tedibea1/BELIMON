@@ -15,7 +15,19 @@ assert.deepEqual(p.characterStats('griffeuse',100),{stats:{force:408,rapidite:61
 assert.deepEqual(p.characterStats('spectre',100),p.characterStats('griffeuse',100));
 assert.deepEqual(p.characterStats('vampire',10),p.characterStats('epeiste',10));
 assert.equal(Object.keys(p.CLASS_PROFILES).length,6);
-assert.equal(p.enemyLevelForFloor(1),1);assert.equal(p.enemyLevelForFloor(10),10);assert.equal(p.enemyLevelForFloor(101),100);
+assert.equal(p.enemyLevelForFloor(1,()=>.99),1);
+for(const [floor,min,max] of [[2,1,3],[9,1,3],[10,4,6],[19,4,6],[20,7,9],[29,7,9],[30,10,12],[99,28,30],[100,31,33],[120,37,39],[329,97,99],[330,100,100],[999999,100,100]]){
+ assert.equal(p.enemyLevelForFloor(floor,()=>0),min);
+ assert.equal(p.enemyLevelForFloor(floor,()=>.999999),max);
+ assert.equal(p.enemyLevelForFloor(floor,()=>.5),Math.floor((min+max)/2));
+ assert.equal(p.validEnemyLevelForFloor(floor,min),true);
+ assert.equal(p.validEnemyLevelForFloor(floor,max),true);
+ assert.equal(p.validEnemyLevelForFloor(floor,Math.min(floor,100)),true,'legacy encounter');
+}
+assert.equal(p.validEnemyLevelForFloor(20,19),false);
+assert.equal(p.validEnemyLevelForFloor(10,8),false);
+assert.throws(()=>p.enemyLevelForFloor(0));
+
 assert.equal(p.enemyTowerStatBonus(119),0);assert.equal(p.enemyTowerStatBonus(120),10);assert.equal(p.enemyTowerStatBonus(140),20);
 const h={id:'a',classId:'griffeuse',level:1,xp:15,...starter,hp:33,energy:100,injuredUntil:0};const food={small:30,large:3};
 const fed=p.applyFeed(h,food,'large',3);assert.equal(fed.hero.level,2);assert.equal(fed.hero.xp,20);assert.equal(fed.hero.maxHp,88);assert.equal(fed.hero.hp,88);assert.equal(fed.food.large,2);assert.equal(food.large,3);assert.equal(h.level,1);

@@ -55,8 +55,25 @@
     if(slot.data?.tower?.event?.type==='combat'&&enemy)rebalanceLegacyHero(enemy,enemy.towerStatBonus??0);
     return slot;
   }
-  function enemyLevelForFloor(floor){if(!Number.isSafeInteger(floor)||floor<1)throw Error('Étage invalide.');return Math.min(floor,MAX_LEVEL);}
-  function enemyTowerStatBonus(floor){enemyLevelForFloor(floor);return floor>=120?Math.min(1000000,(Math.floor((floor-120)/20)+1)*10):0;}
+  function requireFloor(floor){if(!Number.isSafeInteger(floor)||floor<1)throw Error('Étage invalide.');}
+  function enemyLevelRange(floor){
+    requireFloor(floor);
+    if(floor===1)return {min:1,max:1};
+    const band=Math.floor(floor/10),min=Math.min(MAX_LEVEL,band*3+1),max=Math.min(MAX_LEVEL,band*3+3);
+    return {min,max};
+  }
+  function enemyLevelForFloor(floor,rng=Math.random){
+    const {min,max}=enemyLevelRange(floor);
+    return min===max?min:Math.min(max,min+Math.floor(Math.max(0,rng())*(max-min+1)));
+  }
+  function validEnemyLevelForFloor(floor,level){
+    if(!Number.isSafeInteger(floor)||floor<1||!validLevel(level))return false;
+    const {min,max}=enemyLevelRange(floor);
+    // Garder les anciennes rencontres de niveau exactement égal à l'étage
+    // (plafonné à 100), sans modifier les PV ou les gains de ces parties.
+    return (level>=min&&level<=max)||level===Math.min(floor,MAX_LEVEL);
+  }
+  function enemyTowerStatBonus(floor){requireFloor(floor);return floor>=120?Math.min(1000000,(Math.floor((floor-120)/20)+1)*10):0;}
   // Conserver l'ensemble des XP valides des anciennes sauvegardes. Une
   // modification du seuil ne doit ni effacer des XP gagnées, ni modifier les
   // niveaux/PV/statistiques au chargement d'un combat en cours.
@@ -84,5 +101,5 @@
     }
     return {hero:resultHero,food:{...food,[type]:food[type]-plan.consumed},plan};
   }
-  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,xpReady,coefficientForLevel,xpToNext,profileFor,characterStats,rebalanceLegacySlot,enemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
+  window.BellymonEvolution=Object.freeze({MAX_LEVEL,FOOD_POINTS,CLASS_PROFILES,ARCHETYPES,validLevel,validXP,xpReady,coefficientForLevel,xpToNext,profileFor,characterStats,rebalanceLegacySlot,enemyLevelForFloor,enemyLevelRange,validEnemyLevelForFloor,enemyTowerStatBonus,planFeed,applyFeed});
 })();

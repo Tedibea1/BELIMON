@@ -59,7 +59,7 @@ test('all twenty-six characters are encounterable from floor one, while creation
   for(let i=0;i<26;i++){
    vm.runInContext("Math.random=()=>"+((i+.5)/26),context);
    const enemy=context.window.createEnemy(floor);
-   found.add(enemy.classId);assert.equal(enemy.level,floor);
+   found.add(enemy.classId);const levels=context.window.BellymonEvolution.enemyLevelRange(floor);assert.ok(enemy.level>=levels.min&&enemy.level<=levels.max);
   }
   assert.deepEqual([...found].sort(),Object.keys(expected).sort());
  }

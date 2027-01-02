@@ -146,7 +146,7 @@
         if(enemy?.towerStatBonus!==undefined && (!n(enemy.towerStatBonus)||enemy.towerStatBonus>1000000))return false;
         if(!enemy || !classMap.has(enemy.classId)||!EVOLUTION.validLevel(enemy.level)||
           ('rank' in enemy)||('morph' in enemy)||
-          enemy.level!==EVOLUTION.enemyLevelForFloor(tower.floor)||
+          !EVOLUTION.validEnemyLevelForFloor(tower.floor,enemy.level)||
           (enemy.towerStatBonus??0)!==EVOLUTION.enemyTowerStatBonus(tower.floor)||
           !validBaseStats(enemy,enemy.towerStatBonus??0)||!n(enemy.maxHp)||!n(enemy.hp)||enemy.hp>enemy.maxHp||!n(enemy.energy)||enemy.energy>100) return false;
       }
@@ -170,7 +170,7 @@
   }
   function createEnemy(floor){
     const level=EVOLUTION.enemyLevelForFloor(floor);
-    const pool=HERO_CLASSES; // Les vingt et un personnages sont capturables dès le premier étage.
+    const pool=HERO_CLASSES; // Toutes les waifus sont capturables dès le premier étage.
     const cls=pool[Math.floor(Math.random()*pool.length)];
     const {stats,maxHp}=EVOLUTION.characterStats(cls.id,level);
     const towerStatBonus=EVOLUTION.enemyTowerStatBonus(floor);
