@@ -39,8 +39,8 @@ test('new mage and witch stats; legacy local, IndexedDB and imported saves load 
   const p=await b.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await boot(p,url+'/v2/');await create(p,'Mage test','archere_arcanique');
   let mage=(await saves(p,db2))[0];assert.deepEqual(mage.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(mage.data.waifus[0].maxHp,60);
-  await p.locator('#menuBtn').click();await p.locator('#homeScreen').waitFor({state:'visible'});await create(p,'Witch test','occultiste');
-  let witch=(await saves(p,db2)).find(x=>x.label==='Witch test');assert.deepEqual(witch.data.waifus[0].stats,{force:18,rapidite:6,constitution:12});assert.equal(witch.data.waifus[0].maxHp,60);
+  // Célia is no longer a starter; a pre-existing owned witch is still valid.
+  let witch=structuredClone(mage);witch.data.waifus[0].classId='occultiste';
   await p.locator('#menuBtn').click();await p.locator('#homeScreen').waitFor({state:'visible'});
   mage=JSON.parse(JSON.stringify(mage));witch=JSON.parse(JSON.stringify(witch));
   const local={...mage,id:'legacy-local',label:'Legacy local'};
@@ -1096,5 +1096,20 @@ test('Wendy: Tequila Shot real combat, linked badges, recast and timed Restorati
   const ko=structuredClone(f);ko.label='Inverted Restoration';ko.data.tower.event.enemy.hp=1;ko.data.tower.combat.turn=1;ko.data.tower.combat.effects={player:{inversion:{startTurn:2,expiresTurn:4}},enemy:{inversion:{startTurn:2,expiresTurn:4},restoration:{startTurn:2,expiresTurn:4,nextTickAt:0,carry:0}}};
   await seed(p,ko);await p.locator('.save-card').filter({hasText:'Inverted Restoration'}).locator('.save-controls button').first().click();await p.locator('#eventResultOverlay').waitFor({state:'visible',timeout:15000});
   const ended=await read('Inverted Restoration');assert.equal(ended.data.tower.event.state,'won');assert.equal(ended.data.tower.event.enemy.hp,0);assert.match(ended.data.tower.combat.lastMessage,/Restauration/);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
+test('starter picker offers only Anaïs, Bethy and Fanny on mobile and desktop, existing owned Célia still playable',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/','en');await p.locator('#newGameBtn').click();
+  const ids=async()=>p.locator('#classPicker [data-class-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.classId));
+  assert.deepEqual(await ids(),['griffeuse','epeiste','archere_arcanique']);assert.match(await p.locator('#createScreen').innerText(),/3 WAIFUS/i);
+  await p.setViewportSize({width:1350,height:950});assert.deepEqual(await ids(),['griffeuse','epeiste','archere_arcanique']);
+  await p.locator('#partyName').fill('Three starters');await p.locator('#playerName').fill('Testeur');
+  await p.locator('[data-class-id=archere_arcanique]').click();await p.locator('#createForm [type=submit]').click();await p.locator('#playScreen').waitFor({state:'visible'});
+  const base=(await saves(p,db2))[0];assert.equal(base.data.waifus[0].classId,'archere_arcanique');
+  await p.locator('#menuBtn').click();await openSaves(p);
+  const old=structuredClone(base);old.label='Old Celia starter';Object.assign(old.data.waifus[0],{classId:'occultiste',hp:30});await seed(p,old);await p.locator('.save-card').filter({hasText:'Old Celia starter'}).locator('.save-controls button').first().click();await p.locator('#playScreen').waitFor({state:'visible'});
+  assert.match(await p.locator('#activePortrait').getAttribute('src'),/occultiste\.png/);assert.equal((await saves(p,db2)).find(x=>x.label==='Old Celia starter (import)').data.waifus[0].hp,30);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });

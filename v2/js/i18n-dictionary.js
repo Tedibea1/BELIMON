@@ -1,5 +1,6 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
+  "3 WAIFUS": "3 WAIFUS",
   "Shot de tequila": "Tequila Shot",
   "Attaque et inversion partagée": "Attack and shared inversion",
   "Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.": "Strength ×1.3 · reverses all damage and healing for both fighters at 100% for the next 3 turns. The effects are linked: Detox, Appetite Suppressant or Restoration can remove both together. Refreshes without stacking.",

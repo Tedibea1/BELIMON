@@ -57,10 +57,10 @@
   const MAX_COMBAT_WAIFUS = 3; // 1 titulaire + 2 remplaçantes, même avec une grande collection.
   const HERO_CLASSES = Object.freeze([
     { id:'epeiste', name:'Épéiste', role:'DPS', icon:'⚔️' },
-    { id:'bagarreuse', name:'Bagarreuse', role:'Tank', icon:'🥊' },
+    { id:'bagarreuse', name:'Bagarreuse', role:'Tank', icon:'🥊', starter:false },
     { id:'archere_arcanique', name:'Archère arcanique', role:'DPS', icon:'🏹' },
-    { id:'occultiste', name:'Occultiste', role:'Soutien', icon:'🔮' },
-    { id:'pretresse', name:'Prêtresse', role:'Healer', icon:'🌸' },
+    { id:'occultiste', name:'Occultiste', role:'Soutien', icon:'🔮', starter:false },
+    { id:'pretresse', name:'Prêtresse', role:'Healer', icon:'🌸', starter:false },
     { id:'griffeuse', name:'Griffeuse', role:'DPS', icon:'🐱' },
     { id:'vampire', name:'Vampire', role:'DPS / Survie', icon:'🧛', starter:false },
     { id:'spectre', name:'Spectre', role:'DPS / Esquive', icon:'👻', starter:false },
@@ -578,7 +578,7 @@
   }
   function renderClassPicker(){
     const holder=$('classPicker');holder.replaceChildren();
-    for(const cls of HERO_CLASSES.filter(c=>c.starter!==false)){
+    for(const cls of ['griffeuse','epeiste','archere_arcanique'].map(id=>classMap.get(id)).filter(c=>c?.starter!==false)){
       const selected=cls.id===STATE.chosenClass;
       const item=mkEl('button',`class-option${selected?' selected':''}`);item.type='button';
       item.setAttribute('role','radio');item.setAttribute('aria-checked',String(selected));

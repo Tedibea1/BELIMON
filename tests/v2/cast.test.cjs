@@ -45,15 +45,15 @@ test('new characters inherit generic class profiles at every level',()=>{
   for(let level=1;level<=100;level++)assert.deepEqual(e.characterStats(newId,level),e.characterStats(starterId,level));
  }
 });
-test('all twenty-three characters are encounterable from floor one, while creation retains six starters',()=>{
+test('all twenty-three characters are encounterable from floor one, while creation retains only Anaïs, Bethy and Fanny',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['evolution.js','cast.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const game=fs.readFileSync(path.join(root,'v2/js/game.js'),'utf8');
  // Exercise the real roster and enemy factory without the rest of the DOM application.
  const roster=game.slice(game.indexOf('const HERO_CLASSES ='),game.indexOf('const classMap ='));
  const factory=game.slice(game.indexOf('function createEnemy('),game.indexOf('function chooseEvent('));
- vm.runInContext("const EVOLUTION=window.BellymonEvolution,CAST=window.BellymonCast,makeId=()=> 'test';"+roster+factory+"window.createEnemy=createEnemy;window.starterCount=HERO_CLASSES.filter(x=>x.starter!==false).length;",context);
- assert.equal(context.window.starterCount,6);
+ vm.runInContext("const EVOLUTION=window.BellymonEvolution,CAST=window.BellymonCast,makeId=()=> 'test';"+roster+factory+"window.createEnemy=createEnemy;window.starters=HERO_CLASSES.filter(x=>x.starter!==false).map(x=>x.id);",context);
+ assert.deepEqual([...context.window.starters].sort(),['archere_arcanique','epeiste','griffeuse']);
  for(const floor of [1,20,21,100]){
   const found=new Set();
   for(let i=0;i<23;i++){
