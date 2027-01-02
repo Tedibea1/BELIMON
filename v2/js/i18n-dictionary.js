@@ -1,6 +1,14 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
   "3 WAIFUS": "3 WAIFUS",
+  "Surcharge": "Overstuffed",
+  "Attaque et surcharge": "Attack and overload",
+  "Force ×1,5 · chaque coup réussi ajoute à la cible 20 % de sa Force initiale et renouvelle les 3 tours de Surcharge. Au cinquième coup (+100 %), KO technique immédiat. Coupe-faim, Détox ou Restauration peuvent dissiper la surcharge.": "Strength ×1.5 · each successful hit adds 20% of the target’s initial Strength and refreshes Overstuffed for 3 turns. The fifth hit (+100%) triggers an immediate technical knockout. Appetite Suppressant, Detox or Restoration can dispel the overload.",
+  "Surcharge +〚0〛 % FOR · 〚1〛 t.": "Overstuffed +〚0〛% STR · 〚1〛 turns",
+  "Surcharge : +〚0〛 FOR, progression 〚1〛/100 %. Chaque coup réussi ajoute 20 % de la Force initiale et renouvelle 3 tours ; KO technique à 100 %. Encore 〚2〛 tour〚3〛.": "Overstuffed: +〚0〛 STR, progress 〚1〛/100%. Each successful hit adds 20% of initial Strength and refreshes 3 turns; technical knockout at 100%. 〚2〛 turn〚3〛 remaining.",
+  "Surcharge bloquée par Détox ou Coupe-faim.": "Overstuffed blocked by Detox or Appetite Suppressant.",
+  "Surcharge : 〚0〛 atteint +100 % de Force et subit un KO technique !": "Overstuffed: 〚0〛 reaches +100% Strength and suffers a technical knockout!",
+  "Surcharge : 〚0〛 gagne +〚1〛 % de Force initiale (〚2〛 FOR), 3 tours renouvelés.": "Overstuffed: 〚0〛 gains +〚1〛% of initial Strength (〚2〛 STR), refreshed for 3 turns.",
   "Prise mutuelle": "Mutual Gaining",
   "Attaque et dégâts partagés": "Attack and shared damage",
   "Force ×1,5 · chaque perte de PV réelle est reproduite à 100 % sur l’autre combattante pendant les 3 tours suivants, sans renvoi du renvoi. Soins inchangés. Détox, Coupe-faim ou Restauration dissipent les deux effets ensemble. Relançable sans cumul.": "Strength ×1.5 · each actual HP loss is mirrored at 100% onto the other fighter for the next 3 turns, without reflecting the reflection. Healing is unchanged. Detox, Appetite Suppressant or Restoration dispel both effects together. Refreshes without stacking.",

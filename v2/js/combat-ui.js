@@ -38,6 +38,10 @@
      if(fx.ruptureMark)sides[key].push({icon:'🎯',label:'Marquée',detail:'Seconde portion : reçoit 70 % de dégâts supplémentaires de Seconde portion jusqu’à la fin du combat.',kind:'debuff'});
      addTimed('restoration','🌿','Restauration','Restauration : soigne 1 % des PV max par seconde active.','buff');
      addTimed('mistClone','🌫️',`Clone : ${fx.mistClone?.hp||0}/${fx.mistClone?.maxHp||0} PV`,'Clone de brume : absorbe les dégâts adverses jusqu’à sa destruction, le surplus atteint la lanceuse.','buff');
+     if(fx.surcharge&&nextTurn>=fx.surcharge.startTurn&&nextTurn<=fx.surcharge.expiresTurn){
+       const percent=fx.surcharge.stacks*20,left=fx.surcharge.expiresTurn-nextTurn+1,bonus=C.surchargeBonus(fx,nextTurn);
+       sides[key].push({icon:'💥',label:`Surcharge +${percent} % FOR · ${left} t.`,detail:`Surcharge : +${bonus} FOR, progression ${percent}/100 %. Chaque coup réussi ajoute 20 % de la Force initiale et renouvelle 3 tours ; KO technique à 100 %. Encore ${left} tour${left>1?'s':''}.`,kind:'buff'});
+     }
      addTimed('mutualGaining','⚖️','Prise mutuelle','Prise mutuelle : chaque perte de PV est reproduite à 100 % sur l’autre combattante, sans boucle ; retirer un effet dissipe les deux.','shared');
      addTimed('inversion','🍹','Shot de tequila','Shot de tequila : dégâts et soins inversés à 100 % pour les deux combattantes ; retirer un effet dissipe les deux.','shared');
      addTimed('cursedFeast','🍽️','Festin maudit','Festin maudit : Constitution −40 %.','debuff');

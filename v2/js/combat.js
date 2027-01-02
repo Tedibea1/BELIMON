@@ -33,6 +33,7 @@
     paloma:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    xia:{name:'Surcharge',description:'Force ×1,5 · chaque coup réussi ajoute à la cible 20 % de sa Force initiale et renouvelle les 3 tours de Surcharge. Au cinquième coup (+100 %), KO technique immédiat. Coupe-faim, Détox ou Restauration peuvent dissiper la surcharge.'},
     ziyi:{name:'Prise mutuelle',description:'Force ×1,5 · chaque perte de PV réelle est reproduite à 100 % sur l’autre combattante pendant les 3 tours suivants, sans renvoi du renvoi. Soins inchangés. Détox, Coupe-faim ou Restauration dissipent les deux effets ensemble. Relançable sans cumul.'},
     wendy:{name:'Shot de tequila',description:'Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.'},
     valentina:{name:'Festin maudit',description:'Force ×1,5 · Constitution −40 % pour les deux combattantes pendant les 3 tours suivants, même si le coup est esquivé. Détox bloque et dissipe individuellement le malus. Relançable sans cumul.'},
@@ -99,16 +100,16 @@
   }
   function emptyEffect(){return {swordCons:false,curse:null,siphon:null,
     intangible:null,spectreReadyTurn:1,recoverReadyTurn:1,mirror:null,bloodCurse:null,
-    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null,mutualGaining:null};}
+    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null,mutualGaining:null,surcharge:null};}
   const active=(e,turn)=>!!e&&turn>=e.startTurn&&turn<=e.expiresTurn;
   const timed=(value)=>value&&Number.isSafeInteger(value.startTurn)&&Number.isSafeInteger(value.expiresTurn)
     && value.startTurn>=1&&value.expiresTurn>=value.startTurn?{startTurn:value.startTurn,expiresTurn:value.expiresTurn}:null;
   // Identifiants d'effets indépendants de leur catégorie. Une nouvelle
   // protection peut rejoindre shield sans assimiler immunité ou intangibilité.
-  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',mutualGaining:'shared',restoration:'buff',purification:'buff',intangible:'buff'});
+  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',mutualGaining:'shared',surcharge:'buff',restoration:'buff',purification:'buff',intangible:'buff'});
   const shieldFor=(effect,turn)=>Object.keys(EFFECT_CATEGORIES).find(id=>EFFECT_CATEGORIES[id]==='shield'&&active(effect?.[id],turn));
-  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast','inversion','mutualGaining'].filter(id=>!!effect?.[id]);
-  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy','ziyi'].includes(id);}
+  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast','inversion','mutualGaining','surcharge'].filter(id=>!!effect?.[id]);
+  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy','ziyi','xia'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
   const buffsBlocked=(effect,turn)=>active(effect?.buffBlock,turn);
@@ -140,6 +141,10 @@
         e.cursedFeast=timed(src.cursedFeast);
         e.inversion=timed(src.inversion);
         e.mutualGaining=timed(src.mutualGaining);
+        const surcharge=timed(src.surcharge);
+        if(surcharge&&Number.isSafeInteger(src.surcharge.base)&&src.surcharge.base>=0&&
+          Number.isSafeInteger(src.surcharge.stacks)&&src.surcharge.stacks>=1&&src.surcharge.stacks<=4)
+          e.surcharge={...surcharge,base:src.surcharge.base,stacks:src.surcharge.stacks};
         e.purification=timed(src.purification);
         e.ruptureMark=src.ruptureMark===true;
         const restoration=timed(src.restoration);
@@ -179,12 +184,18 @@
     if(loss<=0||!active(effects?.player?.mutualGaining,turn)||!active(effects?.enemy?.mutualGaining,turn))return 0;
     return -hpChange(other,-loss);
   }
+  function surchargeBonus(effect,turn){
+    const value=effect?.surcharge;
+    if(!active(value,turn)||buffsBlocked(effect,turn))return 0;
+    // Un seul arrondi sur la valeur totale : aucun intérêt composé.
+    return Math.round(value.base*value.stacks/5);
+  }
   function penaltyFor(effect,turn){
     const curse=effect?.curse && turn<=effect.curse.expiresTurn
       ?clamp(effect.curse.percent,0,50)/100:0;
     const boost=!buffsBlocked(effect,turn)&&active(effect?.powerGain,turn)?effect.powerGain.amount:0;
     const drain=active(effect?.powerLoss,turn)?effect.powerLoss.amount:0;
-    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0)+(active(effect?.cursedFeast,turn)?0.4:0),forceFlat:boost-drain};
+    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0)+(active(effect?.cursedFeast,turn)?0.4:0),forceFlat:boost-drain+surchargeBonus(effect,turn)};
   }
   function canPay(energy,action){return Object.hasOwn(COST,action) && energy>=COST[action];}
   function recoveryTurnsRemaining(turn=1,effect=emptyEffect()){
@@ -270,7 +281,7 @@
       if(enemy?.classId==='exorciste'&&maluses(effect).length&&!isPurified(effect,turn)&&rng()<.85)return 'special';
       if(enemy?.classId==='na_eun'&&(maluses(effect).length||enemy.hp<enemy.maxHp*.7&&!active(effect.restoration,turn))&&rng()<.75)return 'special';
       if(enemy?.classId==='rina'&&rng()<.65)return 'special';
-      if(['wendy','ziyi'].includes(enemy?.classId)&&rng()<.70)return 'special';
+      if(['wendy','ziyi','xia'].includes(enemy?.classId)&&rng()<.70)return 'special';
       if(['paloma','quintina','sabrina'].includes(enemy?.classId)&&enemy.hp<enemy.maxHp*.65&&rng()<.75)return 'special';
     }
     const total=choices.reduce((sum,item)=>sum+item.weight,0);
@@ -334,7 +345,7 @@
       const effect=effects[side];
       if(effect.curse && turn>=effect.curse.expiresTurn)effect.curse=null;
       if(effect.siphon && turn>=effect.siphon.expiresTurn)effect.siphon=null;
-      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion','mutualGaining']){
+      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion','mutualGaining','surcharge']){
         if(effect[kind]&&turn>=effect[kind].expiresTurn)effect[kind]=null;
       }
     }
@@ -387,7 +398,7 @@
     function clearMaluses(effect){
       const had=maluses(effect).length>0;
       effect.swordCons=false;effect.curse=null;effect.siphon=null;effect.bloodCurse=null;
-      effect.powerLoss=null;effect.ruptureMark=false;effect.poison=null;effect.buffBlock=null;effect.cursedFeast=null;
+      effect.powerLoss=null;effect.ruptureMark=false;effect.poison=null;effect.buffBlock=null;effect.cursedFeast=null;effect.surcharge=null;
       return had;
     }
     function precast(attacker,defender,action,own,target,owner){
@@ -465,7 +476,7 @@
           case 'quintina':case 'sabrina':case 'paloma':power=scaling.power;break;
           case 'tamara':power=1.7;break;
           case 'wendy':power=1.3;break;
-          case 'ursula':case 'valentina':case 'ziyi':power=1.5;break;
+          case 'ursula':case 'valentina':case 'ziyi':case 'xia':power=1.5;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
@@ -606,7 +617,7 @@
             // Retirer les bonus immédiatement après la frappe ; les malus et
             // les bonus permanents de collection ne sont pas modifiés.
             if(pairedPower(attackerEffect.powerLoss,targetEffect.powerGain))attackerEffect.powerLoss=null;
-            for(const id of ['intangible','mirror','mistClone','restoration','powerGain','purification'])targetEffect[id]=null;
+            for(const id of ['intangible','mirror','mistClone','restoration','powerGain','purification','surcharge'])targetEffect[id]=null;
             const existing=targetEffect.buffBlock;
             targetEffect.buffBlock={startTurn:buffsBlocked(targetEffect,turn)?existing.startTurn:turn,expiresTurn:turn+3};
             report.push('Coupe-faim : bonus retirés et bloqués pendant les 3 prochains tours.');
@@ -631,6 +642,29 @@
             break;
           }
           default:break;
+        }
+      }
+      // Surcharge est attachée à la cible, et chaque frappe réussie
+      // (y compris les attaques d'un relais) avance exactement d'un cran.
+      // Les effets du sort sont déjà appliqués : Coupe-faim peut retirer
+      // la surcharge avant que sa propre frappe ne puisse l'augmenter.
+      const current=active(targetEffect.surcharge,turn)?targetEffect.surcharge:null;
+      const starts=action==='special'&&attacker.classId==='xia';
+      if(defender.hp>0&&!result.miss&&!result.dodged&&(starts||current)){
+        if(isPurified(targetEffect,turn)||buffsBlocked(targetEffect,turn)){
+          if(starts)report.push('Surcharge bloquée par Détox ou Coupe-faim.');
+        }else{
+          const base=current?.base??dStats.force;
+          const stacks=(current?.stacks||0)+1;
+          if(stacks>=5){
+            // Le KO technique est un état final, pas un dégât à renvoyer.
+            targetEffect.surcharge=null;
+            defender.hp=0;
+            report.push(`Surcharge : ${targetName} atteint +100 % de Force et subit un KO technique !`);
+          }else{
+            targetEffect.surcharge={startTurn:current?.startTurn??turn,expiresTurn:turn+3,base,stacks};
+            report.push(`Surcharge : ${targetName} gagne +${stacks*20} % de Force initiale (${surchargeBonus(targetEffect,turn)} FOR), 3 tours renouvelés.`);
+          }
         }
       }
       return result;
@@ -676,6 +710,6 @@
     return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,reports,summary,result,order};
   }
 
-  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,buffsBlocked,inverted,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,tickPoison,
+  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,buffsBlocked,inverted,surchargeBonus,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,tickPoison,
     penaltyFor,canPay,canUseSpecial,combatOrder,expireEffects,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
 })();
