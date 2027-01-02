@@ -189,3 +189,12 @@ body[data-belimon-screen="home"] .catalogue-setting{display:block}
 #catalogueStatus{font-size:12px;color:var(--muted);margin:8px 0 0}
 #catalogueStatus:empty{display:none}
 #catalogueStatus[data-error="true"]{color:#ffb1b9}
+
+/* Sur téléphone, les notifications ne recouvrent plus les commandes du bas. */
+@media (max-width:720px), (max-width:1024px) and (hover:none) and (pointer:coarse) {
+  #toast {
+    top: max(12px, calc(env(safe-area-inset-top, 0px) + 8px));
+    bottom: auto;
+    pointer-events: none;
+  }
+}
