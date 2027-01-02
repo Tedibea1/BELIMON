@@ -68,9 +68,6 @@
    }
    for(const side of ['player','enemy']){
      const action=side==='player'?info.action:result.aiAction;
-     const classId=side==='player'?info.playerClass:info.enemyClass;
-     if(action==='special'&&classId==='spectre'&&result.effects?.[side]?.intangible?.startTurn===info.turn)
-       lines[side].push('Vapeur furtive : esquive garantie pendant ce tour et le prochain.');
      if(result.details?.[side]?.scaling)
        lines[side].push(`Bonus de PV manquants au lancement : ${scaleText(result.details[side].scaling)}.`);
      // Les attaques/soins interrompus par un KO avant l'initiative n'ont pas payé leur coût.

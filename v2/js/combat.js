@@ -16,13 +16,13 @@
   });
   const SPECIALS=Object.freeze({
     epeiste:{name:'Coup de fourchette',description:'Force ×2 · coup de fourchette pouvant infliger un critique.'},
-    bagarreuse:{name:'Digestion lente',description:'Force ×0,5 · malus inévitable à l’esquive (sauf Détox) : retire 3 énergies par seconde pendant 4 tours (relançable, sans cumul).'},
+    bagarreuse:{name:'Digestion lente',description:'Force ×0,5 · malus inévitable à l’esquive (sauf Détox) : retire 3 énergies par seconde pendant 3 tours (relançable, sans cumul).'},
     archere_arcanique:{name:'Brochette',description:'Force ×1,7 · malus inévitable à l’esquive (sauf Détox) : −15 % Constitution ennemie jusqu’à la fin du combat.'},
-    occultiste:{name:'Indigestion',description:'Force ×1 · malus inévitable à l’esquive (sauf Détox) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 5 tours ; relançable sans cooldown ni cumul.'},
+    occultiste:{name:'Indigestion',description:'Force ×1 · malus inévitable à l’esquive (sauf Détox) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 3 tours ; relançable sans cooldown ni cumul.'},
     pretresse:{name:'Repas revigorant',description:'Soigne 40 % des PV maximum, sans ressusciter.'},
     griffeuse:{name:'Coup de couteau',description:'Force ×1,5 · test de RAP (100 % si RAP ≥ 2× celle de la cible, 50 % à RAP égale), puis esquive normale ; critique ×2 garanti si elle touche.'},
     vampire:{name:'Pique-assiette',description:'Force ×1,5 · soigne 35 % des dégâts réellement infligés.'},
-    spectre:{name:'Vapeur furtive',description:'Force ×1,3 · intangible pendant 2 tours (activation comprise) ; indisponible au tour suivant.'},
+    spectre:{name:'Vapeur furtive',description:'Force ×1,3 · intangible uniquement au tour d’activation ; indisponible pendant les 2 tours suivants.'},
     nemesis:{name:'Couvercle',description:'Renvoie 40 % des dégâts reçus pendant 5 tours (activation comprise), sans cumul.'},
     maudite:{name:'Oursin',description:'Force ×0,5 · malus impossible à esquiver (sauf Détox) : l’ennemi perd 10 % de ses PV max à chaque attaque offensive durant les 3 tours suivant le lancement, sans cumul.'},
     envouteuse:{name:'Voracité',description:'Force ×1,0 · malus inévitable à l’esquive (sauf Détox) : vole 20 % de la Force ennemie durant les 3 tours suivant le lancement, sans cumul.'},
@@ -36,7 +36,7 @@
     valentina:{name:'Festin maudit',description:'Force ×1,5 · Constitution −40 % pour les deux combattantes pendant les 3 tours suivants, même si le coup est esquivé. Détox bloque et dissipe individuellement le malus. Relançable sans cumul.'},
     ursula:{name:'Coupe-faim',description:'Force ×1,5 · retire les bonus actifs de la cible et bloque les nouveaux pendant les 3 tours suivants, y compris les bonus de PV manquants. Malus inévitable à l’esquive (sauf Détox), relançable sans cumul.'},
     tamara:{name:'Météore Burger',description:'Force ×1,7 · intoxication : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
-    rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
+    rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 5 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const BONUSES=window.BellymonBonuses;
   const safe=n=>Number.isFinite(n)?Math.max(0,n):0;
@@ -348,12 +348,12 @@
       if(attacker.classId==='spectre'){
         own.spectreReadyTurn=turn+3;
         if(buffsBlocked(own,turn))reports[owner].push('Coupe-faim bloque le bonus.');
-        else own.intangible={startTurn:turn,expiresTurn:turn+1};
+        else {own.intangible={startTurn:turn,expiresTurn:turn};reports[owner].push('Vapeur furtive : esquive garantie pendant ce tour uniquement.');}
       }else if(attacker.classId==='nemesis'){
         if(!buffsBlocked(own,turn))own.mirror={startTurn:turn,expiresTurn:turn+4};
       }else if(attacker.classId==='rina'){
         const hp=Math.max(1,Math.round(attacker.maxHp*.7));
-        if(!buffsBlocked(own,turn))own.mistClone={startTurn:turn,expiresTurn:turn+2,hp,maxHp:hp};
+        if(!buffsBlocked(own,turn))own.mistClone={startTurn:turn,expiresTurn:turn+4,hp,maxHp:hp};
       }else if(attacker.classId==='exorciste'){
         if(pairedPower(own.powerLoss,target.powerGain))target.powerGain=null; // le lien du vol de Force est rompu
         clearMaluses(own);
@@ -397,7 +397,7 @@
         report.push(formatOutcome(name,targetName,action,result,attacker.classId));return result;
       }
       if(action==='special' && attacker.classId==='rina'){
-        const result={support:buffsBlocked(attackerEffect,turn)?'bonus bloqué par Coupe-faim':'clone de brume invoqué pendant 3 tours'};
+        const result={support:buffsBlocked(attackerEffect,turn)?'bonus bloqué par Coupe-faim':'clone de brume invoqué pendant 5 tours'};
         report.push(formatOutcome(name,targetName,action,result,attacker.classId));return result;
       }
       if(action==='special' && ['nemesis','exorciste'].includes(attacker.classId)){
@@ -531,14 +531,14 @@
             break;
           }
           case 'archere_arcanique':if(!isPurified(targetEffect,turn)){targetEffect.swordCons=true;report.push('Constitution adverse −15 % jusqu’à la fin du combat.');}else report.push('Malus bloqué par Détox.');break;
-          case 'bagarreuse':if(!isPurified(targetEffect,turn)){targetEffect.siphon={expiresTurn:turn+3,nextTickAt:0};report.push('Digestion lente active pendant 4 tours : −3 EN/s.');}else report.push('Digestion lente bloquée par Détox.');break;
+          case 'bagarreuse':if(!isPurified(targetEffect,turn)){targetEffect.siphon={expiresTurn:turn+2,nextTickAt:0};report.push('Digestion lente active pendant 3 tours : −3 EN/s.');}else report.push('Digestion lente bloquée par Détox.');break;
           case 'occultiste':{
             if(isPurified(targetEffect,turn)){report.push('Indigestion bloquée par Détox.');break;}
             const existing=targetEffect.curse;
             targetEffect.curse=existing && existing.expiresTurn>=turn
-              ?{...existing,expiresTurn:turn+4}
-              :{expiresTurn:turn+4,percent:0,nextTickAt:0};
-            report.push(existing?'Indigestion renouvelée (5 tours, sans cumul).':'Indigestion active : −2 %/s aux 3 stats, jusqu’à −50 %.');
+              ?{...existing,expiresTurn:turn+2}
+              :{expiresTurn:turn+2,percent:0,nextTickAt:0};
+            report.push(existing?'Indigestion renouvelée (3 tours, sans cumul).':'Indigestion active : −2 %/s aux 3 stats, jusqu’à −50 %.');
             break;
           }
           default:break;

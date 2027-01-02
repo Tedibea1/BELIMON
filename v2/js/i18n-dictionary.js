@@ -1,5 +1,19 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
+  "Force ×0,5 · malus inévitable à l’esquive (sauf Détox) : retire 3 énergies par seconde pendant 3 tours (relançable, sans cumul).": "Strength ×0.5 · unavoidable debuff even if dodged (unless blocked by Detox): drains 3 energy per second for 3 turns. Can be recast; does not stack.",
+  "Force ×1 · malus inévitable à l’esquive (sauf Détox) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 3 tours ; relançable sans cooldown ni cumul.": "Strength ×1 · unavoidable debuff even if dodged (unless blocked by Detox): reduces all 3 stats by 2% per second of active combat, up to 50%. Lasts 3 turns. No cooldown; does not stack.",
+  "Force ×1,3 · intangible uniquement au tour d’activation ; indisponible pendant les 2 tours suivants.": "Strength ×1.3 · intangible on the casting turn only; unavailable for the next 2 turns.",
+  "Digestion lente active pendant 3 tours : −3 EN/s.": "Slow Digestion active for 3 turns: −3 EN/s.",
+  "Indigestion renouvelée (3 tours, sans cumul).": "Indigestion refreshed (3 turns, no stacking).",
+  "Vapeur furtive : esquive garantie pendant ce tour uniquement.": "Steam Veil: guaranteed dodge on this turn only.",
+  "Invoque un clone avec 70 % des PV max pendant 5 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.": "Summons a clone with 70% of max HP for 5 turns, including activation. It absorbs enemy damage; excess damage hits the caster. Cannot be recast while active.",
+  "clone de brume invoqué pendant 5 tours": "mist clone summoned for 5 turns",
+  "Porte un coup qui draine progressivement l’énergie adverse pendant 3 tours, même si l’attaque est esquivée. Détox bloque le malus.": "Strikes and gradually drains enemy energy for 3 turns, even if the attack is dodged. Detox blocks the debuff.",
+  "Frappe sa cible et l’affaiblit progressivement en Force, Rapidité et Constitution pendant 3 tours. Le malus passe même après une esquive, sauf Détox.": "Hits the target and gradually weakens Strength, Speed and Constitution for 3 turns. The debuff applies even if dodged, except with Detox.",
+  "Frappe sa cible et esquive toutes les attaques du tour d’activation uniquement. Le sort est indisponible pendant les 2 tours suivants.": "Strikes the target and dodges all attacks on the casting turn only. The skill is unavailable for the next 2 turns.",
+  "Active un couvercle protecteur qui renvoie une partie des dégâts subis pendant 5 tours.": "Activates a protective lid that reflects a portion of damage taken for 5 turns.",
+  "Dissipe ses effets négatifs et se protège contre les nouveaux malus pendant 5 tours.": "Dispels her debuffs and protects against new ones for 5 turns.",
+
   "Brochette : Constitution −15 % jusqu’à la fin du combat.": "Skewer: Constitution −15% until the battle ends.",
   "Indigestion : Force, Rapidité et Constitution −〚0〛 % actuellement, progression de 2 % par seconde de combat active (maximum −50 %). Encore 〚1〛 tour〚2〛 ; relancer le sort renouvelle la durée sans cumuler ni réinitialiser le malus.": "Indigestion: Strength, Speed, and Constitution currently reduced by 〚0〛%; the penalty grows by 2% per second of active combat (up to −50%). 〚1〛 turn〚2〛 remaining. Recasting refreshes the duration without stacking or resetting the debuff.",
   "Digestion lente · 〚0〛 t.": "Slow Digestion · 〚0〛 turns",

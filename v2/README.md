@@ -48,3 +48,7 @@ Depuis la racine :
 ### Revente de potions
 - Deux onglets exclusifs « Acheter » et « Vendre » dans la boutique ; le portefeuille reste visible et l’onglet actif reste ouvert après la transaction. L’achat est affiché à l’ouverture de la boutique.
 - À la boutique de l'étage 1, hors combat, chaque potion affiche son stock et son prix de revente fixe en steaks. Prix d'achat en steaks × 80 %, arrondi à l'entier le plus proche : petite 7, grande 12, suprême 17. Sélectionner la quantité, puis confirmer le total ; aucun gigot crédité et aucun multiplicateur de Renaissance.
+
+### Durées des effets
+- Indigestion et Digestion lente : 3 tours, lancement compris, sans cumul. Vapeur furtive protège exclusivement le tour de lancement, puis reste indisponible pendant les deux tours suivants.
+- Couvercle, Détox et Clone de brume : 5 tours, lancement compris (le clone peut être détruit avant). Restauration conserve ses 3 tours de soin. Les marques et malus de fin de combat (Seconde portion et Brochette) sont inchangés.

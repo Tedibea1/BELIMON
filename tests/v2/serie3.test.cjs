@@ -39,7 +39,7 @@ test('Restauration: removes precisely one malus, active seconds at 1%, refreshes
 test('Clone de brume: capacity 70%, available from activation, surplus, expiry, no renewal',()=>{
  const first=resolve(fighter('rina'),fighter('epeiste',1000,1000,40),'special',{},1,'light');assert.equal(first.player.hp,100);assert.equal(first.effects.player.mistClone.hp,30);assert.equal(C.canUseSpecial(first.player,95,2,first.effects.player),false);
  const second=resolve(first.player,first.enemy,'idle',first.effects,2,'light');assert.equal(second.player.hp,90);assert.equal(second.effects.player.mistClone,null);
- const noAttack=resolve(fighter('rina'),fighter('epeiste'), 'special');const expiry=resolve(noAttack.player,noAttack.enemy,'idle',noAttack.effects,3);assert.equal(expiry.effects.player.mistClone,null);
+ const noAttack=resolve(fighter('rina'),fighter('epeiste'), 'special');const expiry=resolve(noAttack.player,noAttack.enemy,'idle',noAttack.effects,5);assert.equal(expiry.effects.player.mistClone,null);
 });
 test('Transpercement: plain ×1.5, shatters shield and half damage, not other effects or on dodge',()=>{
  const p=fighter('olivia'),e=fighter('epeiste',1000,1000);

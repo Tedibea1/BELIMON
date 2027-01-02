@@ -68,7 +68,7 @@ test('desktop journal retains newest three distinct grouped turns in descending 
 });
 test('Vapeur furtive report includes the actual intangible protection, not only its strike',()=>{
  const r=C.resolveTurn(h('spectre'),h('mei'),'special',{},rng,{turn:2,enemyAction:'light'});
- assert.ok(r.effects.player.intangible);
+ assert.equal(r.effects.player.intangible,null);
  const report=UI.makeTurnReport(r,info(2,'special','spectre'));
- assert.match(report.player.lines.join(' '),/esquive garantie pendant ce tour et le prochain/);
+ assert.match(report.player.lines.join(' '),/esquive garantie pendant ce tour uniquement/);
 });

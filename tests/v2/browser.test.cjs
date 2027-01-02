@@ -1050,3 +1050,25 @@ test('Valentina: portrait and animation, Festin maudit in combat, shared badges 
   assert.match(await p.locator('.guide-skill-card').filter({hasText:'Valentina'}).innerText(),/Cursed Feast.*40% Constitution/s);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+test('Skill duration balance: Keïla protection expires on cast, correct journal and bilingual guide',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/v2/','en');await create(p,'Duration source','epeiste');
+  await p.locator('#openGuideBtn').click();await p.locator('[data-guide-tab=competences]').click();
+  for(const [name,pattern] of [['Célia',/for 3 turns/],['Daniela',/for 3 turns/],['Keïla',/casting turn only/],['Rina',/for 5 turns/],['Iris',/for 5 turns/],['Gwenaëlle',/for 5 turns/]])assert.match(await p.locator('.guide-skill-card').filter({has:p.locator('.guide-class-name').filter({hasText:new RegExp('^'+name+'$','i')})}).innerText(),pattern);
+  await p.locator('#guideBackBtn').click();await p.locator('#menuBtn').click();await openSaves(p);
+  const f=structuredClone((await saves(p,db2))[0]);f.label='Keila duration';
+  Object.assign(f.data.waifus[0],{classId:'spectre',stats:{force:12,rapidite:18,constitution:6},maxHp:66,hp:66,energy:100});
+  f.data.tower.room='event';f.data.tower.event={type:'combat',state:'fighting',enemy:{...f.data.waifus[0],id:'skill-duration-enemy',classId:'bagarreuse',stats:{force:12,rapidite:6,constitution:18},maxHp:96,hp:96,towerStatBonus:0}};
+  f.data.tower.combat={turn:0,lastMessage:'Le combat commence !',usedHeroIds:[f.data.activeWaifuId],knockedOutIds:[],effects:{player:{},enemy:{}}};
+  await seed(p,f);await p.locator('.save-card').filter({hasText:'Keila duration'}).locator('.save-controls button').first().click();await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+  await p.evaluate(()=>{Math.random=()=>.99});await openCommands(p,'combat');
+  assert.match(await p.locator('#specialActionButton').getAttribute('title'),/casting turn only/);
+  await p.locator('[data-combat-action=special]').click();
+  let slot;for(let i=0;i<100;i++){slot=(await saves(p,db2)).find(x=>x.label==='Keila duration (import)');if(slot.data.tower.combat.turn===1)break;await new Promise(r=>setTimeout(r,150));}
+  assert.equal(slot.data.tower.combat.turn,1);assert.equal(slot.data.tower.combat.effects.player.intangible,null);
+  assert.match(slot.data.tower.combat.turnReport.player.lines.join(' '),/esquive garantie pendant ce tour uniquement/);
+  assert.equal(await p.locator('[data-combat-action=special]').isDisabled(),true);
+  assert.doesNotMatch(await p.locator('#playerEffectsLine').innerText(),/Intangible/i);assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});
