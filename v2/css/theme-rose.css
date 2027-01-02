@@ -1,0 +1,177 @@
+/* BELIMON 2 — identité rose/prune.
+   Chargée uniquement par la V2, après les styles partagés.
+   Les couleurs porteuses de sens (PV, EN, soins, danger, effets et AUTO)
+   restent distinctes. Aucune modification de la mise en page. */
+:root {
+  --bg:#1b1020;
+  --surface:#291c31;
+  --surface2:#432a40;
+  --panel:#322137;
+  --line:#78536d;
+  --text:#fff4fb;
+  --muted:#d0b6cc;
+  --rose:#ffb6d9;
+  --rose-soft:#f9a4cd;
+  --rose-deep:#db6ba6;
+  --rose-border:#9c607f;
+  --rose-ink:#351329;
+  --rose-primary:linear-gradient(180deg,var(--rose-soft),var(--rose-deep));
+  --rose-card:linear-gradient(155deg,#432a40,#2b1d32);
+  --rose-panel:linear-gradient(160deg,#542e49,#291c31);
+  /* Alias historiques des accents décoratifs. */
+  --orange:var(--rose);
+  --orange2:var(--rose-soft);
+  --violet:#a975b3;
+  --v16-gold:var(--rose);
+}
+body {
+  background:radial-gradient(ellipse at 50% 10%,#4a2541,transparent 58%),
+    radial-gradient(circle,#f0a3ce32 0 1px,transparent 2px),var(--bg);
+  background-size:auto,165px 160px,auto;
+}
+.glow-a{background:#a9508d}
+.glow-b{background:#805079}
+.belimon-launch-screen{
+  background:radial-gradient(ellipse at 50% 20%,#65394f 0%,#36223c 42%,#1b1020 100%);
+}
+.belimon-launch-panel,.belimon-home-panel{
+  background:var(--rose-panel);border-color:var(--rose-border);
+}
+.belimon-launch-brand{color:var(--rose);text-shadow:0 4px 24px #f07cb343}
+.belimon-home-panel h2,.belimon-launch-panel h2{color:#fff3fb}
+.belimon-launch-panel button:focus-visible,.belimon-home-panel button:focus-visible,
+.arena-tab:focus-visible,.close-cross:focus-visible,.portrait-close:focus-visible{
+  outline-color:var(--rose);
+}
+.emblem{background:linear-gradient(145deg,#f9a4cd,#a95a98);border-color:var(--rose-border)}
+.identity small,.overline,.side-title,.detail-subtitle{color:var(--rose)}
+.footer{color:#c6a9c1}
+.hint,.compact-footnote,.side-muted,.card-meters.waiting p{color:var(--muted)}
+
+/* Cadres, fenêtres et cartes. */
+.panel,.save-panel,.creation-panel,.intro-panel,.game-card,.guide-intro,
+.guide-class-card,.owned-card,.bonus-tile,.shop-card,.hero-detail-modal,.modal,
+.event-result-modal,.relay-card,.fighter-card,.hospital-bed,.v16-settings-animations{
+  background:var(--rose-card);border-color:var(--line);
+}
+.belimon-launch-panel,.belimon-home-panel{background:var(--rose-panel);border-color:var(--rose-border)}
+.game-center{
+  background:linear-gradient(145deg,#321e34e6,#25192be6);
+  border-color:#67435e;
+}
+.game-sidebar{
+  background:#281b2ee8;border-color:#67435e;
+}
+.action-panel,.shop-tabs,.arena-tabs,.guide-nav,.collection-sale-toolbar,
+.desktop-journal-summary,.desktop-turn-reports .turn-report{
+  background:#2c1e32;border-color:#67435e;
+}
+.side-stat,.stats-mini span,.renaissance-details article,.renaissance-chips>span,
+.shop-wallet>span,.shop-notice,.shop-stock,.shop-sale-controls .shop-stock,
+.guide-stat-row,.guide-skill-feature,.audio-setting,#audioOverlay .audio-master-setting,
+.effects-modal .effect-section,.loot-item,.feed-preview,.food-quantity,
+.collection-sale-toolbar.is-selecting,.owned-sale-chip,.shop-sale-quantity,
+.hospital-locked,.hospital-empty,#paneHopital .hospital-bed .hospital-empty,
+#paneHopital .hospital-empty,.v16-settings-animations .v16-setting-row,
+.auto-speed-picker,.shop-sale-controls .shop-sale-price{
+  background:#322137;border-color:#67435e;
+}
+.save-card,.class-option,.food-choice,.food-option,.morph-choice{
+  background:var(--rose-card);border-color:var(--line);
+}
+.save-empty,.paste-panel,.shop-target-select,.shop-sale-input,
+.qty-display input,.food-quantity input,.auto-speed-picker select,
+textarea,input[type=text]{
+  background:#24192b;border-color:#78536d;color:var(--text);
+}
+.portrait-frame,.class-option img,.owned-card img,.hero-detail-left img,
+.guide-class-card img,.guide-feature-img,.relay-card img,.fighter-card img,
+.capture-preview,.morph-choice img{
+  background:#211628;border-color:#76516d;
+}
+.event-placeholder,.event-card .event-placeholder{
+  background:radial-gradient(circle at center,#56334c,#25192c 78%);
+}
+.side-divider{background:#67435e}
+.modal-overlay{background:#140b1ad8}
+.portrait-overlay{background:#140b1af1}
+.meter{background:#201426;border-color:#473042}
+
+/* Navigation et commandes : accent commun pour les éléments sélectionnés. */
+.btn:not(.danger,.fight-action,.tower-auto-toggle),.guide-nav button,.close-cross,.portrait-close,
+.food-quantity button,.status-details-btn{
+  background:#432a40;border-color:#78536d;color:var(--text);
+}
+.btn.primary,.arena-tab.active,.mock-tab.selected,.guide-nav .guide-tab.is-selected,
+.class-option .chosen-mark,.rank-badge:not(.muted),.tiny-rank,.guide-rank-label{
+  background:var(--rose-primary);border-color:#ffc1df;color:var(--rose-ink);
+  box-shadow:inset 0 1px #ffdaed;
+}
+.arena-tab{color:#ecd3e7}
+.arena-tab:hover{color:#fff4fb;background:#51334a}
+.arena-tab.active:hover{background:var(--rose-primary);color:var(--rose-ink)}
+.btn.subdued:not(.tower-auto-toggle,.fight-action){background:#432a40;border-color:#78536d;color:var(--text)}
+.fight-action:not(.auto-toggle):not(.recovery-action){
+  background:linear-gradient(145deg,#50344c,#332238);border-color:#8a6082;
+}
+.fight-action:not(.auto-toggle):not(.recovery-action):hover:not(:disabled){
+  background:linear-gradient(145deg,#68415f,#432a40);border-color:var(--rose);
+}
+.fight-action[data-combat-action="special"]{
+  border-color:#c094d4!important;background:linear-gradient(145deg,#674465,#402c50)!important;
+}
+.fight-action[data-combat-action="defend"]{border-color:#79adbd!important}
+.fight-action.auto-toggle:not(.is-auto),.tower-auto-toggle:not(.is-auto){background:#432a40;border-color:#78536d}
+.combat-timer:not(.urgent){background:#432a40;border-color:#906384;color:#ffe1ef}
+.class-option.selected,.owned-card.is-active,.food-option.is-selected,
+.fighter-card.selected,.guide-class-card.is-active,.morph-choice:hover{
+  background:linear-gradient(145deg,#58364f,#352338);border-color:var(--rose);
+  box-shadow:0 0 0 1px #f9a4cd55;
+}
+.class-option:hover,.owned-card:hover,.relay-card:hover,.fighter-card:hover:not([disabled]),
+.guide-class-card:hover,.morph-choice:hover,.food-quantity .food-max:not(:disabled):hover{
+  border-color:var(--rose);
+}
+.guide-open-btn,.guide-nav .guide-return{background:#51334a;border-color:var(--rose-border);color:#ffd7eb}
+.belimon-lang-group button[aria-pressed=true],.v16-setting-row .btn[aria-pressed="true"]{
+  color:var(--rose);border-color:var(--rose);background:#51334a;
+}
+.audio-setting input[type=range],.audio-switch input{accent-color:var(--rose-deep)}
+#saleModeBtn[aria-pressed="true"]{border-color:var(--rose);color:var(--rose)}
+#ownedGrid.is-sale-mode .owned-card.is-sale-selected{
+  background:linear-gradient(160deg,#63405a,#39273d);border-color:var(--rose);
+  box-shadow:inset 0 0 0 2px var(--rose);
+}
+.is-sale-selected .owned-sale-chip{background:#4b3048;border-color:var(--rose);color:#ffe0ef}
+
+/* Libellés, niveaux et valeurs décoratives. Les montants, gains et PV
+   conservent leurs icônes et les couleurs particulières de leur fonction. */
+.pill,.side-chip,.guide-type,.team-used-count{
+  background:#493047;border-color:#956783;color:#ffd9eb;
+}
+.rank-badge.muted{background:#4c3b4f;color:#e3cadd}
+.side-stat strong,.bonus-value,.stats-mini b,.shop-card h4,.shop-stock strong,
+.food-choice strong,.renaissance-multiplier strong,.renaissance-chips b,
+.guide-lesson h4,.guide-skill-body h4,.guide-skill-feature h4,
+.guide-stat-diamonds .guide-diamond.is-filled,#homeCardTitle{
+  color:var(--rose);
+}
+.guide-stat-diamonds .guide-diamond.is-filled{text-shadow:0 0 9px #f9a4cd50}
+.guide-seal{color:var(--rose);border-color:var(--rose-border);text-shadow:0 0 20px #f9a4cd80}
+.guide-archetype-icon,.guide-skill-icon{background:#52364e;border-color:#956783}
+.guide-skill-kind{color:#eed0e6;border-color:#956783}
+.renaissance-requirement,.renaissance-multiplier{background:#322137;border-color:#78536d}
+.renaissance-multiplier.next{background:#51334a;border-color:var(--rose-border)}
+.renaissance-arrow{color:var(--rose)}
+.log-entry:not(.log-secondary){border-left-color:var(--rose-deep);background:#432a4055}
+.event-banner{background:linear-gradient(90deg,#4b2948,#39243e);border-color:#91658c}
+.toast{background:#432a40;border-color:var(--rose);color:#fff4fb}
+.shop-card::after{color:var(--rose)}
+.v16-settings-animations h3,.v16-show-title:not(.danger),.announcement-title{color:var(--rose)}
+.v16-slot-machine,#eventResultOverlay.v16-chest .v16-slot-machine{background:radial-gradient(ellipse at 50% 0,#75435f,#432a40 62%,#291c31);border-color:#b87f9d}
+.v16-slot-machine::before{color:var(--rose);text-shadow:0 0 10px var(--rose-soft)}
+.v16-reel-window,#eventResultOverlay.v16-chest .v16-reel-window{background:linear-gradient(180deg,#291c31,#ffe0ef 24%,#ffe0ef 77%,#291c31);border-color:#c891b2}
+.event-announcement{background:#1b1020e8}
+
+/* Le rapport joueur/adversaire garde son bleu/rouge, tout comme les
+   barres de PV, d'énergie, le vert de soin et le rouge des alertes. */

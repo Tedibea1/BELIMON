@@ -1113,3 +1113,56 @@ test('starter picker offers only Anaïs, Bethy and Fanny on mobile and desktop, 
   assert.match(await p.locator('#activePortrait').getAttribute('src'),/occultiste\.png/);assert.equal((await saves(p,db2)).find(x=>x.label==='Old Celia starter (import)').data.waifus[0].hp,30);assert.deepEqual(errors,[]);
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('rose theme is exclusive to V2, throughout menus and game, on PC and mobile',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+   const p=await b.newPage({viewport,reducedMotion:'reduce'});const errors=[];const missing=[];
+   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)missing.push(r.url())});
+   const css=(selector,prop)=>p.locator(selector).first().evaluate((el,prop)=>getComputedStyle(el)[prop],prop);
+   const accent='rgb(255, 182, 217)';
+   const withinViewport=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   await boot(p,url+'/');
+   assert.equal(await p.locator('#homeScreen .belimon-launch-brand').innerText(),'BELIMON 1');
+   assert.equal(await css('#homeScreen .belimon-launch-brand','color'),'rgb(255, 202, 118)');
+   assert.equal(await p.locator('link[href*="theme-rose"]').count(),0);
+   await withinViewport();await p.locator('#homeQuitBtn').click();await p.locator('[data-belimon-edition="2"]').click();
+   await p.locator('#homeScreen').waitFor({state:'visible'});
+   assert.equal(await p.locator('#homeScreen .belimon-launch-brand').innerText(),'BELIMON 2');
+   assert.equal(await css('#homeScreen .belimon-launch-brand','color'),accent);
+   assert.match(await css('#newGameBtn','backgroundImage'),/249, 164, 205/);
+   await withinViewport();
+   await p.locator('#homeSettingsBtn').click();await p.locator('#audioOverlay').waitFor({state:'visible'});
+   assert.equal(await css('#audioOverlay .modal .overline','color'),accent);
+   await p.locator('#audioDoneBtn').click();
+   await p.addInitScript(()=>{Math.random=()=>0.01;});
+   await create(p,'Rose','epeiste');
+   assert.match(await css('#tabTour','backgroundImage'),/249, 164, 205/);
+   assert.equal(await css('#homeCardTitle','color'),accent);
+   await withinViewport();
+   for(const tab of ['Waifus','Bonus','Boutique','Hopital','Renaissance']){
+    await p.locator('#tab'+tab).click();await p.locator('#pane'+tab).waitFor({state:'visible'});
+    assert.match(await css('#tab'+tab,'backgroundImage'),/249, 164, 205/);
+    await withinViewport();
+   }
+   await p.locator('#tabBoutique').click();assert.match(await css('.shop-card','backgroundImage'),/67, 42, 64/);
+   await p.locator('#shopSellTab').click();assert.match(await css('#shopSellTab','backgroundImage'),/249, 164, 205/);
+   await p.locator('#tabWaifus').click();await p.locator('.owned-card').first().click();await p.locator('#waifuDetailOverlay').waitFor({state:'visible'});
+   assert.match(await css('#detailView','backgroundImage'),/249, 164, 205/);await p.locator('#detailClose').click();
+   await p.locator('#openGuideBtn').click();await p.locator('#guideScreen').waitFor({state:'visible'});
+   assert.match(await css('.guide-tab.is-selected','backgroundImage'),/249, 164, 205/);
+   await withinViewport();await p.locator('#guideBackBtn').click();await p.locator('#tabTour').click();
+   await p.evaluate(()=>{Math.random=()=>.01;});await p.locator('#advanceBtn').click();await p.locator('#eventAnnouncement').waitFor({state:'hidden'});await p.locator('#startCombatBtn').click();
+   await p.locator('#combatActionsGrid').waitFor({state:'visible'});
+   assert.match(await css('#playerCombatCard .meter-fill.hp','backgroundImage'),/187, 38, 63/);
+   assert.match(await css('#playerCombatCard .meter-fill.energy','backgroundImage'),/211, 136, 19/);
+   await p.locator('#combatAutoButton').click();
+   await p.locator('#combatAutoButton[aria-pressed=true]').waitFor({state:'visible'});
+   assert.match(await css('#combatAutoButton','backgroundImage'),/20, 88, 64/);
+   await p.locator('#combatAutoButton').click();
+
+   await withinViewport();assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);await p.close();
+  }
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});

@@ -29,3 +29,10 @@ assert.match(readme,/https:\/\/tedibea1\.github\.io\/BELIMON\//,'Current GitHub 
 assert.match(readme,/https:\/\/github\.com\/Tedibea1\/BELIMON/,'Canonical repository link');
 assert.doesNotMatch(readme,/https:\/\/tedibea1\.github\.io\/BELLYMON\//,'Old Pages URL must not be promoted');
 console.log('PASS: BELIMON branding and backward-compatible saves, exports, audio settings and APIs.');
+
+// Both editions display one large, explicit title in their main menus.
+for (const [file, edition] of [['index.html', 1], ['v2/index.html', 2]]) {
+  const page=fs.readFileSync(file,'utf8');
+  const menu=page.match(/<section class="panel belimon-home-panel">([\s\S]*?)<h2 id="homeTitle"/)[1];
+  assert.equal(menu.trim(),`<span class="belimon-launch-brand">BELIMON ${edition}</span>`);
+}
