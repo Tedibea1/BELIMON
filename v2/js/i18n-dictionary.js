@@ -1,6 +1,18 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
   "3 WAIFUS": "3 WAIFUS",
+  "Addition salée": "Hefty Bill",
+  "Attaque et bonus liés": "Attack and linked buffs",
+  "Force ×1,5 · la cible gagne +2 % FOR, RAP et CONS par seconde active (maximum +50 %) pendant 3 tours. La lanceuse gagne deux fois ce pourcentage de dégâts sur toutes ses attaques contre cette cible (maximum +100 %). Relançable sans cumul ni remise à zéro ; Coupe-faim peut rompre le lien.": "Strength ×1.5 · the target gains +2% STR, SPD and CON per active second (up to +50%) for 3 turns. The caster gains twice that percentage in damage on every attack against that target (up to +100%). Refreshes without stacking or resetting progress; Appetite Suppressant can break the bond.",
+  "🧂 Addition salée : stats +〚0〛 % · 〚1〛 t.": "🧂 Hefty Bill: stats +〚0〛% · 〚1〛 turns",
+  "🧾 Addition salée : dégâts +〚0〛 % · 〚1〛 t.": "🧾 Hefty Bill: damage +〚0〛% · 〚1〛 turns",
+  "Addition salée : stats +〚0〛 % · 〚1〛 t.": "Hefty Bill: stats +〚0〛% · 〚1〛 turns",
+  "Addition salée : dégâts +〚0〛 % · 〚1〛 t.": "Hefty Bill: damage +〚0〛% · 〚1〛 turns",
+  "Addition salée : +〚0〛 % FOR, RAP et CONS (+2 % par seconde active, maximum +50 %). Encore 〚1〛 tour〚2〛.": "Hefty Bill: +〚0〛% STR, SPD and CON (+2% per active second, up to +50%). 〚1〛 turn〚2〛 remaining.",
+  "Addition salée : +〚0〛 % de dégâts sur toutes les attaques contre la cible liée (maximum +100 %). Encore 〚1〛 tour〚2〛.": "Hefty Bill: +〚0〛% damage on all attacks against the linked target (up to +100%). 〚1〛 turn〚2〛 remaining.",
+  "Addition salée : bonus de dégâts +〚0〛 %.": "Hefty Bill: damage bonus +〚0〛%.",
+  "Addition salée : bonus bloqués par Coupe-faim.": "Hefty Bill: buffs blocked by Appetite Suppressant.",
+  "Addition salée : statistiques adverses +2 %/s (max. +50 %), bonus de dégâts du lanceur doublé (max. +100 %), 3 tours.": "Hefty Bill: enemy stats +2%/s (max +50%), caster damage bonus twice that percentage (max +100%), 3 turns.",
   "Surcharge": "Overstuffed",
   "Attaque et surcharge": "Attack and overload",
   "Force ×1,5 · chaque coup réussi ajoute à la cible 20 % de sa Force initiale et renouvelle les 3 tours de Surcharge. Au cinquième coup (+100 %), KO technique immédiat. Coupe-faim, Détox ou Restauration peuvent dissiper la surcharge.": "Strength ×1.5 · each successful hit adds 20% of the target’s initial Strength and refreshes Overstuffed for 3 turns. The fifth hit (+100%) triggers an immediate technical knockout. Appetite Suppressant, Detox or Restoration can dispel the overload.",
@@ -1168,8 +1180,8 @@ window.BelimonTranslations = Object.freeze({
   "Force ×1. Marque jusqu’à la fin du combat, même en cas d’esquive ; Force ×1,7 si la cible est déjà marquée. Purification bloque et dissipe la marque.": "STR ×1. Marks the target until the end of battle, even if dodged; STR ×1.7 if already marked. Purification blocks and removes the mark.",
   "Restaure 1 % des PV max par seconde active pendant les 3 tours suivants. Dissipe immédiatement un malus aléatoire ; relançable sans cumul.": "Restores 1% of max HP per active second for the next 3 turns. Immediately dispels one random debuff; recastable, does not stack.",
   "Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du miroir détruit.": "STR ×1.5. If the hit lands against a shield, destroys it and deals 50% of calculated damage; a shattered mirror cannot reflect damage.",
-  "Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.": "STR ×1, with a bonus equal to twice the missing HP percentage (up to +100%). Takes 10% of damage actually dealt, without dropping below 50% max HP from this effect.",
-  "Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).": "STR ×1.3, increased by the caster’s missing HP percentage (theoretical maximum ×2.6).",
+  "Spéciale Force ×1. Toutes les attaques gagnent le double du pourcentage de PV manquants en dégâts (maximum +100 %). La spéciale inflige aussi 10 % de ses dégâts au lanceur, sans descendre sous 50 % des PV max par ce recul.": "Special: STR ×1. All attacks gain a damage bonus equal to twice the missing HP percentage (up to +100%). The special also deals 10% of its damage to the caster, without dropping below 50% max HP from recoil.",
+  "Spéciale Force ×1,3. Toutes les attaques gagnent un bonus de dégâts égal au pourcentage de PV manquants (maximum +100 %).": "Special: STR ×1.3. All attacks gain a damage bonus equal to the caster’s missing HP percentage (up to +100%).",
   "Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.": "Summons a clone with 70% of max HP for 3 turns, including activation. It absorbs enemy damage; excess damage hits the caster. Cannot be recast while active.",
   "Soin et dissipation": "Healing and dispel",
   "Attaque anti-bouclier": "Shield-breaking attack",
@@ -1250,6 +1262,6 @@ window.BelimonTranslations = Object.freeze({
   "〚0〛 waifus sélectionnées seront définitivement retirées de ta collection. Tu recevras 〚1〛 steaks. Cette action est irréversible.": "〚0〛 selected waifus will be permanently removed from your collection. You will receive 〚1〛 steaks. This action cannot be undone.",
   "🥩 Vente réussie : +〚0〛 steaks.": "🥩 Sale successful: +〚0〛 steaks.",
   "🔥 〚0〛 : +〚1〛 %": "🔥 〚0〛: +〚1〛%",
-  "〚0〛 : bonus de PV manquants +〚1〛 % (Force ×〚2〛) sur cette compétence uniquement. Recalculé au moment de l’attaque.": "〚0〛: missing HP bonus +〚1〛% (STR ×〚2〛) for this skill only. Recalculated when the attack is performed.",
+  "〚0〛 : bonus de PV manquants +〚1〛 % (Force ×〚2〛) sur toutes les attaques (coefficient affiché : spéciale). Recalculé au moment de l’attaque.": "〚0〛: missing HP bonus +〚1〛% (STR ×〚2〛) for all attacks (shown multiplier: special). Recalculated when the attack is performed.",
   "Bonus de PV manquants au lancement : +〚0〛 % (Force ×〚1〛).": "Missing HP bonus when cast: +〚0〛% (STR ×〚1〛)."
 });

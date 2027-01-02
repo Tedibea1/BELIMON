@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const C=window.TDWCombat;
-  const timerFields=['siphon','curse','restoration'];
+  const timerFields=['siphon','curse','restoration','billBoost'];
   const normalizeOne=effect=>C.normalizeEffects({player:effect}).player;
   function participants(data){
     const c=data?.tower?.combat;
@@ -66,8 +66,8 @@
   function reconcilePower(data){
     const effects=allEffects(data);
     for(const e of effects){
-      for(const field of ['powerGain','powerLoss']){
-        const v=e[field],opposite=field==='powerGain'?'powerLoss':'powerGain';
+      for(const [field,opposite] of [['powerGain','powerLoss'],['powerLoss','powerGain'],['billGain','billBoost'],['billBoost','billGain']]){
+        const v=e[field];
         if(v?.link&&!effects.some(other=>other!==e&&other[opposite]?.link===v.link))e[field]=null;
       }
     }

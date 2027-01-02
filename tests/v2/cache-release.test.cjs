@@ -14,7 +14,7 @@ function fixture(t){
  fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
  fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
- for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','assets/characters/ursula-idle.mp4','assets/characters/ursula.png','assets/characters/valentina.png','assets/characters/valentina-idle.mp4','assets/characters/wendy.png','assets/characters/wendy-idle.mp4','assets/characters/ziyi.png','assets/characters/ziyi-idle.mp4','assets/characters/xia.png','assets/characters/xia-idle.mp4','../assets/audio/exploration.mp3']){
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','assets/characters/ursula-idle.mp4','assets/characters/ursula.png','assets/characters/valentina.png','assets/characters/valentina-idle.mp4','assets/characters/wendy.png','assets/characters/wendy-idle.mp4','assets/characters/ziyi.png','assets/characters/ziyi-idle.mp4','assets/characters/xia.png','assets/characters/xia-idle.mp4','assets/characters/yuna.png','assets/characters/yuna-idle.mp4','../assets/audio/exploration.mp3']){
   const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
  }
  return dir;
@@ -68,6 +68,8 @@ test('deployment automatically versions all script/style links, portraits and au
  assert.match(versions['assets/characters/ziyi-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/xia.png'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/xia-idle.mp4'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/yuna.png'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/yuna-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
  const portrait=versions['assets/characters/griffeuse.png'];
  const bethy=versions['assets/characters/epeiste.png'];
@@ -259,4 +261,10 @@ test('approved Xia dusk portrait and gentle lean animation bytes',()=>{
  const hash=name=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters',name))).digest('hex');
  assert.equal(hash('xia.png'),'7364cc204b67973d757557066ecbdb8108bf2ffb785b02c9da3699552a36da11');
  assert.equal(hash('xia-idle.mp4'),'1a2a3fd4901058f68a77acff71aa1ac8ae3d4334215d2b9816306598c611b325');
+});
+
+test('approved Yuna portrait and classic idle bytes',()=>{
+ const hash=name=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters',name))).digest('hex');
+ assert.equal(hash('yuna.png'),'e3474fabd8db0ae8bfc6182396892b35fe112d5d9dd678aee448cbb8819adbca');
+ assert.equal(hash('yuna-idle.mp4'),'a4fcc725fe825960729c28dd05dd056bfe1fbe8fc4fcb2a13e5070249ebbd669');
 });

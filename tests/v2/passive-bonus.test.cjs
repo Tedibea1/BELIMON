@@ -5,7 +5,7 @@ for(const name of ['bonuses','combat','traps','combat-ui'])require('../../v2/js/
 const C=window.TDWCombat,UI=window.BellymonCombatUI;
 const h=(classId,hp=100,maxHp=100,force=100,rapidite=0)=>({classId,hp,maxHp,energy:100,stats:{force,rapidite,constitution:0}});
 const idle=()=>.99;
-test('displayed power uses the existing capped formulas and only the special',()=>{
+test('missing-HP bonus applies once to light, heavy and special while retaining coefficients',()=>{
  for(const [id,hp,bonus,power,damage] of [
   ['quintina',100,0,1,100],['quintina',75,.5,1.5,150],['quintina',50,1,2,200],['quintina',25,1,2,200],
   ['paloma',100,0,1.3,130],['paloma',75,.25,1.625,163],['paloma',50,.5,1.95,195],['paloma',25,.75,2.275,228]
@@ -15,7 +15,10 @@ test('displayed power uses the existing capped formulas and only the special',()
   const r=C.resolveTurn(hero,enemy,'special',{},idle,{turn:1,enemyAction:'idle'});
   assert.equal(r.details.player.damage,damage);assert.deepEqual(r.details.player.scaling,scaling);
   const ordinary=C.resolveTurn(hero,enemy,'light',{},idle,{turn:1,enemyAction:'idle'});
-  assert.equal(ordinary.details.player.damage,100);assert.equal(ordinary.details.player.scaling,undefined);
+  assert.equal(ordinary.details.player.damage,Math.round(100*(1+bonus)));assert.equal(ordinary.details.player.scaling.bonus,bonus);
+  const heavy=C.resolveTurn(hero,enemy,'heavy',{},()=>.4,{turn:1,enemyAction:'idle'});
+  assert.equal(heavy.details.player.damage,Math.round(150*(1+bonus)));assert.equal(heavy.details.player.scaling.bonus,bonus);
+  assert.equal(ordinary.player.hp,hp);assert.equal(heavy.player.hp,hp);
  }
  assert.equal(C.missingHpScaling(h('epeiste')),null);
 });
@@ -38,4 +41,15 @@ test('actual used bonus is captured at initiative, and report explains it separa
  const report=UI.makeTurnReport(r,{turn:1,action:'special',playerClass:'quintina',enemyClass:'epeiste',playerName:'Quintina',enemyName:'Bethy'});
  assert.match(report.player.lines.join(' '),/Bonus de PV manquants.*\+50 %.*Force ×1,5/);
  assert.ok(!report.enemy.lines.some(x=>x.includes('Bonus de PV manquants')));
+});
+
+test('Coupe-faim blocks the same damage bonus on all three attacks and expiry restores it',()=>{
+ for(const id of ['quintina','sabrina','paloma']){
+  const hero=h(id,50),enemy=h('epeiste',1000,1000),fx={player:{buffBlock:{startTurn:1,expiresTurn:3}}};
+  for(const [a,base] of [['light',100],['heavy',150],['special',id==='paloma'?130:100]]){
+   const r=C.resolveTurn(hero,enemy,a,{},()=>.4,{turn:2,effects:fx,enemyAction:'idle'});
+   assert.equal(r.details.player.damage,base);assert.equal(r.details.player.scaling.bonus,0);
+  }
+  const r=C.resolveTurn(hero,enemy,'light',{},idle,{turn:4,effects:fx,enemyAction:'idle'});assert.equal(r.details.player.damage,id==='paloma'?150:200);
+ }
 });

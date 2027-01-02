@@ -15,7 +15,7 @@
      if(scaling){
        const name=C.SPECIALS[hero.classId].name;
        sides[key].push({icon:'🔥',label:`${name} : +${fmt(scaling.bonus*100)} %`,
-         detail:`${name} : bonus de PV manquants ${scaleText(scaling)} sur cette compétence uniquement. Recalculé au moment de l’attaque.`,
+         detail:`${name} : bonus de PV manquants ${scaleText(scaling)} sur toutes les attaques (coefficient affiché : spéciale). Recalculé au moment de l’attaque.`,
          kind:'passive-power'});
      }
      if(fx.swordCons) sides[key].push({icon:'🛡️',label:'CONS −15 %',detail:'Brochette : Constitution −15 % jusqu’à la fin du combat.',kind:'debuff'});
@@ -38,6 +38,15 @@
      if(fx.ruptureMark)sides[key].push({icon:'🎯',label:'Marquée',detail:'Seconde portion : reçoit 70 % de dégâts supplémentaires de Seconde portion jusqu’à la fin du combat.',kind:'debuff'});
      addTimed('restoration','🌿','Restauration','Restauration : soigne 1 % des PV max par seconde active.','buff');
      addTimed('mistClone','🌫️',`Clone : ${fx.mistClone?.hp||0}/${fx.mistClone?.maxHp||0} PV`,'Clone de brume : absorbe les dégâts adverses jusqu’à sa destruction, le surplus atteint la lanceuse.','buff');
+     if(fx.billBoost&&nextTurn>=fx.billBoost.startTurn&&nextTurn<=fx.billBoost.expiresTurn){
+       const left=fx.billBoost.expiresTurn-nextTurn+1,percent=Math.round(C.billStatBonus(fx,nextTurn)*100);
+       sides[key].push({icon:'🧂',label:`Addition salée : stats +${percent} % · ${left} t.`,detail:`Addition salée : +${percent} % FOR, RAP et CONS (+2 % par seconde active, maximum +50 %). Encore ${left} tour${left>1?'s':''}.`,kind:'buff'});
+     }
+     if(fx.billGain&&nextTurn>=fx.billGain.startTurn&&nextTurn<=fx.billGain.expiresTurn){
+       const other=key==='player'?'enemy':'player',left=fx.billGain.expiresTurn-nextTurn+1;
+       const percent=Math.round(C.billDamageBonus(fx,effects[other],nextTurn)*100);
+       sides[key].push({icon:'🧾',label:`Addition salée : dégâts +${percent} % · ${left} t.`,detail:`Addition salée : +${percent} % de dégâts sur toutes les attaques contre la cible liée (maximum +100 %). Encore ${left} tour${left>1?'s':''}.`,kind:'buff'});
+     }
      if(fx.surcharge&&nextTurn>=fx.surcharge.startTurn&&nextTurn<=fx.surcharge.expiresTurn){
        const percent=fx.surcharge.stacks*20,left=fx.surcharge.expiresTurn-nextTurn+1,bonus=C.surchargeBonus(fx,nextTurn);
        sides[key].push({icon:'💥',label:`Surcharge +${percent} % FOR · ${left} t.`,detail:`Surcharge : +${bonus} FOR, progression ${percent}/100 %. Chaque coup réussi ajoute 20 % de la Force initiale et renouvelle 3 tours ; KO technique à 100 %. Encore ${left} tour${left>1?'s':''}.`,kind:'buff'});

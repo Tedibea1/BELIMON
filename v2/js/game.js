@@ -80,7 +80,8 @@
     { id:'valentina', name:'Valentina', icon:'🍽️', starter:false },
     { id:'wendy', name:'Wendy', icon:'🍹', starter:false },
     { id:'ziyi', name:'Ziyi', icon:'⚖️', starter:false },
-    { id:'xia', name:'Xia', icon:'💥', starter:false }
+    { id:'xia', name:'Xia', icon:'💥', starter:false },
+    { id:'yuna', name:'Yuna', icon:'🧾', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);

@@ -39,6 +39,7 @@
       if(hero.classId==='mei' && roll<.70)return 'special';
       if(hero.classId==='olivia' && (enemyFx.mirror||enemyFx.mistClone||roll<.42))return 'special';
       if(['quintina','sabrina'].includes(hero.classId) && hero.hp<hero.maxHp*.85 && roll<.70)return 'special';
+      if(hero.classId==='yuna'&&(!enemyFx.billBoost||enemyFx.billBoost.expiresTurn-turn<=1)&&!enemyFx.buffBlock&&!effect.player.buffBlock&&roll<.68)return 'special';
       if(hero.classId==='xia'&&!enemyFx.surcharge&&!enemyFx.purification&&!enemyFx.buffBlock&&roll<.72)return 'special';
       if(hero.classId==='ziyi'&&hero.hp>enemy.hp&&(!enemyFx.mutualGaining||enemyFx.mutualGaining.expiresTurn-turn<=1)&&!enemyFx.purification&&!effect.player.purification&&!enemyFx.buffBlock&&!effect.player.buffBlock&&roll<.65)return 'special';
       if(hero.classId==='wendy'&&!enemyFx.purification&&!effect.player.purification&&!enemyFx.buffBlock&&!effect.player.buffBlock&&roll<.65)return 'special';

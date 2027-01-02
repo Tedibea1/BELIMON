@@ -30,9 +30,10 @@
     mei:{name:'Seconde portion',description:'Force ×1. Marque jusqu’à la fin du combat, même en cas d’esquive ; Force ×1,7 si la cible est déjà marquée. Détox bloque et dissipe la marque.'},
     na_eun:{name:'Restauration',description:'Restaure 1 % des PV max par seconde active pendant les 3 tours suivants. Dissipe immédiatement un malus aléatoire ; relançable sans cumul.'},
     olivia:{name:'Casse-croûte',description:'Force ×1,5. Si le coup touche un bouclier, le détruit et inflige 50 % des dégâts calculés, sans renvoi du Couvercle détruit.'},
-    paloma:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
-    quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
-    sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    paloma:{name:'Faim de loup',description:'Spéciale Force ×1,3. Toutes les attaques gagnent un bonus de dégâts égal au pourcentage de PV manquants (maximum +100 %).'},
+    quintina:{name:'Plat brûlant',description:'Spéciale Force ×1. Toutes les attaques gagnent le double du pourcentage de PV manquants en dégâts (maximum +100 %). La spéciale inflige aussi 10 % de ses dégâts au lanceur, sans descendre sous 50 % des PV max par ce recul.'},
+    sabrina:{name:'Plat brûlant',description:'Spéciale Force ×1. Toutes les attaques gagnent le double du pourcentage de PV manquants en dégâts (maximum +100 %). La spéciale inflige aussi 10 % de ses dégâts au lanceur, sans descendre sous 50 % des PV max par ce recul.'},
+    yuna:{name:'Addition salée',description:'Force ×1,5 · la cible gagne +2 % FOR, RAP et CONS par seconde active (maximum +50 %) pendant 3 tours. La lanceuse gagne deux fois ce pourcentage de dégâts sur toutes ses attaques contre cette cible (maximum +100 %). Relançable sans cumul ni remise à zéro ; Coupe-faim peut rompre le lien.'},
     xia:{name:'Surcharge',description:'Force ×1,5 · chaque coup réussi ajoute à la cible 20 % de sa Force initiale et renouvelle les 3 tours de Surcharge. Au cinquième coup (+100 %), KO technique immédiat. Coupe-faim, Détox ou Restauration peuvent dissiper la surcharge.'},
     ziyi:{name:'Prise mutuelle',description:'Force ×1,5 · chaque perte de PV réelle est reproduite à 100 % sur l’autre combattante pendant les 3 tours suivants, sans renvoi du renvoi. Soins inchangés. Détox, Coupe-faim ou Restauration dissipent les deux effets ensemble. Relançable sans cumul.'},
     wendy:{name:'Shot de tequila',description:'Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.'},
@@ -44,7 +45,7 @@
   const BONUSES=window.BellymonBonuses;
   const safe=n=>Number.isFinite(n)?Math.max(0,n):0;
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-  // Bonus intrinsèque des deux attaques spéciales, basé sur les PV au
+  // Bonus intrinsèque de dégâts de toutes les attaques, basé sur les PV au
   // moment de leur exécution. Le HUD utilise exactement cette même formule.
   function missingHpScaling(hero,effect={},turn=1){
     if(!['paloma','quintina','sabrina'].includes(hero?.classId))return null;
@@ -69,7 +70,7 @@
     };
     const result={};
     for(const stat of ['force','rapidite','constitution']){
-      result[stat]=Math.max(0,Math.round(modified[stat]*(1-clamp(safe(penalties[stat]),0,1))+(stat==='force'?(penalties.forceFlat||0):0)));
+      result[stat]=Math.max(0,Math.round(modified[stat]*(1-clamp(safe(penalties[stat]),0,1)+clamp(safe(penalties.statsBoost),0,.5))+(stat==='force'?(penalties.forceFlat||0):0)));
     }
     return result;
   }
@@ -100,16 +101,16 @@
   }
   function emptyEffect(){return {swordCons:false,curse:null,siphon:null,
     intangible:null,spectreReadyTurn:1,recoverReadyTurn:1,mirror:null,bloodCurse:null,
-    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null,mutualGaining:null,surcharge:null};}
+    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null,mutualGaining:null,surcharge:null,billBoost:null,billGain:null};}
   const active=(e,turn)=>!!e&&turn>=e.startTurn&&turn<=e.expiresTurn;
   const timed=(value)=>value&&Number.isSafeInteger(value.startTurn)&&Number.isSafeInteger(value.expiresTurn)
     && value.startTurn>=1&&value.expiresTurn>=value.startTurn?{startTurn:value.startTurn,expiresTurn:value.expiresTurn}:null;
   // Identifiants d'effets indépendants de leur catégorie. Une nouvelle
   // protection peut rejoindre shield sans assimiler immunité ou intangibilité.
-  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',mutualGaining:'shared',surcharge:'buff',restoration:'buff',purification:'buff',intangible:'buff'});
+  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',mutualGaining:'shared',surcharge:'buff',billBoost:'buff',billGain:'buff',restoration:'buff',purification:'buff',intangible:'buff'});
   const shieldFor=(effect,turn)=>Object.keys(EFFECT_CATEGORIES).find(id=>EFFECT_CATEGORIES[id]==='shield'&&active(effect?.[id],turn));
   const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast','inversion','mutualGaining','surcharge'].filter(id=>!!effect?.[id]);
-  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy','ziyi','xia'].includes(id);}
+  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy','ziyi','xia','yuna'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
   const buffsBlocked=(effect,turn)=>active(effect?.buffBlock,turn);
@@ -145,6 +146,16 @@
         if(surcharge&&Number.isSafeInteger(src.surcharge.base)&&src.surcharge.base>=0&&
           Number.isSafeInteger(src.surcharge.stacks)&&src.surcharge.stacks>=1&&src.surcharge.stacks<=4)
           e.surcharge={...surcharge,base:src.surcharge.base,stacks:src.surcharge.stacks};
+        for(const id of ['billBoost','billGain']){
+          const effect=timed(src[id]);
+          if(effect&&typeof src[id].link==='string'&&src[id].link.length>0&&src[id].link.length<=100){
+            e[id]={...effect,link:src[id].link};
+            if(id==='billBoost'){
+              e[id].percent=clamp(safe(src[id].percent),0,50);
+              e[id].nextTickAt=safe(src[id].nextTickAt);
+            }
+          }
+        }
         e.purification=timed(src.purification);
         e.ruptureMark=src.ruptureMark===true;
         const restoration=timed(src.restoration);
@@ -190,12 +201,19 @@
     // Un seul arrondi sur la valeur totale : aucun intérêt composé.
     return Math.round(value.base*value.stacks/5);
   }
+  const pairedBill=(gain,boost)=>!!gain&&!!boost&&gain.link===boost.link;
+  function billStatBonus(effect,turn){
+    return active(effect?.billBoost,turn)&&!buffsBlocked(effect,turn)?clamp(effect.billBoost.percent,0,50)/100:0;
+  }
+  function billDamageBonus(own,target,turn){
+    return active(own?.billGain,turn)&&!buffsBlocked(own,turn)&&pairedBill(own.billGain,target?.billBoost)?2*billStatBonus(target,turn):0;
+  }
   function penaltyFor(effect,turn){
     const curse=effect?.curse && turn<=effect.curse.expiresTurn
       ?clamp(effect.curse.percent,0,50)/100:0;
     const boost=!buffsBlocked(effect,turn)&&active(effect?.powerGain,turn)?effect.powerGain.amount:0;
     const drain=active(effect?.powerLoss,turn)?effect.powerLoss.amount:0;
-    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0)+(active(effect?.cursedFeast,turn)?0.4:0),forceFlat:boost-drain+surchargeBonus(effect,turn)};
+    return {force:curse,rapidite:curse,constitution:curse+(effect?.swordCons?0.15:0)+(active(effect?.cursedFeast,turn)?0.4:0),forceFlat:boost-drain+surchargeBonus(effect,turn),...(billStatBonus(effect,turn)?{statsBoost:billStatBonus(effect,turn)}:{})};
   }
   function canPay(energy,action){return Object.hasOwn(COST,action) && energy>=COST[action];}
   function recoveryTurnsRemaining(turn=1,effect=emptyEffect()){
@@ -217,6 +235,7 @@
       const fx=effects?.[side];
       if(fx?.siphon && clockDue(fx.siphon,now))return true;
       if(fx?.curse && fx.curse.percent<50 && clockDue(fx.curse,now))return true;
+      if(fx?.billBoost && fx.billBoost.percent<50 && clockDue(fx.billBoost,now))return true;
       if(fx?.restoration && clockDue(fx.restoration,now))return true;
     }
     return false;
@@ -253,6 +272,14 @@
           fx.siphon.nextTickAt=now+tickMs;
         }
       }
+      if(active(fx.billBoost,turn)&&!buffsBlocked(fx,turn)&&fx.billBoost.percent<50&&target.hp>0){
+        const bill=fx.billBoost;
+        if(!bill.nextTickAt)bill.nextTickAt=now+tickMs;
+        else if(now>=bill.nextTickAt){
+          bill.percent=Math.min(50,bill.percent+2);
+          bill.nextTickAt=bill.percent>=50?0:now+tickMs;
+        }
+      }
       if(fx.curse && fx.curse.percent<50){
         if(!fx.curse.nextTickAt)fx.curse.nextTickAt=now+tickMs;
         else if(now>=fx.curse.nextTickAt){
@@ -281,7 +308,7 @@
       if(enemy?.classId==='exorciste'&&maluses(effect).length&&!isPurified(effect,turn)&&rng()<.85)return 'special';
       if(enemy?.classId==='na_eun'&&(maluses(effect).length||enemy.hp<enemy.maxHp*.7&&!active(effect.restoration,turn))&&rng()<.75)return 'special';
       if(enemy?.classId==='rina'&&rng()<.65)return 'special';
-      if(['wendy','ziyi','xia'].includes(enemy?.classId)&&rng()<.70)return 'special';
+      if(['wendy','ziyi','xia','yuna'].includes(enemy?.classId)&&rng()<.70)return 'special';
       if(['paloma','quintina','sabrina'].includes(enemy?.classId)&&enemy.hp<enemy.maxHp*.65&&rng()<.75)return 'special';
     }
     const total=choices.reduce((sum,item)=>sum+item.weight,0);
@@ -345,7 +372,7 @@
       const effect=effects[side];
       if(effect.curse && turn>=effect.curse.expiresTurn)effect.curse=null;
       if(effect.siphon && turn>=effect.siphon.expiresTurn)effect.siphon=null;
-      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion','mutualGaining','surcharge']){
+      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion','mutualGaining','surcharge','billBoost','billGain']){
         if(effect[kind]&&turn>=effect[kind].expiresTurn)effect[kind]=null;
       }
     }
@@ -468,25 +495,33 @@
           :'malus dissipés et protection pendant 5 tours (activation comprise)';
         const result={support:message};report.push(formatOutcome(name,targetName,action,result,attacker.classId));return result;
       }
-      let power=null,forcedCrit=false,scaling=null;
+      let power=null,forcedCrit=false,scaling=missingHpScaling(attacker,attackerEffect,turn);
+      // Le bonus s'applique à l'attaque choisie une seule fois.
+      if(scaling&&action!=='special'){
+        const base=ACTIONS[action].power;
+        scaling={bonus:scaling.bonus,base,power:base*(1+scaling.bonus)};
+        power=scaling.power;
+      }
       if(action==='special'){
         power={epeiste:2.0,bagarreuse:0.5,archere_arcanique:1.7,occultiste:1.0,griffeuse:1.5,vampire:1.5,spectre:1.3,maudite:0.5,envouteuse:1.0}[attacker.classId];
-        scaling=missingHpScaling(attacker,attackerEffect,turn);
         switch(attacker.classId){
           case 'quintina':case 'sabrina':case 'paloma':power=scaling.power;break;
           case 'tamara':power=1.7;break;
           case 'wendy':power=1.3;break;
-          case 'ursula':case 'valentina':case 'ziyi':case 'xia':power=1.5;break;
+          case 'ursula':case 'valentina':case 'ziyi':case 'xia':case 'yuna':power=1.5;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
         forcedCrit=attacker.classId==='griffeuse';
       }
+      const billBonus=billDamageBonus(attackerEffect,targetEffect,turn);
+      if(billBonus>0)power=(power??ACTIONS[action].power)*(1+billBonus);
       const beforeHp=defender.hp;
       const shatter=action==='special'&&attacker.classId==='olivia'?shieldFor(targetEffect,turn):null;
       const result=strike(attacker,defender,action,aStats,dStats,defends,rng,power,forcedCrit,2,
         shatter?0.5:1,active(targetEffect.intangible,turn));
       if(scaling)result.scaling=scaling;
+      if(billBonus>0)result.billBonus=billBonus;
       if(shatter&&!result.miss&&!result.dodged){
         targetEffect[shatter]=null;
         report.push('Casse-croûte : bouclier détruit.');
@@ -509,6 +544,7 @@
         report.push(`Clone de brume : ${absorbed} dégâts absorbés.`);
       }
       report.push(formatOutcome(name,targetName,action,result,attacker.classId));
+      if(billBonus>0)report.push(`Addition salée : bonus de dégâts +${Math.round(billBonus*100)} %.`);
       shareLoss(attacker,beforeHp-defender.hp,report,name);
       if(action==='special'&&['quintina','sabrina'].includes(attacker.classId)&&(flipped?nominalDamage:result.damage)>0){
         const actual=Math.min(beforeHp,flipped?nominalDamage:result.damage);
@@ -589,6 +625,19 @@
             }
             break;
           }
+          case 'yuna':{
+            // Les deux états appartiennent aux combattantes d'origine.
+            if(buffsBlocked(attackerEffect,turn)||buffsBlocked(targetEffect,turn)){
+              report.push('Addition salée : bonus bloqués par Coupe-faim.');break;
+            }
+            const existing=active(targetEffect.billBoost,turn)&&pairedBill(attackerEffect.billGain,targetEffect.billBoost)?targetEffect.billBoost:null;
+            const link=existing?.link??turn+':'+owner;
+            const startTurn=existing?.startTurn??turn;
+            targetEffect.billBoost={startTurn,expiresTurn:turn+3,link,percent:existing?.percent??0,nextTickAt:existing?.nextTickAt??0};
+            attackerEffect.billGain={startTurn,expiresTurn:turn+3,link};
+            report.push('Addition salée : statistiques adverses +2 %/s (max. +50 %), bonus de dégâts du lanceur doublé (max. +100 %), 3 tours.');
+            break;
+          }
           case 'ziyi':{
             if(isPurified(attackerEffect,turn)||isPurified(targetEffect,turn)||buffsBlocked(attackerEffect,turn)||buffsBlocked(targetEffect,turn)){
               report.push('Prise mutuelle : lien bloqué par Détox ou Coupe-faim.');break;
@@ -617,7 +666,9 @@
             // Retirer les bonus immédiatement après la frappe ; les malus et
             // les bonus permanents de collection ne sont pas modifiés.
             if(pairedPower(attackerEffect.powerLoss,targetEffect.powerGain))attackerEffect.powerLoss=null;
-            for(const id of ['intangible','mirror','mistClone','restoration','powerGain','purification','surcharge'])targetEffect[id]=null;
+            if(pairedBill(attackerEffect.billGain,targetEffect.billBoost))attackerEffect.billGain=null;
+            if(pairedBill(targetEffect.billGain,attackerEffect.billBoost))attackerEffect.billBoost=null;
+            for(const id of ['intangible','mirror','mistClone','restoration','powerGain','purification','surcharge','billBoost','billGain'])targetEffect[id]=null;
             const existing=targetEffect.buffBlock;
             targetEffect.buffBlock={startTurn:buffsBlocked(targetEffect,turn)?existing.startTurn:turn,expiresTurn:turn+3};
             report.push('Coupe-faim : bonus retirés et bloqués pendant les 3 prochains tours.');
@@ -710,6 +761,6 @@
     return {player:p,enemy:e,effects,aiAction:ai,playerAction,details,reports,summary,result,order};
   }
 
-  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,buffsBlocked,inverted,surchargeBonus,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,tickPoison,
+  window.TDWCombat=Object.freeze({COST,ACTIONS,SPECIALS,buffsBlocked,inverted,surchargeBonus,billDamageBonus,billStatBonus,missingHpScaling,EFFECT_CATEGORIES,RECOVERY_COOLDOWN_TURNS,recoveryTurnsRemaining,canRecover,combatStats,combatChances,rapChance,griffesAssassinationChance,emptyEffect,normalizeEffects,tickPoison,
     penaltyFor,canPay,canUseSpecial,combatOrder,expireEffects,timedTickDue,tickTimedEffects,chooseEnemyAction,strike,resolveTurn});
 })();
