@@ -11,7 +11,7 @@
    const sides={player:[],enemy:[]};
    for(const key of ['player','enemy']){
      const fx=effects[key],hero=fighters[key];
-     const scaling=hero?.hp>0?C.missingHpScaling(hero):null;
+     const scaling=hero?.hp>0?C.missingHpScaling(hero,fx,nextTurn):null;
      if(scaling){
        const name=C.SPECIALS[hero.classId].name;
        sides[key].push({icon:'🔥',label:`${name} : +${fmt(scaling.bonus*100)} %`,
@@ -38,6 +38,7 @@
      if(fx.ruptureMark)sides[key].push({icon:'🎯',label:'Marquée',detail:'Seconde portion : reçoit 70 % de dégâts supplémentaires de Seconde portion jusqu’à la fin du combat.',kind:'debuff'});
      addTimed('restoration','🌿','Restauration','Restauration : soigne 1 % des PV max par seconde active.','buff');
      addTimed('mistClone','🌫️',`Clone : ${fx.mistClone?.hp||0}/${fx.mistClone?.maxHp||0} PV`,'Clone de brume : absorbe les dégâts adverses jusqu’à sa destruction, le surplus atteint la lanceuse.','buff');
+     addTimed('buffBlock','🚫','Coupe-faim','Coupe-faim : bonus temporaires retirés et nouveaux bonus bloqués, y compris les bonus de PV manquants.','debuff');
      addTimed('poison','☠️','Poison','Météore Burger : perd 5 % des PV max à la fin de chaque tour.','debuff');
      addTimed('bloodCurse','🩸','Oursin','Oursin : malus impossible à esquiver, sauf avec Détox. Chaque attaque offensive coûte 10 % des PV max à son auteur.', 'debuff');
      addTimed('powerGain','🔮',`FOR +${fx.powerGain?.amount||0}`,'Voracité : transfert de 20 % de la Force ennemie au lancement, actif temporairement.', 'buff');

@@ -14,7 +14,7 @@ function fixture(t){
  fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
  fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
- for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','../assets/audio/exploration.mp3']){
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','assets/characters/ursula-idle.mp4','assets/characters/ursula.png','../assets/audio/exploration.mp3']){
   const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
  }
  return dir;
@@ -58,6 +58,8 @@ test('deployment automatically versions all script/style links, portraits and au
  assert.match(versions['assets/characters/occultiste-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/epeiste-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/griffeuse-idle.mp4'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/ursula-idle.mp4'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/ursula.png'],/^[a-f0-9]{16}$/);
  assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
  const portrait=versions['assets/characters/griffeuse.png'];
  const bethy=versions['assets/characters/epeiste.png'];
@@ -102,7 +104,7 @@ test('update check redirects only stale online startup and preserves locale, edi
 });
 
 test('only approved idle assets resolve and deployed video URL uses the release digest',()=>{
- for(const releaseData of [undefined,{assets:{'assets/characters/tamara-idle.mp4':'0123456789abcdef','assets/characters/sabrina-idle.mp4':'fedcba9876543210','assets/characters/rina-idle.mp4':'b491c285cc8a1de3','assets/characters/quintina-idle.mp4':'dce51589e6e14515','assets/characters/paloma-idle.mp4':'7903abd0b3daa123','assets/characters/olivia-idle.mp4':'289c1fd1a774f959','assets/characters/na_eun-idle.mp4':'12d19778d4ef4ebf','assets/characters/mei-idle.mp4':'3835d0ee088ed17d','assets/characters/envouteuse-idle.mp4':'8a23d88c809ed98f','assets/characters/spectre-idle.mp4':'9bec838e9ed11252','assets/characters/maudite-idle.mp4':'c7dbd14b0058ea7d','assets/characters/nemesis-idle.mp4':'7bcf431e0635f2f1','assets/characters/vampire-idle.mp4':'acd47ead33d53475','assets/characters/exorciste-idle.mp4':'a65bacf6e17a4c96','assets/characters/archere_arcanique-idle.mp4':'827976f94c549818','assets/characters/pretresse-idle.mp4':'d540a1940ce92903','assets/characters/bagarreuse-idle.mp4':'04b67f0bdc3ce37f','assets/characters/occultiste-idle.mp4':'3776a30616ce5c23','assets/characters/epeiste-idle.mp4':'8402aefe51a1e09f','assets/characters/griffeuse-idle.mp4':'ecf9c64e3413dc75'}}]){
+ for(const releaseData of [undefined,{assets:{'assets/characters/tamara-idle.mp4':'0123456789abcdef','assets/characters/sabrina-idle.mp4':'fedcba9876543210','assets/characters/rina-idle.mp4':'b491c285cc8a1de3','assets/characters/quintina-idle.mp4':'dce51589e6e14515','assets/characters/paloma-idle.mp4':'7903abd0b3daa123','assets/characters/olivia-idle.mp4':'289c1fd1a774f959','assets/characters/na_eun-idle.mp4':'12d19778d4ef4ebf','assets/characters/mei-idle.mp4':'3835d0ee088ed17d','assets/characters/envouteuse-idle.mp4':'8a23d88c809ed98f','assets/characters/spectre-idle.mp4':'9bec838e9ed11252','assets/characters/maudite-idle.mp4':'c7dbd14b0058ea7d','assets/characters/nemesis-idle.mp4':'7bcf431e0635f2f1','assets/characters/vampire-idle.mp4':'acd47ead33d53475','assets/characters/exorciste-idle.mp4':'a65bacf6e17a4c96','assets/characters/archere_arcanique-idle.mp4':'827976f94c549818','assets/characters/pretresse-idle.mp4':'d540a1940ce92903','assets/characters/bagarreuse-idle.mp4':'04b67f0bdc3ce37f','assets/characters/occultiste-idle.mp4':'3776a30616ce5c23','assets/characters/epeiste-idle.mp4':'8402aefe51a1e09f','assets/characters/griffeuse-idle.mp4':'ecf9c64e3413dc75','assets/characters/ursula-idle.mp4':'c6a9f5f28fef5a1f','assets/characters/ursula.png':'07e4fbc422e412d6'}}]){
   const ctx=vm.createContext({window:{BelimonRelease:releaseData}});
   vm.runInContext(fs.readFileSync(path.join(root,'v2/js/cast.js'),'utf8'),ctx);
   assert.equal(ctx.window.BellymonCast.idleFor('tamara'),'assets/characters/tamara-idle.mp4'+(releaseData?'?v=0123456789abcdef':''));
@@ -125,6 +127,8 @@ test('only approved idle assets resolve and deployed video URL uses the release 
   assert.equal(ctx.window.BellymonCast.idleFor('occultiste'),'assets/characters/occultiste-idle.mp4'+(releaseData?'?v=3776a30616ce5c23':''));
   assert.equal(ctx.window.BellymonCast.idleFor('epeiste'),'assets/characters/epeiste-idle.mp4'+(releaseData?'?v=8402aefe51a1e09f':''));
   assert.equal(ctx.window.BellymonCast.idleFor('griffeuse'),'assets/characters/griffeuse-idle.mp4'+(releaseData?'?v=ecf9c64e3413dc75':''));
+  assert.equal(ctx.window.BellymonCast.idleFor('ursula'),'assets/characters/ursula-idle.mp4'+(releaseData?'?v=c6a9f5f28fef5a1f':''));
+  assert.equal(ctx.window.BellymonCast.portraitFor('ursula'),'assets/characters/ursula.png'+(releaseData?'?v=07e4fbc422e412d6':''));
   assert.equal(ctx.window.BellymonCast.idleFor('constructor'),null);
  }
 });
@@ -217,4 +221,10 @@ test('Bethy idle asset matches the approved clip',()=>{
 test('Anaïs idle asset matches the approved clip',()=>{
  const b=fs.readFileSync(path.join(root,'v2/assets/characters/griffeuse-idle.mp4'));
  assert.equal(require('node:crypto').createHash('sha256').update(b).digest('hex'),'ecf9c64e3413dc75b1e3c6be0502873148e7a046bcdea149a6fa05fd0afc0b8a');
+});
+
+test('Ursula idle asset matches the approved clip',()=>{
+ const b=fs.readFileSync(path.join(root,'v2/assets/characters/ursula-idle.mp4'));
+ assert.equal(require('node:crypto').createHash('sha256').update(b).digest('hex'),'c6a9f5f28fef5a1f65d893a086a5f69808bed24530b5a87c8bd909d769cd6ca7');
+ assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters/ursula.png'))).digest('hex'),'07e4fbc422e412d61e0a70a28c595e4ae02e30a7a80ff040f4539810eb0dfdb5');
 });

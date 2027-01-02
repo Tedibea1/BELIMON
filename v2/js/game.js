@@ -75,7 +75,8 @@
     { id:'quintina', name:'Quintina', icon:'🔥', starter:false },
     { id:'rina', name:'Rina', icon:'🌫️', starter:false },
     { id:'sabrina', name:'Sabrina', icon:'🔥', starter:false },
-    { id:'tamara', name:'Tamara', icon:'🍔', starter:false }
+    { id:'tamara', name:'Tamara', icon:'🍔', starter:false },
+    { id:'ursula', name:'Ursula', icon:'🚫', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
@@ -164,7 +165,7 @@
   }
   function createEnemy(floor){
     const level=EVOLUTION.enemyLevelForFloor(floor);
-    const pool=HERO_CLASSES; // Les vingt personnages sont capturables dès le premier étage.
+    const pool=HERO_CLASSES; // Les vingt et un personnages sont capturables dès le premier étage.
     const cls=pool[Math.floor(Math.random()*pool.length)];
     const {stats,maxHp}=EVOLUTION.characterStats(cls.id,level);
     const towerStatBonus=EVOLUTION.enemyTowerStatBonus(floor);
