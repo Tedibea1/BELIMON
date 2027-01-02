@@ -59,6 +59,7 @@
   <script defer src="js/relay.js?v=relay1"></script>
   <script defer src="js/renaissance.js?v=renaissance1"></script>
   <script defer src="js/game.js?v=renaissance1"></script>
+  <script defer src="js/catalogue-gate.js"></script>
   <link rel="stylesheet" href="../css/launcher.css">
   <link rel="stylesheet" href="css/theme-rose.css">
   <script defer src="../js/launcher.js"></script>
@@ -469,6 +470,19 @@
           <button type="button" id="v16AutoSkipToggle" class="btn subdued v16-auto-skip-toggle" aria-pressed="false">⏭ Auto : OFF</button>
         </div>
       </div>
+      <section id="catalogueSetting" class="audio-setting catalogue-setting" data-i18n-static>
+        <button id="catalogueBtn" class="btn subdued wide" type="button" aria-controls="cataloguePanel" aria-expanded="false" data-catalogue-text="title">🔒 Catalogue</button>
+        <div id="cataloguePanel" hidden>
+          <p class="catalogue-intro" data-catalogue-text="intro">Catalogue de développement · accès privé</p>
+          <form id="catalogueForm">
+            <label for="catalogueCode" data-catalogue-text="code">Code d’accès</label>
+            <div class="catalogue-code-row"><input id="catalogueCode" type="password" maxlength="128" required autocomplete="off" spellcheck="false"><button id="catalogueUnlock" type="submit" class="btn primary" data-catalogue-text="unlock">Ouvrir</button></div>
+          </form>
+          <div id="catalogueLinks" hidden></div>
+          <button id="catalogueLock" type="button" class="btn subdued wide" data-catalogue-text="lock" hidden>Verrouiller</button>
+          <p id="catalogueStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
       <p class="audio-note">🔈 Selon le navigateur, la musique démarre après le premier clic. Elle se met en pause lorsque l’onglet est masqué.</p>
       <button id="audioPreviewBtn" type="button" class="btn subdued">▶ Tester le son</button><button id="audioDoneBtn" type="button" class="btn primary">Terminé</button>
     </section>

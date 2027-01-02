@@ -1166,3 +1166,31 @@ test('rose theme is exclusive to V2, throughout menus and game, on PC and mobile
   }
  }finally{await b.close();await new Promise(r=>s.close(r));}
 });
+
+test('private catalogue gate is V2 main menu only and locks again when settings close',{timeout:90000},async()=>{
+ const {s,url}=await server();const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await boot(p,url+'/');await p.locator('#homeSettingsBtn').click();assert.equal(await p.locator('#catalogueBtn').count(),0);await p.locator('#audioDoneBtn').click();
+  await p.locator('#homeQuitBtn').click();await p.locator('[data-belimon-edition="2"]').click();await p.locator('#homeScreen').waitFor({state:'visible'});
+  await p.locator('#homeSettingsBtn').click();assert.ok(await p.locator('#catalogueBtn').isVisible());assert.equal(await p.locator('#catalogueLinks a[href]').count(),0);
+  await p.locator('#catalogueBtn').click();assert.ok(await p.locator('#catalogueCode').isVisible());
+  await p.locator('#catalogueCode').fill('incorrect-code');await p.locator('#catalogueUnlock').click();await p.locator('#catalogueStatus[data-error=true]').waitFor({state:'visible'});
+  assert.equal(await p.locator('#catalogueLinks a[href]').count(),0);assert.equal(await p.locator('#catalogueCode').inputValue(),'');
+  if(process.env.BELIMON_CATALOGUE_TEST_CODE){
+   await p.locator('#catalogueCode').fill(process.env.BELIMON_CATALOGUE_TEST_CODE);await p.locator('#catalogueUnlock').click();
+   await p.locator('#catalogueLinks').waitFor({state:'visible'});
+   const urls=await p.locator('#catalogueLinks a[href]').evaluateAll(els=>els.map(e=>new URL(e.href)));
+   assert.equal(urls.length,2);
+   for(const a of await p.locator('#catalogueLinks a[href]').evaluateAll(els=>els.map(e=>({href:e.href,target:e.target,rel:e.rel})))){
+    const u=new URL(a.href);assert.equal(u.origin,'https://chatgpt.com');assert.equal(u.pathname,'/library');assert.ok(u.searchParams.get('file_id'));assert.equal(a.target,'_blank');assert.match(a.rel,/noopener/);
+   }
+   assert.equal(await p.locator('#catalogueCode').inputValue(),'');
+  }
+  await p.locator('#audioDoneBtn').click();await p.locator('#homeSettingsBtn').click();
+  assert.equal(await p.locator('#catalogueLinks a[href]').count(),0);assert.equal(await p.locator('#catalogueCode').isVisible(),false);
+  await p.locator('#audioDoneBtn').click();await create(p,'Catalogue test','epeiste');
+  await p.locator('#audioSettingsBtn').click();assert.equal(await p.locator('#catalogueBtn').isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await b.close();await new Promise(r=>s.close(r));}
+});

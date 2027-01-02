@@ -175,3 +175,17 @@ textarea,input[type=text]{
 
 /* Le rapport joueur/adversaire garde son bleu/rouge, tout comme les
    barres de PV, d'énergie, le vert de soin et le rouge des alertes. */
+
+/* Accès au catalogue de développement depuis les paramètres du menu seul. */
+.catalogue-setting{display:none}
+body[data-belimon-screen="home"] .catalogue-setting{display:block}
+#cataloguePanel{margin-top:12px}
+#cataloguePanel .catalogue-intro{font-size:12px;color:var(--muted);margin:0 0 8px}
+#catalogueForm label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}
+.catalogue-code-row{display:flex;gap:8px;align-items:center}
+#catalogueCode{width:100%;min-width:0;background:#24192b;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font:inherit}
+#catalogueLinks{display:grid;gap:8px;margin-bottom:8px}
+.catalogue-link{display:block;text-decoration:none;text-align:center;white-space:normal!important}
+#catalogueStatus{font-size:12px;color:var(--muted);margin:8px 0 0}
+#catalogueStatus:empty{display:none}
+#catalogueStatus[data-error="true"]{color:#ffb1b9}
