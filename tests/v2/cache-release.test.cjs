@@ -247,8 +247,8 @@ test('Valentina assets match the approved portrait and animation',()=>{
 
 test('approved Wendy portrait and idle bytes',()=>{
  const hash=name=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters',name))).digest('hex');
- assert.equal(hash('wendy.png'),'1733e8f093dc1c4c906d5fcd3695214b9457cad99beb2fbcc1436a7ef39af97b');
- assert.equal(hash('wendy-idle.mp4'),'6565a0e51a2a80d85838dbb83a211b266823d61964ed2b3630be7484a9a1488a');
+ assert.equal(hash('wendy.png'),'dd2751c3c00a656c6c52d0014b0a972f5d30c23b4bf136fed85b3854e401e123');
+ assert.equal(hash('wendy-idle.mp4'),'516658df05599e99fdd714608597d2fbc34bc6376550dc82eca09e54a99b9306');
 });
 
 test('approved Ziyi portrait and idle bytes',()=>{
