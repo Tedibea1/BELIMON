@@ -45,13 +45,16 @@
     c.effects=C.normalizeEffects(c.effects,c.turn+1);linkLegacyPair(c.effects);
     const reserves=entries(data).filter(x=>x.heroId!==id&&x.heroId!==old);
     const incoming=reserveEffect(data,id);
-    // L'inversion est un état commun au duel, pas un malus personnel.
-    const shared=c.effects.player.inversion;
-    c.effects.player.inversion=null;
+    // Les liens communs au duel restent sur les deux combattantes actives.
+    const shared={};
+    for(const id of ['inversion','mutualGaining']){
+      shared[id]=c.effects.player[id];
+      c.effects.player[id]=null;
+    }
     reserves.push({heroId:old,effect:c.effects.player});
     c.reserveEffects=reserves;
     c.effects.player=normalizeOne(incoming);
-    c.effects.player.inversion=shared?{...shared}:null;
+    for(const id of ['inversion','mutualGaining'])c.effects.player[id]=shared[id]?{...shared[id]}:null;
     c.usedHeroIds=used.includes(id)?used:[...used,id];
     data.activeWaifuId=id;
     data.tower.event.state='fighting';
@@ -99,6 +102,7 @@
       if(!reserve||reserve.hp<=0)continue;
       entry.effect=C.tickTimedEffects({player:entry.effect},reserve,{hp:0,maxHp:1,energy:0},now,turn,interval).effects.player;
     }
+    return tick.changes;
   }
   window.BellymonRelay=Object.freeze({participants,availableReserves,switchTo,validReserveEffects,reserveEffect,finishTurn,resetTimers,timedTickDue,tickAll});
 })();

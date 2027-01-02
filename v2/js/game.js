@@ -78,7 +78,8 @@
     { id:'tamara', name:'Tamara', icon:'🍔', starter:false },
     { id:'ursula', name:'Ursula', icon:'🚫', starter:false },
     { id:'valentina', name:'Valentina', icon:'🍽️', starter:false },
-    { id:'wendy', name:'Wendy', icon:'🍹', starter:false }
+    { id:'wendy', name:'Wendy', icon:'🍹', starter:false },
+    { id:'ziyi', name:'Ziyi', icon:'⚖️', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
@@ -1816,10 +1817,11 @@
       let result;
       if(timedTick){
         const turn=data.tower.combat.turn+1;
-        RELAY.tickAll(data,timedTick.tickAt,turn,timedTick.interval);
+        const changes=RELAY.tickAll(data,timedTick.tickAt,turn,timedTick.interval);
         const reports={player:[],enemy:[]};
         for(const [side,h,before,name] of [['player',hero,oldHp,'Ta waifu'],['enemy',event.enemy,oldEnemyHp,'L’adversaire']]){
-          if(h.hp<before)reports[side].push(`Shot de tequila : ${name} perd ${before-h.hp} PV à cause de Restauration.`);
+          if(changes.restoration[side]<0)reports[side].push(`Shot de tequila : ${name} perd ${-changes.restoration[side]} PV à cause de Restauration.`);
+          if(changes.mutualGaining[side]>0)reports[side].push(`Prise mutuelle : ${name} perd ${changes.mutualGaining[side]} PV par le lien.`);
           if(h.hp===0)reports[side].push(`${name} est KO !`);
         }
         COMBAT.expireEffects(data.tower.combat.effects,turn);

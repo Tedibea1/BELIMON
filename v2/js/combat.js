@@ -33,6 +33,7 @@
     paloma:{name:'Faim de loup',description:'Force ×1,3, augmentée du pourcentage de PV manquants du lanceur (maximum théorique ×2,6).'},
     quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
+    ziyi:{name:'Prise mutuelle',description:'Force ×1,5 · chaque perte de PV réelle est reproduite à 100 % sur l’autre combattante pendant les 3 tours suivants, sans renvoi du renvoi. Soins inchangés. Détox, Coupe-faim ou Restauration dissipent les deux effets ensemble. Relançable sans cumul.'},
     wendy:{name:'Shot de tequila',description:'Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.'},
     valentina:{name:'Festin maudit',description:'Force ×1,5 · Constitution −40 % pour les deux combattantes pendant les 3 tours suivants, même si le coup est esquivé. Détox bloque et dissipe individuellement le malus. Relançable sans cumul.'},
     ursula:{name:'Coupe-faim',description:'Force ×1,5 · retire les bonus actifs de la cible et bloque les nouveaux pendant les 3 tours suivants, y compris les bonus de PV manquants. Malus inévitable à l’esquive (sauf Détox), relançable sans cumul.'},
@@ -98,16 +99,16 @@
   }
   function emptyEffect(){return {swordCons:false,curse:null,siphon:null,
     intangible:null,spectreReadyTurn:1,recoverReadyTurn:1,mirror:null,bloodCurse:null,
-    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null};}
+    powerGain:null,powerLoss:null,purification:null,ruptureMark:false,restoration:null,mistClone:null,poison:null,buffBlock:null,cursedFeast:null,inversion:null,mutualGaining:null};}
   const active=(e,turn)=>!!e&&turn>=e.startTurn&&turn<=e.expiresTurn;
   const timed=(value)=>value&&Number.isSafeInteger(value.startTurn)&&Number.isSafeInteger(value.expiresTurn)
     && value.startTurn>=1&&value.expiresTurn>=value.startTurn?{startTurn:value.startTurn,expiresTurn:value.expiresTurn}:null;
   // Identifiants d'effets indépendants de leur catégorie. Une nouvelle
   // protection peut rejoindre shield sans assimiler immunité ou intangibilité.
-  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',restoration:'buff',purification:'buff',intangible:'buff'});
+  const EFFECT_CATEGORIES=Object.freeze({mistClone:'shield',mirror:'shield',ruptureMark:'debuff',poison:'debuff',buffBlock:'debuff',cursedFeast:'debuff',inversion:'shared',mutualGaining:'shared',restoration:'buff',purification:'buff',intangible:'buff'});
   const shieldFor=(effect,turn)=>Object.keys(EFFECT_CATEGORIES).find(id=>EFFECT_CATEGORIES[id]==='shield'&&active(effect?.[id],turn));
-  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast','inversion'].filter(id=>!!effect?.[id]);
-  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy'].includes(id);}
+  const maluses=effect=>['swordCons','curse','siphon','bloodCurse','powerLoss','ruptureMark','poison','buffBlock','cursedFeast','inversion','mutualGaining'].filter(id=>!!effect?.[id]);
+  function offensiveSkill(id){return ['epeiste','bagarreuse','archere_arcanique','occultiste','griffeuse','vampire','spectre','maudite','envouteuse','mei','olivia','paloma','quintina','sabrina','tamara','ursula','valentina','wendy','ziyi'].includes(id);}
   function isOffensiveAction(character,action){return action==='light'||action==='heavy'||(action==='special'&&offensiveSkill(character.classId));}
   function isPurified(effect,turn){return active(effect?.purification,turn);}
   const buffsBlocked=(effect,turn)=>active(effect?.buffBlock,turn);
@@ -138,6 +139,7 @@
         e.buffBlock=timed(src.buffBlock);
         e.cursedFeast=timed(src.cursedFeast);
         e.inversion=timed(src.inversion);
+        e.mutualGaining=timed(src.mutualGaining);
         e.purification=timed(src.purification);
         e.ruptureMark=src.ruptureMark===true;
         const restoration=timed(src.restoration);
@@ -156,10 +158,12 @@
       return e;
     };
     const result={player:normalize(effects?.player),enemy:normalize(effects?.enemy)};
-    const a=result.player.inversion,b=result.enemy.inversion;
     // Un état partagé n'existe jamais d'un seul côté, même après un rechargement.
-    if(!a||!b||a.startTurn!==b.startTurn||a.expiresTurn!==b.expiresTurn)
-      result.player.inversion=result.enemy.inversion=null;
+    for(const id of ['inversion','mutualGaining']){
+      const a=result.player[id],b=result.enemy[id];
+      if(!a||!b||a.startTurn!==b.startTurn||a.expiresTurn!==b.expiresTurn)
+        result.player[id]=result.enemy[id]=null;
+    }
     return result;
   }
   const inverted=(effect,turn)=>active(effect?.inversion,turn);
@@ -168,6 +172,12 @@
     const before=hero.hp;
     hero.hp=clamp(before+(flip?-delta:delta),0,hero.maxHp);
     return hero.hp-before;
+  }
+  // Le renvoi est une perte de PV directe. Ne jamais repasser par
+  // strike, inversion, boucliers ou un second renvoi.
+  function shareDamage(other,loss,effects,turn){
+    if(loss<=0||!active(effects?.player?.mutualGaining,turn)||!active(effects?.enemy?.mutualGaining,turn))return 0;
+    return -hpChange(other,-loss);
   }
   function penaltyFor(effect,turn){
     const curse=effect?.curse && turn<=effect.curse.expiresTurn
@@ -204,7 +214,7 @@
     // En manuel : 1 s ; sous AUTO ×4 : 250 ms. Par défaut, ancien rythme.
     const tickMs=Number.isFinite(intervalMs)&&intervalMs>=50&&intervalMs<=1000?intervalMs:1000;
     const updated=normalizeEffects(effects,turn);
-    const changes={siphon:{player:0,enemy:0},curse:{player:0,enemy:0},restoration:{player:0,enemy:0}};
+    const changes={siphon:{player:0,enemy:0},curse:{player:0,enemy:0},restoration:{player:0,enemy:0},mutualGaining:{player:0,enemy:0}};
     for(const side of ['player','enemy']){
       const fx=updated[side],target=side==='player'?player:enemy;
       if(!buffsBlocked(fx,turn)&&active(fx.restoration,turn)&&target.hp>0){
@@ -218,6 +228,8 @@
           const amount=hpChange(target,Math.floor(hundredths/100),flip);
           healing.carry=target.hp>=target.maxHp&&!flip?0:hundredths%100;
           changes.restoration[side]=amount;
+          const other=side==='player'?'enemy':'player';
+          changes.mutualGaining[other]+=shareDamage(side==='player'?enemy:player,-amount,updated,turn);
           healing.nextTickAt=now+tickMs;
         }
       }
@@ -258,7 +270,7 @@
       if(enemy?.classId==='exorciste'&&maluses(effect).length&&!isPurified(effect,turn)&&rng()<.85)return 'special';
       if(enemy?.classId==='na_eun'&&(maluses(effect).length||enemy.hp<enemy.maxHp*.7&&!active(effect.restoration,turn))&&rng()<.75)return 'special';
       if(enemy?.classId==='rina'&&rng()<.65)return 'special';
-      if(enemy?.classId==='wendy'&&rng()<.70)return 'special';
+      if(['wendy','ziyi'].includes(enemy?.classId)&&rng()<.70)return 'special';
       if(['paloma','quintina','sabrina'].includes(enemy?.classId)&&enemy.hp<enemy.maxHp*.65&&rng()<.75)return 'special';
     }
     const total=choices.reduce((sum,item)=>sum+item.weight,0);
@@ -322,7 +334,7 @@
       const effect=effects[side];
       if(effect.curse && turn>=effect.curse.expiresTurn)effect.curse=null;
       if(effect.siphon && turn>=effect.siphon.expiresTurn)effect.siphon=null;
-      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion']){
+      for(const kind of ['intangible','mirror','bloodCurse','powerGain','powerLoss','purification','restoration','mistClone','poison','buffBlock','cursedFeast','inversion','mutualGaining']){
         if(effect[kind]&&turn>=effect[kind].expiresTurn)effect[kind]=null;
       }
     }
@@ -362,6 +374,16 @@
         report.push('Shot de tequila : inversion dissipée pour les deux combattantes.');
       }
     }
+    function clearMutual(report){
+      if(effects.player.mutualGaining||effects.enemy.mutualGaining){
+        effects.player.mutualGaining=effects.enemy.mutualGaining=null;
+        report.push('Prise mutuelle : lien dissipé pour les deux combattantes.');
+      }
+    }
+    function shareLoss(other,loss,report,label){
+      const amount=shareDamage(other,loss,effects,turn);
+      if(amount>0)report.push(`Prise mutuelle : ${label} perd ${amount} PV par le lien.`);
+    }
     function clearMaluses(effect){
       const had=maluses(effect).length>0;
       effect.swordCons=false;effect.curse=null;effect.siphon=null;effect.bloodCurse=null;
@@ -382,6 +404,7 @@
       }else if(attacker.classId==='exorciste'){
         if(pairedPower(own.powerLoss,target.powerGain))target.powerGain=null; // le lien du vol de Force est rompu
         if(own.inversion)clearInversion(reports[owner]);
+        if(own.mutualGaining)clearMutual(reports[owner]);
         clearMaluses(own);
         own.purification={startTurn:turn,expiresTurn:turn+4};
       }
@@ -405,7 +428,7 @@
       if(action==='special' && attacker.classId==='pretresse'){
         const flip=inverted(attackerEffect,turn);
         const delta=hpChange(attacker,Math.round(attacker.maxHp*.4),flip);
-        const result=flip?{selfDamage:-delta}:{heal:delta};report.push(formatOutcome(name,targetName,action,result,attacker.classId));return result;
+        const result=flip?{selfDamage:-delta}:{heal:delta};report.push(formatOutcome(name,targetName,action,result,attacker.classId));shareLoss(defender,-delta,report,targetName);return result;
       }
       if(action==='special' && attacker.classId==='na_eun'){
         const ids=maluses(attackerEffect);
@@ -413,6 +436,7 @@
           const removed=ids[Math.min(ids.length-1,Math.floor(rng()*ids.length))];
           if(removed==='powerLoss'&&pairedPower(attackerEffect.powerLoss,targetEffect.powerGain))targetEffect.powerGain=null;
           if(removed==='inversion')clearInversion(report);
+          else if(removed==='mutualGaining')clearMutual(report);
           else attackerEffect[removed]=['swordCons','ruptureMark'].includes(removed)?false:null;
           report.push('Restauration : un malus dissipé.');
         }
@@ -441,7 +465,7 @@
           case 'quintina':case 'sabrina':case 'paloma':power=scaling.power;break;
           case 'tamara':power=1.7;break;
           case 'wendy':power=1.3;break;
-          case 'ursula':case 'valentina':power=1.5;break;
+          case 'ursula':case 'valentina':case 'ziyi':power=1.5;break;
           case 'mei':power=targetEffect.ruptureMark?1.7:1;break;
           case 'olivia':power=1.5;break;
         }
@@ -474,17 +498,20 @@
         report.push(`Clone de brume : ${absorbed} dégâts absorbés.`);
       }
       report.push(formatOutcome(name,targetName,action,result,attacker.classId));
+      shareLoss(attacker,beforeHp-defender.hp,report,name);
       if(action==='special'&&['quintina','sabrina'].includes(attacker.classId)&&(flipped?nominalDamage:result.damage)>0){
         const actual=Math.min(beforeHp,flipped?nominalDamage:result.damage);
         const recoil=Math.min(Math.round(actual*.10),Math.max(0,attacker.hp-Math.ceil(attacker.maxHp*.5)));
         const delta=hpChange(attacker,-recoil,inverted(attackerEffect,turn));
         if(delta>0)report.push(`Shot de tequila : ${name} récupère ${delta} PV grâce au recul de Plat brûlant.`);
         else if(delta<0)report.push(`Plat brûlant : ${name} perd ${-delta} PV.`);
+        shareLoss(defender,-delta,report,targetName);
       }
       if(action==='special'&&attacker.classId==='vampire'&&(flipped?nominalDamage:result.damage)>0){
         const delta=hpChange(attacker,Math.round((flipped?nominalDamage:result.damage)*.35),inverted(attackerEffect,turn));
         if(delta>0)report.push(`${name} récupère ${delta} PV grâce à Pique-assiette.`);
         else if(delta<0)report.push(`Shot de tequila : ${name} perd ${-delta} PV à cause de Pique-assiette.`);
+        shareLoss(defender,-delta,report,targetName);
       }
       if(result.damage>0&&!shatter&&active(targetEffect.mirror,turn)){
         const reflected=Math.max(1,Math.round(result.damage*.40));
@@ -495,7 +522,8 @@
           if(attackerEffect.mistClone.hp===0)attackerEffect.mistClone=null;
           report.push(`Clone de brume : ${absorbed} dégâts absorbés.`);
         }
-        attacker.hp=Math.max(0,attacker.hp-remaining);
+        const reflectedLoss=-hpChange(attacker,-remaining);
+        shareLoss(defender,reflectedLoss,report,targetName);
         report.push(`🪞 Couvercle : ${reflected} dégâts renvoyés à ${name}.`);
       }
       if(isOffensiveAction(attacker,action)&&active(attackerEffect.bloodCurse,turn)){
@@ -503,6 +531,7 @@
         const delta=hpChange(attacker,-penalty,inverted(attackerEffect,turn));
         if(inverted(attackerEffect,turn))report.push(`Shot de tequila : ${name} récupère ${delta} PV grâce à Oursin.`);
         else report.push(`🩸 Oursin : ${name} perd ${penalty} PV en attaquant.`);
+        shareLoss(defender,-delta,report,targetName);
       }
       // Les cinq malus de sort sont indépendants de la frappe physique.
       // MISS, esquive et intangibilité évitent les dégâts, jamais le statut ;
@@ -549,6 +578,17 @@
             }
             break;
           }
+          case 'ziyi':{
+            if(isPurified(attackerEffect,turn)||isPurified(targetEffect,turn)||buffsBlocked(attackerEffect,turn)||buffsBlocked(targetEffect,turn)){
+              report.push('Prise mutuelle : lien bloqué par Détox ou Coupe-faim.');break;
+            }
+            const existing=attackerEffect.mutualGaining;
+            const start=active(existing,turn)?existing.startTurn:turn+1;
+            attackerEffect.mutualGaining={startTurn:start,expiresTurn:turn+3};
+            targetEffect.mutualGaining={...attackerEffect.mutualGaining};
+            report.push('Prise mutuelle : chaque perte de PV est reproduite à 100 % sur l’autre combattante pendant les 3 prochains tours.');
+            break;
+          }
           case 'wendy':{
             if(isPurified(attackerEffect,turn)||isPurified(targetEffect,turn)||buffsBlocked(attackerEffect,turn)||buffsBlocked(targetEffect,turn)){
               report.push('Shot de tequila : inversion bloquée par Détox ou Coupe-faim.');break;
@@ -562,6 +602,7 @@
           case 'ursula':{
             if(isPurified(targetEffect,turn)){report.push('Coupe-faim bloqué par Détox.');break;}
             if(targetEffect.inversion)clearInversion(report);
+            if(targetEffect.mutualGaining)clearMutual(report);
             // Retirer les bonus immédiatement après la frappe ; les malus et
             // les bonus permanents de collection ne sont pas modifiés.
             if(pairedPower(attackerEffect.powerLoss,targetEffect.powerGain))attackerEffect.powerLoss=null;
@@ -614,6 +655,7 @@
         const hero=side==='player'?p:e, damage=tickPoison(hero,effects[side],turn);
         if(damage<0)reports[side].push(`Shot de tequila : ${side==='player'?'Ta waifu':'L’adversaire'} récupère ${-damage} PV grâce à Intoxication.`);
         else if(damage>0)reports[side].push(`☠️ Intoxication : ${side==='player'?'Ta waifu':'L’adversaire'} perd ${damage} PV.`);
+        shareLoss(side==='player'?e:p,damage,reports[side],side==='player'?'L’adversaire':'Ta waifu');
       }
     }
     // Retour de la règle historique : un duel sans énergie des deux côtés

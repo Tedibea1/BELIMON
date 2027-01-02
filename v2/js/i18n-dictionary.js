@@ -1,6 +1,15 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
   "3 WAIFUS": "3 WAIFUS",
+  "Prise mutuelle": "Mutual Gaining",
+  "Attaque et dégâts partagés": "Attack and shared damage",
+  "Force ×1,5 · chaque perte de PV réelle est reproduite à 100 % sur l’autre combattante pendant les 3 tours suivants, sans renvoi du renvoi. Soins inchangés. Détox, Coupe-faim ou Restauration dissipent les deux effets ensemble. Relançable sans cumul.": "Strength ×1.5 · each actual HP loss is mirrored at 100% onto the other fighter for the next 3 turns, without reflecting the reflection. Healing is unchanged. Detox, Appetite Suppressant or Restoration dispel both effects together. Refreshes without stacking.",
+  "Prise mutuelle · 〚0〛 t.": "Mutual Gaining · 〚0〛 turns",
+  "Prise mutuelle : chaque perte de PV est reproduite à 100 % sur l’autre combattante, sans boucle ; retirer un effet dissipe les deux. Encore 〚0〛 tour〚1〛.": "Mutual Gaining: each HP loss is mirrored at 100% onto the other fighter, without looping; removing either effect dispels both. 〚0〛 turn〚1〛 remaining.",
+  "Prise mutuelle : lien dissipé pour les deux combattantes.": "Mutual Gaining: link dispelled for both fighters.",
+  "Prise mutuelle : lien bloqué par Détox ou Coupe-faim.": "Mutual Gaining: link blocked by Detox or Appetite Suppressant.",
+  "Prise mutuelle : chaque perte de PV est reproduite à 100 % sur l’autre combattante pendant les 3 prochains tours.": "Mutual Gaining: each HP loss is mirrored at 100% onto the other fighter for the next 3 turns.",
+  "Prise mutuelle : 〚0〛 perd 〚1〛 PV par le lien.": "Mutual Gaining: 〚0〛 loses 〚1〛 HP through the link.",
   "Shot de tequila": "Tequila Shot",
   "Attaque et inversion partagée": "Attack and shared inversion",
   "Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.": "Strength ×1.3 · reverses all damage and healing for both fighters at 100% for the next 3 turns. The effects are linked: Detox, Appetite Suppressant or Restoration can remove both together. Refreshes without stacking.",

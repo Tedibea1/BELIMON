@@ -14,7 +14,7 @@ function fixture(t){
  fs.mkdirSync(path.join(dir,'v2'),{recursive:true});fs.writeFileSync(path.join(dir,'v2/index.html'),html);
  fs.writeFileSync(path.join(dir,'index.html'),'V1 unchanged');
  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(x=>x[1]);
- for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','assets/characters/ursula-idle.mp4','assets/characters/ursula.png','assets/characters/valentina.png','assets/characters/valentina-idle.mp4','assets/characters/wendy.png','assets/characters/wendy-idle.mp4','../assets/audio/exploration.mp3']){
+ for(const rel of [...refs,'assets/characters/griffeuse.png','assets/characters/epeiste.png','assets/characters/tamara-idle.mp4','assets/characters/sabrina-idle.mp4','assets/characters/rina-idle.mp4','assets/characters/quintina-idle.mp4','assets/characters/paloma-idle.mp4','assets/characters/olivia-idle.mp4','assets/characters/na_eun-idle.mp4','assets/characters/mei-idle.mp4','assets/characters/envouteuse-idle.mp4','assets/characters/spectre-idle.mp4','assets/characters/maudite-idle.mp4','assets/characters/nemesis-idle.mp4','assets/characters/vampire-idle.mp4','assets/characters/exorciste-idle.mp4','assets/characters/archere_arcanique-idle.mp4','assets/characters/pretresse-idle.mp4','assets/characters/bagarreuse-idle.mp4','assets/characters/occultiste-idle.mp4','assets/characters/epeiste-idle.mp4','assets/characters/griffeuse-idle.mp4','assets/characters/ursula-idle.mp4','assets/characters/ursula.png','assets/characters/valentina.png','assets/characters/valentina-idle.mp4','assets/characters/wendy.png','assets/characters/wendy-idle.mp4','assets/characters/ziyi.png','assets/characters/ziyi-idle.mp4','../assets/audio/exploration.mp3']){
   const p=path.resolve(dir,'v2',rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,rel);
  }
  return dir;
@@ -64,6 +64,8 @@ test('deployment automatically versions all script/style links, portraits and au
  assert.match(versions['assets/characters/valentina-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/wendy.png'],/^[a-f0-9]{16}$/);
  assert.match(versions['assets/characters/wendy-idle.mp4'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/ziyi.png'],/^[a-f0-9]{16}$/);
+ assert.match(versions['assets/characters/ziyi-idle.mp4'],/^[a-f0-9]{16}$/);
  assert.match(versions['../assets/audio/exploration.mp3'],/^[a-f0-9]{16}$/);
  const portrait=versions['assets/characters/griffeuse.png'];
  const bethy=versions['assets/characters/epeiste.png'];
@@ -243,4 +245,10 @@ test('approved Wendy portrait and idle bytes',()=>{
  const hash=name=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters',name))).digest('hex');
  assert.equal(hash('wendy.png'),'5526cae427fa2d7d3b219c0f8afab38b17135c1749aaa94aea00ed14a2fec219');
  assert.equal(hash('wendy-idle.mp4'),'06657fb440c086cbbf8b565bc955a8967d0153440ab8703f2eab4decabdf2be7');
+});
+
+test('approved Ziyi portrait and idle bytes',()=>{
+ const hash=name=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'v2/assets/characters',name))).digest('hex');
+ assert.equal(hash('ziyi.png'),'09632ea34e91aecfaf615b5884c21b98f24bebe689824e825c04b244710d25e6');
+ assert.equal(hash('ziyi-idle.mp4'),'dcb4c0990e9e745861a5cd25dfe3b0513fd8df8ba44c8d8b999cdfdc114e94c6');
 });
