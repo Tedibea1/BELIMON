@@ -10,7 +10,7 @@
     sorciere:profile('Sorcière',30,10,20,100),soigneuse:profile('Soigneuse',20,20,20,130)
   });
   // L'identifiant historique sélectionne la compétence et le portrait. Seul l'archétype détermine les stats.
-  const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'soigneuse',mei:'mage',na_eun:'soigneuse',olivia:'guerrier',paloma:'tank',quintina:'assassin',rina:'sorciere',sabrina:'tank',tamara:'mage',ursula:'sorciere',valentina:'sorciere'});
+  const ARCHETYPES=Object.freeze({epeiste:'guerrier',bagarreuse:'tank',archere_arcanique:'mage',occultiste:'sorciere',pretresse:'soigneuse',griffeuse:'assassin',vampire:'guerrier',spectre:'assassin',nemesis:'tank',maudite:'tank',envouteuse:'sorciere',exorciste:'soigneuse',mei:'mage',na_eun:'soigneuse',olivia:'guerrier',paloma:'tank',quintina:'assassin',rina:'sorciere',sabrina:'tank',tamara:'mage',ursula:'sorciere',valentina:'sorciere',wendy:'sorciere'});
   const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
   const validLevel=level=>Number.isSafeInteger(level)&&level>=1&&level<=MAX_LEVEL;
   function requireLevel(level){if(!validLevel(level))throw Error('Niveau invalide.');}

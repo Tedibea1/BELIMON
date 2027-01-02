@@ -45,9 +45,13 @@
     c.effects=C.normalizeEffects(c.effects,c.turn+1);linkLegacyPair(c.effects);
     const reserves=entries(data).filter(x=>x.heroId!==id&&x.heroId!==old);
     const incoming=reserveEffect(data,id);
+    // L'inversion est un état commun au duel, pas un malus personnel.
+    const shared=c.effects.player.inversion;
+    c.effects.player.inversion=null;
     reserves.push({heroId:old,effect:c.effects.player});
     c.reserveEffects=reserves;
     c.effects.player=normalizeOne(incoming);
+    c.effects.player.inversion=shared?{...shared}:null;
     c.usedHeroIds=used.includes(id)?used:[...used,id];
     data.activeWaifuId=id;
     data.tower.event.state='fighting';

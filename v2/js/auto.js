@@ -14,6 +14,10 @@
     const canLight = COMBAT.canPay(hero.energy, 'light');
     const roll = Math.min(.999999, Math.max(0, rng()));
     if(hero.energy < COMBAT.COST.light)return 'defend';
+    if(COMBAT.inverted(effect.player,turn)){
+      if(allowedSpecial&&['exorciste','ursula','na_eun'].includes(hero.classId))return 'special';
+      return 'defend';
+    }
 
     // La Prêtresse soigne seulement en cas de blessure, jamais à PV pleins.
     if (hero.classId === 'pretresse' && allowedSpecial) {
@@ -35,6 +39,7 @@
       if(hero.classId==='mei' && roll<.70)return 'special';
       if(hero.classId==='olivia' && (enemyFx.mirror||enemyFx.mistClone||roll<.42))return 'special';
       if(['quintina','sabrina'].includes(hero.classId) && hero.hp<hero.maxHp*.85 && roll<.70)return 'special';
+      if(hero.classId==='wendy'&&!enemyFx.purification&&!effect.player.purification&&!enemyFx.buffBlock&&!effect.player.buffBlock&&roll<.65)return 'special';
       if(hero.classId==='valentina' && (!enemyFx.cursedFeast||enemyFx.cursedFeast.expiresTurn-turn<=1) && !enemyFx.purification && roll<.70)return 'special';
       if(hero.classId==='ursula' && (!enemyFx.buffBlock||enemyFx.buffBlock.expiresTurn-turn<=1) && roll<.70)return 'special';
       if(hero.classId==='tamara' && (!enemyFx.poison||enemyFx.poison.expiresTurn-turn<=1) && roll<.70)return 'special';

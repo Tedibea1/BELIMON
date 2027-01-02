@@ -1,5 +1,21 @@
 /* BELIMON 2.0 presentation strings. */
 window.BelimonTranslations = Object.freeze({
+  "Shot de tequila": "Tequila Shot",
+  "Attaque et inversion partagée": "Attack and shared inversion",
+  "Force ×1,3 · inverse à 100 % les dégâts et soins des deux combattantes pendant les 3 tours suivants. Les deux effets sont liés : Détox, Coupe-faim ou Restauration peuvent les retirer ensemble. Relançable sans cumul.": "Strength ×1.3 · reverses all damage and healing for both fighters at 100% for the next 3 turns. The effects are linked: Detox, Appetite Suppressant or Restoration can remove both together. Refreshes without stacking.",
+  "Shot de tequila · 〚0〛 t.": "Tequila Shot · 〚0〛 turns",
+  "Shot de tequila : dégâts et soins inversés à 100 % pour les deux combattantes ; retirer un effet dissipe les deux. Encore 〚0〛 tour〚1〛.": "Tequila Shot: damage and healing reversed at 100% for both fighters; removing either effect dispels both. 〚0〛 turn〚1〛 remaining.",
+  "Shot de tequila : inversion dissipée pour les deux combattantes.": "Tequila Shot: inversion dispelled for both fighters.",
+  "Shot de tequila : inversion bloquée par Détox ou Coupe-faim.": "Tequila Shot: inversion blocked by Detox or Appetite Suppressant.",
+  "Shot de tequila : dégâts et soins inversés à 100 % pour les deux combattantes pendant les 3 prochains tours.": "Tequila Shot: damage and healing reversed at 100% for both fighters for the next 3 turns.",
+  "Shot de tequila : 〚0〛 soigne 〚1〛 de 〚2〛 PV au lieu de lui infliger des dégâts.": "Tequila Shot: 〚0〛 heals 〚1〛 for 〚2〛 HP instead of dealing damage.",
+  "Shot de tequila : 〚0〛 perd 〚1〛 PV au lieu de se soigner.": "Tequila Shot: 〚0〛 loses 〚1〛 HP instead of healing.",
+  "Shot de tequila : 〚0〛 récupère 〚1〛 PV grâce au recul de Plat brûlant.": "Tequila Shot: 〚0〛 restores 〚1〛 HP from Scalding Plate recoil.",
+  "Shot de tequila : 〚0〛 perd 〚1〛 PV à cause de Pique-assiette.": "Tequila Shot: 〚0〛 loses 〚1〛 HP due to Freeloader.",
+  "Shot de tequila : 〚0〛 récupère 〚1〛 PV grâce à Oursin.": "Tequila Shot: 〚0〛 restores 〚1〛 HP from Sea Urchin.",
+  "Shot de tequila : 〚0〛 récupère 〚1〛 PV grâce à Intoxication.": "Tequila Shot: 〚0〛 restores 〚1〛 HP from Food Poisoning.",
+  "Shot de tequila : 〚0〛 perd 〚1〛 PV à cause de Restauration.": "Tequila Shot: 〚0〛 loses 〚1〛 HP due to Restoration.",
+
   "Force ×0,5 · malus inévitable à l’esquive (sauf Détox) : retire 3 énergies par seconde pendant 3 tours (relançable, sans cumul).": "Strength ×0.5 · unavoidable debuff even if dodged (unless blocked by Detox): drains 3 energy per second for 3 turns. Can be recast; does not stack.",
   "Force ×1 · malus inévitable à l’esquive (sauf Détox) : −2 % aux 3 stats par seconde active jusqu’à −50 %. Dure 3 tours ; relançable sans cooldown ni cumul.": "Strength ×1 · unavoidable debuff even if dodged (unless blocked by Detox): reduces all 3 stats by 2% per second of active combat, up to 50%. Lasts 3 turns. No cooldown; does not stack.",
   "Force ×1,3 · intangible uniquement au tour d’activation ; indisponible pendant les 2 tours suivants.": "Strength ×1.3 · intangible on the casting turn only; unavailable for the next 2 turns.",

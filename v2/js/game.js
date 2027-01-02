@@ -77,7 +77,8 @@
     { id:'sabrina', name:'Sabrina', icon:'🔥', starter:false },
     { id:'tamara', name:'Tamara', icon:'🍔', starter:false },
     { id:'ursula', name:'Ursula', icon:'🚫', starter:false },
-    { id:'valentina', name:'Valentina', icon:'🍽️', starter:false }
+    { id:'valentina', name:'Valentina', icon:'🍽️', starter:false },
+    { id:'wendy', name:'Wendy', icon:'🍹', starter:false }
   ].map(item=>{const profile=EVOLUTION.profileFor(item.id);return Object.freeze({...item,name:CAST.nameFor(item.id,item.name),archetype:EVOLUTION.ARCHETYPES[item.id],role:profile.name,stats:profile.stats,hp:profile.hp});}));
   const classMap = new Map(HERO_CLASSES.map(item=>[item.id,item]));
   const $ = id => document.getElementById(id);
@@ -1605,8 +1606,20 @@
     if(RELAY.timedTickDue(slot.data,now)){
       STATE.liveTickBusy=true;
       try{
+        const tickAt=Date.now(),interval=autoEnabled?1000/autoSpeed():1000;
+        // Une Restauration inversée peut provoquer un KO entre deux actions.
+        // Prévisualiser le tic sur une copie ; ne jamais sauvegarder un duel
+        // « fighting » avec une adversaire KO (ni exécuter une action en plus).
+        const preview=clone(slot.data);
+        RELAY.tickAll(preview,tickAt,preview.tower.combat.turn+1,interval);
+        const activeHero=preview.waifus.find(h=>h.id===preview.activeWaifuId);
+        if(activeHero.hp===0||preview.tower.event.enemy.hp===0){
+          closeFighterPicker();
+          await resolveCombatAction('idle','idle',{tickAt,interval});
+          return;
+        }
         await commitBattle(data=>{
-          RELAY.tickAll(data,Date.now(),data.tower.combat.turn+1,data.autoCombat===true?1000/autoSpeed():1000);
+          RELAY.tickAll(data,tickAt,data.tower.combat.turn+1,interval);
         });
       }finally{STATE.liveTickBusy=false;}
     }
@@ -1788,7 +1801,7 @@
     // Simultaneous poison KO: a remaining eligible relay wins the duel.
     if(result.enemy.hp===0&&result.player.hp===0&&availableReserves(data).length)result.result='won';
   }
-  async function resolveCombatAction(action,aiAction){
+  async function resolveCombatAction(action,aiAction,timedTick=null){
     const slot=STATE.slots.get(STATE.currentId);
     if(!slot || slot.data.tower.event?.state!=='fighting')return;
     let outcome='fighting';
@@ -1799,10 +1812,24 @@
       const hero=data.waifus.find(h=>h.id===data.activeWaifuId);
       const event=data.tower.event;
       // La combattante actuellement active exécute l'unique action choisie.
-      const result=COMBAT.resolveTurn(hero,event.enemy,action,data.bonuses,Math.random,{turn:data.tower.combat.turn+1,effects:data.tower.combat.effects,
+      const oldHp=hero.hp,oldEnemyHp=event.enemy.hp;
+      let result;
+      if(timedTick){
+        const turn=data.tower.combat.turn+1;
+        RELAY.tickAll(data,timedTick.tickAt,turn,timedTick.interval);
+        const reports={player:[],enemy:[]};
+        for(const [side,h,before,name] of [['player',hero,oldHp,'Ta waifu'],['enemy',event.enemy,oldEnemyHp,'L’adversaire']]){
+          if(h.hp<before)reports[side].push(`Shot de tequila : ${name} perd ${before-h.hp} PV à cause de Restauration.`);
+          if(h.hp===0)reports[side].push(`${name} est KO !`);
+        }
+        COMBAT.expireEffects(data.tower.combat.effects,turn);
+        result={player:{...hero},enemy:{...event.enemy},effects:data.tower.combat.effects,aiAction:'idle',details:{},reports,
+          summary:[reports.player.join(' '),reports.enemy.join(' ')].filter(Boolean).join('\n'),
+          result:hero.hp===0?'lost':event.enemy.hp===0?'won':'fighting'};
+      }else result=COMBAT.resolveTurn(hero,event.enemy,action,data.bonuses,Math.random,{turn:data.tower.combat.turn+1,effects:data.tower.combat.effects,
         enemyAction:aiAction,trapPenalties:TRAPS.penalties(data.tower.activeTraps,data.tower.floor)});
-      feedback={playerLost:Math.max(0,hero.hp-result.player.hp),enemyLost:Math.max(0,event.enemy.hp-result.enemy.hp),
-        playerHeal:Math.max(0,result.player.hp-hero.hp),enemyHeal:Math.max(0,result.enemy.hp-event.enemy.hp),
+      feedback={playerLost:Math.max(0,oldHp-result.player.hp),enemyLost:Math.max(0,oldEnemyHp-result.enemy.hp),
+        playerHeal:Math.max(0,result.player.hp-oldHp),enemyHeal:Math.max(0,result.enemy.hp-oldEnemyHp),
         ...combatMissFeedback(result.details),
         playerVisualAction:result.details?.player?.action||null,
         enemyVisualAction:result.details?.enemy?.action||null};

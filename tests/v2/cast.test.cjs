@@ -17,9 +17,9 @@ const expected={
  maudite:['Johanna','Tank'],
  spectre:['Keïla','Assassin'],
  envouteuse:['Lydie','Sorcière'],
- mei:['Mei','Mage'],na_eun:['Na-eun','Soigneuse'],olivia:['Olivia','Guerrière'],paloma:['Paloma','Tank'],quintina:['Quintina','Assassin'],rina:['Rina','Sorcière'],sabrina:['Sabrina','Tank'],tamara:['Tamara','Mage'],ursula:['Ursula','Sorcière'],valentina:['Valentina','Sorcière']
+ mei:['Mei','Mage'],na_eun:['Na-eun','Soigneuse'],olivia:['Olivia','Guerrière'],paloma:['Paloma','Tank'],quintina:['Quintina','Assassin'],rina:['Rina','Sorcière'],sabrina:['Sabrina','Tank'],tamara:['Tamara','Mage'],ursula:['Ursula','Sorcière'],valentina:['Valentina','Sorcière'],wendy:['Wendy','Sorcière']
 };
-test('all twenty-two validated identities and lossless 3:4 PNG portraits match their existing class IDs',()=>{
+test('all twenty-three validated identities and lossless 3:4 PNG portraits match their existing class IDs',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['evolution.js','cast.js']) vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const {BellymonCast:cast,BellymonEvolution:evolution}=context.window;
@@ -41,11 +41,11 @@ test('new characters inherit generic class profiles at every level',()=>{
  const context=vm.createContext({window:{}});
  vm.runInContext(fs.readFileSync(path.join(root,'v2/js/evolution.js'),'utf8'),context);
  const e=context.window.BellymonEvolution;
- for(const [newId,starterId] of Object.entries({exorciste:'pretresse',vampire:'epeiste',nemesis:'bagarreuse',maudite:'bagarreuse',spectre:'griffeuse',envouteuse:'occultiste',mei:'archere_arcanique',na_eun:'pretresse',olivia:'epeiste',paloma:'bagarreuse',quintina:'griffeuse',rina:'occultiste',sabrina:'bagarreuse',tamara:'archere_arcanique',ursula:'occultiste',valentina:'occultiste'})){
+ for(const [newId,starterId] of Object.entries({exorciste:'pretresse',vampire:'epeiste',nemesis:'bagarreuse',maudite:'bagarreuse',spectre:'griffeuse',envouteuse:'occultiste',mei:'archere_arcanique',na_eun:'pretresse',olivia:'epeiste',paloma:'bagarreuse',quintina:'griffeuse',rina:'occultiste',sabrina:'bagarreuse',tamara:'archere_arcanique',ursula:'occultiste',valentina:'occultiste',wendy:'occultiste'})){
   for(let level=1;level<=100;level++)assert.deepEqual(e.characterStats(newId,level),e.characterStats(starterId,level));
  }
 });
-test('all twenty-two characters are encounterable from floor one, while creation retains six starters',()=>{
+test('all twenty-three characters are encounterable from floor one, while creation retains six starters',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['evolution.js','cast.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const game=fs.readFileSync(path.join(root,'v2/js/game.js'),'utf8');
@@ -56,8 +56,8 @@ test('all twenty-two characters are encounterable from floor one, while creation
  assert.equal(context.window.starterCount,6);
  for(const floor of [1,20,21,100]){
   const found=new Set();
-  for(let i=0;i<22;i++){
-   vm.runInContext("Math.random=()=>"+((i+.5)/22),context);
+  for(let i=0;i<23;i++){
+   vm.runInContext("Math.random=()=>"+((i+.5)/23),context);
    const enemy=context.window.createEnemy(floor);
    found.add(enemy.classId);assert.equal(enemy.level,floor);
   }
@@ -65,7 +65,7 @@ test('all twenty-two characters are encounterable from floor one, while creation
  }
 });
 
-test('all twenty-two approved food-themed skill names match the guide and English translations without changing stable IDs',()=>{
+test('all twenty-three approved food-themed skill names match the guide and English translations without changing stable IDs',()=>{
  const context=vm.createContext({window:{}});
  for(const script of ['cast.js','bonuses.js','combat.js','i18n-dictionary.js'])vm.runInContext(fs.readFileSync(path.join(root,'v2/js',script),'utf8'),context);
  const {BellymonCast:cast,TDWCombat:c,BelimonTranslations:t}=context.window;
@@ -76,14 +76,14 @@ test('all twenty-two approved food-themed skill names match the guide and Englis
   vampire:['Pique-assiette','Freeloader'],spectre:['Vapeur furtive','Steam Veil'],
   nemesis:['Couvercle','Lid'],maudite:['Oursin','Sea Urchin'],envouteuse:['Voracité','Voracity'],
   exorciste:['Détox','Detox'],mei:['Seconde portion','Second Helping'],na_eun:['Restauration','Restoration'],
-  olivia:['Casse-croûte','Snack Attack'],paloma:['Faim de loup','Ravenous Hunger'],quintina:['Plat brûlant','Scalding Plate'],rina:['Clone de brume','Mist Clone'],sabrina:['Plat brûlant','Scalding Plate'],tamara:['Météore Burger','Meteor Burger'],ursula:['Coupe-faim','Appetite Suppressant'],valentina:['Festin maudit','Cursed Feast']
+  olivia:['Casse-croûte','Snack Attack'],paloma:['Faim de loup','Ravenous Hunger'],quintina:['Plat brûlant','Scalding Plate'],rina:['Clone de brume','Mist Clone'],sabrina:['Plat brûlant','Scalding Plate'],tamara:['Météore Burger','Meteor Burger'],ursula:['Coupe-faim','Appetite Suppressant'],valentina:['Festin maudit','Cursed Feast'],wendy:['Shot de tequila','Tequila Shot']
  };
  assert.deepEqual(Object.keys(c.SPECIALS).sort(),Object.keys(skills).sort());
  const guide=fs.readFileSync(path.join(root,'v2/js/guide.js'),'utf8');
  for(const [id,[fr,en]] of Object.entries(skills)){
   const skill=c.SPECIALS[id];assert.equal(skill.name,fr,id);assert.equal(t[fr],en,id);assert.ok(t[skill.description],id+' description translated');
   assert.ok(guide.includes(id+':{')&&guide.split('\n').find(line=>line.trimStart().startsWith(id+':{')).includes("skill:'"+fr+"'"),id+' guide matches');
-  if(['paloma','quintina','sabrina','tamara','ursula','valentina'].includes(id))assert.ok(guide.split('\n').find(line=>line.trimStart().startsWith(id+':{')).includes("description:'"+skill.description+"'"),id+' description matches');
+  if(['paloma','quintina','sabrina','tamara','ursula','valentina','wendy'].includes(id))assert.ok(guide.split('\n').find(line=>line.trimStart().startsWith(id+':{')).includes("description:'"+skill.description+"'"),id+' description matches');
  }
  assert.equal(cast.nameFor('griffeuse','old name'),'Anaïs');
  assert.equal(c.griffesAssassinationChance({rapidite:30},{rapidite:30}),50);
