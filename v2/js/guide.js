@@ -21,7 +21,7 @@
     quintina:{skill:'Plat brûlant',kind:'Attaque et sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     sabrina:{skill:'Plat brûlant',kind:'Attaque et sacrifice',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     ursula:{skill:'Coupe-faim',kind:'Attaque et neutralisation',description:'Force ×1,5 · retire les bonus actifs de la cible et bloque les nouveaux pendant les 3 tours suivants, y compris les bonus de PV manquants. Malus inévitable à l’esquive (sauf Détox), relançable sans cumul.'},
-    tamara:{skill:'Météore Burger',kind:'Attaque et poison',description:'Force ×1,7 · poison : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
+    tamara:{skill:'Météore Burger',kind:'Attaque et intoxication',description:'Force ×1,7 · intoxication : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
     rina:{skill:'Clone de brume',kind:'Protection',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const LABELS=[['force','💪 FOR'],['rapidite','⚡ RAP'],['constitution','🛡️ CONS']];

@@ -21,7 +21,7 @@ test('Tamara: standard Mage stats; ×1.7 direct hit and poison of 5% max HP on e
  let r=run(h('tamara'),h('epeiste',1000,1000));
  assert.equal(r.details.player.damage,170);assert.equal(r.player.energy,95);assert.equal(r.enemy.hp,830);
  assert.deepEqual(r.effects.enemy.poison,{startTurn:2,expiresTurn:4});assert.equal(r.effects.enemy.swordCons,false);
- assert.match(UI.describe({turn:1,effects:r.effects}).sides.enemy[0].label,/Poison.*3 t/);
+ assert.match(UI.describe({turn:1,effects:r.effects}).sides.enemy[0].label,/Intoxication.*3 t/);
  for(let turn=2;turn<=5;turn++){r=run(r.player,r.enemy,'idle',r.effects,turn);assert.equal(r.enemy.hp,830-50*Math.min(turn-1,3));}
  assert.equal(r.effects.enemy.poison,null);
 });
@@ -48,5 +48,15 @@ test('poison can win a fight following a missed capture, and carries through JSO
  const fx=C.normalizeEffects({enemy:{poison:{startTurn:2,expiresTurn:4}}});
  const p=h('tamara'), e=h('epeiste',5,100);
  const r=window.BellymonCapture.attempt(p,e,{},()=>.99,{turn:2,effects:JSON.parse(JSON.stringify(fx)),enemyAction:'idle'});
- assert.equal(r.success,false);assert.equal(r.result,'won');assert.equal(r.enemy.hp,0);assert.match(r.reports.enemy.join(' '),/Poison.*5 PV/);
+ assert.equal(r.success,false);assert.equal(r.result,'won');assert.equal(r.enemy.hp,0);assert.match(r.reports.enemy.join(' '),/Intoxication.*5 PV/);
+});
+
+test('Intoxication replaces Poison in French labels, special description and English UI translations',()=>{
+ const t=window.BelimonTranslations, description=C.SPECIALS.tamara.description;
+ assert.match(description,/intoxication/i);
+ assert.match(t[description],/food poisoning/i);
+ assert.equal(t['Intoxication'],'Food Poisoning');
+ assert.equal(t['Intoxication · 〚0〛 t.'],'Food Poisoning · 〚0〛 turns');
+ const r=run(h('tamara'),h('epeiste',1000,1000));
+ assert.match(r.reports.player.join(' '),/intoxication/i);
 });

@@ -525,8 +525,8 @@ test('Série 4: validated portraits, Sabrina passive, Tamara poison across turns
   async function waitTurn(n){for(let i=0;i<100;i++){const slot=await read();if(slot?.data.tower.combat?.turn===n)return slot;await new Promise(r=>setTimeout(r,200));}assert.fail('Timeout turn '+n);}
   let slot=await waitTurn(1);const hp=slot.data.tower.event.enemy.hp;
   assert.deepEqual(slot.data.tower.combat.effects.enemy.poison,{startTurn:2,expiresTurn:4});
-  await p.waitForFunction(()=>document.querySelector('#enemyEffectsLine')?.textContent.includes('Poison'));
-  assert.match(await p.locator('#enemyEffectsLine').innerText(),/Poison.*3 turns/);
+  await p.waitForFunction(()=>document.querySelector('#enemyEffectsLine')?.textContent.includes('Food Poisoning'));
+  assert.match(await p.locator('#enemyEffectsLine').innerText(),/Food Poisoning.*3 turns/);
   await openCommands(p,'misc');await p.locator('#switchFighterBtn').click();await p.locator('[data-fighter-hero-id=s]').click();
   for(let i=0;i<100;i++){slot=await read();if(slot.data.activeWaifuId==='s')break;await new Promise(r=>setTimeout(r,100));}
   assert.equal(slot.data.activeWaifuId,'s');assert.equal(slot.data.tower.combat.turn,1);assert.equal(slot.data.tower.event.enemy.hp,hp);
@@ -534,7 +534,7 @@ test('Série 4: validated portraits, Sabrina passive, Tamara poison across turns
   assert.equal(slot.data.tower.event.enemy.hp,hp-5);
   await p.waitForFunction(()=>document.querySelector('#playerEffectsLine')?.textContent.includes('Scalding Plate'));
   assert.match(await p.locator('#activePortrait').getAttribute('src'),/sabrina\.png/);
-  assert.match(await p.locator('#turnReport [data-report-lines=enemy]').innerText(),/Poison.*5 HP/);
+  assert.match(await p.locator('#turnReport [data-report-lines=enemy]').innerText(),/Food Poisoning.*5 HP/);
   await p.reload();await p.waitForFunction(()=>document.querySelector('#saveList')?.children.length>0);await openSaves(p);
   const persisted=await read();assert.equal(persisted.data.tower.combat.effects.enemy.poison.expiresTurn,4);
   const lethal=structuredClone(fixture);lethal.label='Poison capture';lethal.data.tower.event.enemy.hp=5;

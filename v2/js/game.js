@@ -1776,7 +1776,7 @@
     const events=RELAY.finishTurn(data,data.tower.combat.turn,result.enemy.hp>0);
     for(const entry of events){
       const owner=data.waifus.find(h=>h.id===entry.heroId);
-      result.reports.player.push(`☠️ Poison : ${heroName(owner)} perd ${entry.damage} PV en réserve.`);
+      result.reports.player.push(`☠️ Intoxication : ${heroName(owner)} perd ${entry.damage} PV en réserve.`);
       if(entry.ko){
         const knocked=data.tower.combat.knockedOutIds||(data.tower.combat.knockedOutIds=[]);
         if(!knocked.includes(entry.heroId))knocked.push(entry.heroId);

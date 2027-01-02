@@ -34,7 +34,7 @@
     quintina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     sabrina:{name:'Plat brûlant',description:'Force ×1, bonus égal au double des PV manquants (maximum +100 %). Subit 10 % des dégâts réellement infligés, sans descendre sous 50 % des PV max par cet effet.'},
     ursula:{name:'Coupe-faim',description:'Force ×1,5 · retire les bonus actifs de la cible et bloque les nouveaux pendant les 3 tours suivants, y compris les bonus de PV manquants. Malus inévitable à l’esquive (sauf Détox), relançable sans cumul.'},
-    tamara:{name:'Météore Burger',description:'Force ×1,7 · poison : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
+    tamara:{name:'Météore Burger',description:'Force ×1,7 · intoxication : −5 % des PV max à la fin de chacun des 3 tours suivants, même si le coup est esquivé (sauf Détox). Relançable sans cumul.'},
     rina:{name:'Clone de brume',description:'Invoque un clone avec 70 % des PV max pendant 3 tours (activation comprise). Il absorbe les dégâts adverses, le surplus atteint la lanceuse. Non relançable tant qu’il est actif.'}
   });
   const BONUSES=window.BellymonBonuses;
@@ -509,10 +509,10 @@
             break;
           }
           case 'tamara':{
-            if(isPurified(targetEffect,turn)){report.push('Poison de Météore Burger bloqué par Détox.');break;}
+            if(isPurified(targetEffect,turn)){report.push('Intoxication de Météore Burger bloquée par Détox.');break;}
             const existing=targetEffect.poison;
             targetEffect.poison={startTurn:active(existing,turn)?existing.startTurn:turn+1,expiresTurn:turn+3};
-            report.push('Météore Burger : poison −5 % des PV max pendant les 3 prochains tours, sans cumul.');
+            report.push('Météore Burger : intoxication −5 % des PV max pendant les 3 prochains tours, sans cumul.');
             break;
           }
           case 'archere_arcanique':if(!isPurified(targetEffect,turn)){targetEffect.swordCons=true;report.push('Constitution adverse −15 % jusqu’à la fin du combat.');}else report.push('Malus bloqué par Détox.');break;
@@ -549,7 +549,7 @@
     if(p.hp>0&&e.hp>0){
       for(const side of ['player','enemy']){
         const hero=side==='player'?p:e, damage=tickPoison(hero,effects[side],turn);
-        if(damage)reports[side].push(`☠️ Poison : ${side==='player'?'Ta waifu':'L’adversaire'} perd ${damage} PV.`);
+        if(damage)reports[side].push(`☠️ Intoxication : ${side==='player'?'Ta waifu':'L’adversaire'} perd ${damage} PV.`);
       }
     }
     // Retour de la règle historique : un duel sans énergie des deux côtés
